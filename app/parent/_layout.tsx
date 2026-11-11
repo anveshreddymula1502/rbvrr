@@ -1,11 +1,20 @@
 import { Stack } from 'expo-router';
 
 import { RoleGate } from '@/features/auth/components/RoleGate';
+import { ChildProvider } from '@/features/children/components/ChildProvider';
 
 export default function ParentLayout() {
   return (
     <RoleGate home="/parent">
-      <Stack />
+      <ChildProvider>
+        <Stack>
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="attendance" options={{ title: 'Attendance' }} />
+          <Stack.Screen name="timetable" options={{ title: 'Timetable' }} />
+          <Stack.Screen name="results" options={{ title: 'Results' }} />
+          <Stack.Screen name="profile" options={{ title: 'My profile' }} />
+        </Stack>
+      </ChildProvider>
     </RoleGate>
   );
 }

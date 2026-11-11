@@ -2,10 +2,12 @@ import { format } from 'date-fns';
 import { StyleSheet, View } from 'react-native';
 import { Text, useTheme } from 'react-native-paper';
 
-// A small calendar-style date ("14 / NOV") in the school gold.
+import { parseDate } from '@/lib/dates';
+
+// A small calendar-style date ("14 / NOV") in the school gold. Strings are 'yyyy-MM-dd'.
 export function DateBadge({ date }: { date: Date | string }) {
   const { colors } = useTheme();
-  const value = typeof date === 'string' ? new Date(date) : date;
+  const value = typeof date === 'string' ? parseDate(date) : date;
   return (
     <View
       style={[styles.badge, { backgroundColor: colors.secondaryContainer }]}

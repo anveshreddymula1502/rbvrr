@@ -6,7 +6,6 @@ import { sendOtp } from '../api';
 import { LoginForm } from '../components/LoginForm';
 import { NotRegisteredError } from '../errors';
 
-jest.mock('@/lib/supabase', () => ({ supabase: {} }));
 jest.mock('../api', () => ({ sendOtp: jest.fn() }));
 jest.mock('@/features/school/api', () => ({
   fetchSchool: jest.fn().mockResolvedValue({

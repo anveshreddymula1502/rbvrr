@@ -5,13 +5,6 @@ import { supabase } from '@/lib/supabase';
 import { fetchMyProfile, sendOtp } from '../api';
 import { authErrorMessage, NotRegisteredError } from '../errors';
 
-jest.mock('@/lib/supabase', () => ({
-  supabase: {
-    auth: { signInWithOtp: jest.fn() },
-    from: jest.fn(),
-  },
-}));
-
 const signInWithOtp = supabase.auth.signInWithOtp as jest.Mock;
 const from = supabase.from as jest.Mock;
 
