@@ -41,6 +41,17 @@ jest.mock('@/features/notices/hooks', () => ({
   }),
 }));
 jest.mock('../hooks', () => ({ useHomeSummary: jest.fn() }));
+const mockOpenPay = jest.fn();
+let mockToPay: object | null = null;
+jest.mock('@/features/fees/payable', () => ({
+  ...jest.requireActual('@/features/fees/payable'),
+  usePayableFees: () => ({
+    fees: { data: { claims: [] } },
+    statement: mockToPay && { toPay: mockToPay, terms: [], total: 1, outstanding: 1 },
+    canPayOnline: true,
+    openPay: mockOpenPay,
+  }),
+}));
 
 const notice = (id: string, title: string) => ({
   id,
@@ -65,7 +76,10 @@ const renderHome = () =>
     </PaperProvider>,
   );
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockToPay = null;
+});
 
 test('shows at most two homework items and only unread notices', async () => {
   mockSummary({
@@ -123,4 +137,34 @@ test('each kind is labelled, and an event opens in a sheet with its details', as
   expect(screen.getByLabelText(/^Homework: Fractions/)).toBeTruthy();
   await fireEvent.press(screen.getByLabelText(/^Event: Children's Day, Event · Sat, 14 Nov/));
   expect(await screen.findByText('Cultural programme.')).toBeTruthy();
+});
+
+test('fees due show on Home with a Pay button that opens the pay screen', async () => {
+  mockToPay = {
+    amount: 3500,
+    terms: ['Term 2'],
+    overdueAmount: 3000,
+    overdueSince: '2026-10-15',
+    dueDate: '2026-11-30',
+  };
+  mockSummary({});
+  await renderHome();
+  expect(screen.getByText('FEES DUE')).toBeTruthy();
+  expect(screen.getByText('₹3,000 overdue since 15 Oct')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Pay ₹3,500'));
+  expect(mockOpenPay).toHaveBeenCalled();
+  expect(screen.queryByText('Nothing else new today.')).toBeNull();
+});
+
+test('fees due months away are not shown on Home', async () => {
+  mockToPay = {
+    amount: 8000,
+    terms: ['Term 3'],
+    overdueAmount: 0,
+    overdueSince: null,
+    dueDate: '2027-01-15',
+  };
+  mockSummary({});
+  await renderHome();
+  expect(screen.queryByText('FEES DUE')).toBeNull();
 });

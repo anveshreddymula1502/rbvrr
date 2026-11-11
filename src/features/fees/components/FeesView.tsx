@@ -1,5 +1,3 @@
-import { router } from 'expo-router';
-import { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 import { Text, useTheme } from 'react-native-paper';
 
@@ -9,10 +7,8 @@ import { LoadingView } from '@/components/LoadingView';
 import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
 import { useSelectedChild } from '@/features/children/components/ChildProvider';
-import { today } from '@/lib/dates';
 
-import { useFees } from '../hooks';
-import { buildStatement } from '../statement';
+import { usePayableFees } from '../payable';
 import { ClaimNotices } from './ClaimNotices';
 import { FeeSummary } from './FeeSummary';
 import { ReceiptList } from './ReceiptList';
@@ -22,20 +18,7 @@ import { TermList } from './TermList';
 export function FeesView() {
   const { colors } = useTheme();
   const { selected } = useSelectedChild();
-  const fees = useFees(selected);
-
-  const statement = useMemo(
-    () => (fees.data ? buildStatement(fees.data.items, fees.data.payments, today()) : null),
-    [fees.data],
-  );
-  const pendingTerms = (fees.data?.claims ?? [])
-    .filter((c) => c.status === 'pending')
-    .map((c) => c.term);
-  // Online payment needs the school's UPI ID, and nothing already waiting for those terms.
-  const canPayOnline =
-    !!fees.school?.upi_id &&
-    !!statement?.toPay &&
-    !statement.toPay.terms.some((t) => pendingTerms.includes(t));
+  const { fees, statement, pendingTerms, canPayOnline, openPay } = usePayableFees(selected);
 
   return (
     <Screen refreshing={fees.isRefetching} onRefresh={() => fees.refetch()}>
@@ -51,18 +34,7 @@ export function FeesView() {
       ) : (
         <>
           <ClaimNotices claims={fees.data.claims} />
-          <FeeSummary
-            statement={statement}
-            onPay={
-              canPayOnline
-                ? () =>
-                    router.push({
-                      pathname: '/parent/pay',
-                      params: { term: statement.toPay!.terms[0] },
-                    })
-                : undefined
-            }
-          />
+          <FeeSummary statement={statement} onPay={canPayOnline ? openPay : undefined} />
 
           <SectionHeader title={fees.academicYear ?? 'This year'} />
           <TermList terms={statement.terms} pendingTerms={pendingTerms} />

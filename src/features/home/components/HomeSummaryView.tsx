@@ -12,6 +12,8 @@ import type { SchoolEvent } from '@/features/calendar/api';
 import { EventSheet } from '@/features/calendar/components/EventSheet';
 import { EVENT_TYPE_LABELS, eventDateRange } from '@/features/calendar/eventDays';
 import { useSelectedChild } from '@/features/children/components/ChildProvider';
+import { FeesDueCard } from '@/features/fees/components/FeesDueCard';
+import { isDueSoon, usePayableFees } from '@/features/fees/payable';
 import { HomeworkSheet, type OpenHomework } from '@/features/homework/components/HomeworkSheet';
 import { NoticeSheet, type OpenNotice } from '@/features/notices/components/NoticeSheet';
 import { useReadNotices } from '@/features/notices/hooks';
@@ -24,12 +26,13 @@ import { HomeRows } from './HomeRows';
 const MAX_ROWS = 2;
 
 // The parent home, kept short: today's attendance, then only what needs attention —
-// homework due soon, unread notices, the next event. Empty sections are left out.
+// fees due, homework due soon, unread notices, the next event. Empty sections are left out.
 // Each kind has its own heading and icon; tapping any item opens it in a sheet.
 export function HomeSummaryView() {
   const { colors } = useTheme();
   const { selected } = useSelectedChild();
   const summary = useHomeSummary(selected);
+  const payable = usePayableFees(selected);
   const { loaded, isRead } = useReadNotices();
   const [openNotice, setOpenNotice] = useState<OpenNotice>(null);
   const [openHomework, setOpenHomework] = useState<OpenHomework>(null);
@@ -52,11 +55,15 @@ export function HomeSummaryView() {
     endDate: nextEvent.end_date,
     type: nextEvent.type,
   };
-  const nothingElse = homeworkDue.length === 0 && unread.length === 0 && !event;
+  // Fees show when something is late or due within a month (not while still loading).
+  const showFees = isDueSoon(payable.statement?.toPay ?? null, today());
+  const nothingElse = !showFees && homeworkDue.length === 0 && unread.length === 0 && !event;
 
   return (
     <Screen refreshing={summary.isRefetching} onRefresh={() => summary.refetch()}>
       <AttendanceToday status={attendance} />
+
+      {showFees ? <FeesDueCard payable={payable} /> : null}
 
       {homeworkDue.length > 0 ? (
         <>

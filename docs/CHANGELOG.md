@@ -30,3 +30,4 @@
 - 2026-11-12: Splash screen background is now white (was cream).
 - 2026-11-12: Home trimmed (attendance, then at most 2 homework due, 2 unread notices, next event; empty sections hidden, 'See all' links). Notices open in a slide-up bottom sheet (drag down or tap outside to close) on Home and the Notices tab. New shared BottomSheet, HomeRows; SectionHeader can show a link.
 - 2026-11-12: Homework (Home and Homework tab) and the Home event open in the slide-up sheet too. Home sections are clearly labelled (Homework due, New notices, Upcoming event) with an icon per row. Demo homework uses India's date.
+- 2026-11-12: Home shows a 'Fees due' card when fees are overdue or due within 30 days, with the same Pay button and pay screen as the Fees tab (or 'payment submitted' while a UPI claim awaits the office). Shared usePayableFees hook.
