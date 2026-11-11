@@ -9,3 +9,4 @@
 - 2026-11-11: Notices for parents: list with All/School/class filters, unread dots (remembered on the phone), 20 per page with infinite scroll and pull to refresh, detail screen with author and attachment (signed link). Demo data: 24 more notices and a PDF attachment.
 - 2026-11-11: Homework for parents: grouped by Today/Tomorrow/This week/Later/Earlier (last 30 days), subject filter, detail screen with attachment. Shared FilterChips and getSignedFileUrl now used by notices and homework. Demo homework covers every group and has a PDF.
 - 2026-11-12: School calendar (own month grid, dots by event type, selected day and upcoming lists) and timetable (weekday tabs with time, subject, teacher; image fallback). New timetables storage bucket (migration). RLS tests: timetable images, notice tests no longer depend on demo notice counts.
+- 2026-11-12: Added docs/STATUS.md to track progress, decisions and open items.

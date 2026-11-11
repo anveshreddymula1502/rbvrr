@@ -5,7 +5,8 @@ an iOS + Android app for parents and teachers, and a web admin panel for the off
 
 Built with Expo (React Native + TypeScript) and Supabase. See
 [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) for the full plan and
-[CLAUDE.md](CLAUDE.md) for the coding rules.
+[CLAUDE.md](CLAUDE.md) for the coding rules. Progress is tracked in
+[docs/STATUS.md](docs/STATUS.md).
 
 ## Requirements
 

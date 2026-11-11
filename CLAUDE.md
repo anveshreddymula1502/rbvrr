@@ -34,6 +34,7 @@ they use their parent's login and the child switcher (decided Nov 2026).
   If migrations or supabase/seed.sql changed, also run `npm run test:db`.
 - Write at least one test per feature api/hook.
 - Update docs/CHANGELOG.md with one line per change.
+- At the end of each plan step, update docs/STATUS.md (step, commit, decisions, open items).
 
 ## Commands
 - npx expo start            # dev server

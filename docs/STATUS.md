@@ -1,0 +1,118 @@
+# RBVRR – Project status
+
+Where the build stands against [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
+Updated at the end of every step. Day-by-day detail is in [CHANGELOG.md](CHANGELOG.md).
+
+**Last updated:** 2026-11-12 · **Current phase:** 3 – Teacher tools · **Next step:** 3.1
+
+## Progress
+
+| Phase | Status |
+| --- | --- |
+| 0. Groundwork (school approval, logo, data) | Partly done: logo received; written approval and real class/student data not yet |
+| 1. Foundation | ✅ Done |
+| 2. Parent features | ✅ Done |
+| 3. Teacher tools | ⬜ Not started |
+| 4. Admin panel + push | ⬜ Not started |
+| 5. Pilot and release | ⬜ Not started |
+| 6. Phase 2 features | ⬜ Not started |
+
+## Steps
+
+✅ done · 🔄 in progress · ⬜ not started
+
+### Phase 1 – Foundation
+
+| Step | | Commit | Notes |
+| --- | --- | --- | --- |
+| 1.1 Project setup | ✅ | `0fc98ef` | Expo SDK 58, TypeScript strict, Expo Router |
+| 1.2 Theme and shared components | ✅ | `1faaad2`, `0dc03a5` | Colours from the logo; app icons and splash from the logo |
+| 1.3 Database schema and security | ✅ | `61e722c` | 15 tables, RLS on all, 5 private buckets, demo data, RLS tests |
+| 1.4 Phone OTP login and routing | ✅ | `7c7fa1f`, `73870db` | Registered numbers only; 10-digit numbers only |
+
+### Phase 2 – Parent features
+
+| Step | | Commit | Notes |
+| --- | --- | --- | --- |
+| 2.1 Parent home and child switcher | ✅ | `50970a5` | Bottom tabs; switcher remembers the last child |
+| 2.2 Notices | ✅ | `238ddac` | Filters, unread dots, 20 per page, attachments |
+| 2.3 Homework | ✅ | `37e0102` | Grouped by due date, subject filter, attachments |
+| 2.4 Calendar and timetable | ✅ | `f3f81e8` | Own month grid (no library); timetable image fallback |
+
+### Phase 3 – Teacher tools
+
+| Step | | Commit | Notes |
+| --- | --- | --- | --- |
+| 3.1 Teacher home and attendance marking | ⬜ | | |
+| 3.2 Parent attendance view | ⬜ | | Reuse `MonthCalendar` |
+| 3.3 Post homework and notices | ⬜ | | |
+| 3.4 Marks entry and results | ⬜ | | |
+
+### Phase 4 – Admin panel and push notifications
+
+| Step | | Commit | Notes |
+| --- | --- | --- | --- |
+| 4.1 Web admin panel | ⬜ | | |
+| 4.2 CSV bulk import | ⬜ | | |
+| 4.3 Push notifications | ⬜ | | `push_tokens` table already exists; needs an EAS development build |
+
+### Phase 5 – Pilot and store release
+
+| Step | | Commit | Notes |
+| --- | --- | --- | --- |
+| 5.1 Polish and accessibility pass | ⬜ | | |
+| 5.2 Build configuration | ⬜ | | App name, bundle id and icons already set |
+| 5.3 Store listing and privacy | ⬜ | | |
+
+### Phase 6 – Phase 2 features
+
+| Step | | Commit | Notes |
+| --- | --- | --- | --- |
+| 6.1 Fees | ⬜ | | |
+| 6.2 Gallery | ⬜ | | |
+| 6.3 Leave requests | ⬜ | | |
+| 6.4 Parent–teacher messages | ⬜ | | |
+| 6.5 Alumni corner | ⬜ | | |
+| 6.6 Transport info | ⬜ | | |
+
+## Decisions that differ from the plan
+
+| Decision | Why | When |
+| --- | --- | --- |
+| Students have no login of their own; they use a parent's login and the child switcher | One phone number can only belong to one login, and students usually share a parent's phone | 2026-11-11 |
+| Routes are `app/parent` and `app/teacher`, not `(parent)` / `(teacher)` | Route groups made both home screens map to `/`, which Expo Router rejects | 2026-11-11 |
+| Self sign-up is off; the office registers every phone number first | Only school families and staff should be able to log in | 2026-11-11 |
+| The admin panel opens on the web only; on a phone, admins see a message to use the website | Plan said "admin (web)"; keeps the phone app simple | 2026-11-11 |
+| Parents see marks and report cards only after the exam is published (`exams.published_at`) | Stops parents seeing half-entered marks | 2026-11-11 |
+| Teachers post notices only to their own classes; school-wide notices are admin only | Keeps school-wide announcements with the office | 2026-11-11 |
+| Login accepts exactly a 10-digit mobile number; +91 is a fixed prefix | Requested by the developer | 2026-11-11 |
+| Added `push_tokens` table, `marks.remarks` and `classes.timetable_image_url` in the first migration | Plan would otherwise need follow-up migrations for these | 2026-11-11 |
+| New `timetables` storage bucket (migration `20261112000001`) | The plan's timetable image had no bucket | 2026-11-12 |
+| Own month calendar instead of a library | Libraries were heavy or not updated since March 2026; the grid is also reused for attendance | 2026-11-12 |
+| Homework "This week" = due within 7 days; "Earlier" shows the last 30 days | Plan didn't define them; keeps the list short | 2026-11-11 |
+| Notice read/unread state is kept on each phone, not in the database | As the plan specified ("track read state locally") | 2026-11-11 |
+
+## Libraries added beyond the plan
+
+Each was approved before installing (see `CLAUDE.md`).
+
+| Library | Why |
+| --- | --- |
+| `expo-splash-screen` | Splash screen with the school logo |
+| `@expo/vector-icons` | React Native Paper needs it to show icons |
+
+## Open items
+
+| Item | Needed for | Owner |
+| --- | --- | --- |
+| School office phone number | "Not registered, call the office" button on the login screen | Developer / school |
+| Test on a real Android phone and an iPhone | Every step so far has been checked with tests and the local database, not yet on a device | Developer |
+| Written approval from school management (Phase 0) | Before collecting any real student data | Developer / school |
+| Real class, teacher and student data | Replacing the demo data (via CSV import, step 4.2) | School office |
+| Production Supabase project and SMS provider (MSG91 / Twilio, DLT registration) | Real OTP SMS; local development uses fixed test codes | Developer / school |
+
+## Known limitations
+
+- An Android release build fails on this PC at the Hermes bytecode step (`spawn UNKNOWN`). The dev server, Expo Go and EAS cloud builds are not affected.
+- If a number is pasted or autofilled with `+91`, the login field keeps only the first 10 digits it sees, which may be the wrong number.
+- The app icons were generated from `assets/logo.png` with a one-off script that is not in the repo; regenerate them if the logo changes.
