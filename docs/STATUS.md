@@ -72,7 +72,7 @@ Updated at the end of every step. Day-by-day detail is in [CHANGELOG.md](CHANGEL
 | 6.2 Gallery | ⬜ | | |
 | 6.3 Leave requests | ⬜ | | |
 | 6.4 Parent–teacher messages | ⬜ | | |
-| 6.5 Alumni corner | ⬜ | | |
+| 6.5 Alumni corner | ⬜ | | Planned in [alumni-plan.md](alumni-plan.md): alumni as a membership (not a login type), request-access + year-end enrolment, directory with privacy, parents keep read-only history of passed-out children. Not started |
 | 6.6 Transport info | ⬜ | | |
 
 ## Decisions that differ from the plan

@@ -35,3 +35,4 @@
 - 2026-11-12: Login and OTP screens redesigned: blue band with the school logo and name (shrinks while the keyboard is open), white card form that moves above the keyboard and scrolls; OTP as six boxes with auto-verify, number shown with 'Change number', resend countdown.
 - 2026-11-12: Sign out in the ☰ menu is a full-width row like the other items (red).
 - 2026-11-12: Child switcher dropdown restyled: each child with initials, name, class and roll number, admission number; current child highlighted with a check. Header shows class and roll number.
+- 2026-11-12: Added docs/alumni-plan.md (alumni view, onboarding, mixed families) for later.
