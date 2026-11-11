@@ -1,6 +1,17 @@
 import { router, usePathname, type Href } from 'expo-router';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
-import { Icon, IconButton, Modal, Portal, Text, useTheme } from 'react-native-paper';
+import { useEffect, useState } from 'react';
+import {
+  Animated,
+  Easing,
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native';
+import { Divider, Drawer, Icon, Modal, Portal, Text, useTheme } from 'react-native-paper';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { InitialsAvatar } from '@/components/InitialsAvatar';
 import { SignOutButton } from '@/features/auth/components/SignOutButton';
@@ -25,13 +36,29 @@ type Props = {
   onDismiss: () => void;
 };
 
-// The ☰ menu: a centred card with the school logo, the parent (tap for profile),
-// every feature as a tile, and sign out.
+// The ☰ menu: a navigation drawer that slides in from the left, leaving part of the
+// page visible. School logo, the parent (tap for profile), every feature, sign out.
 export function SideMenu({ visible, onDismiss }: Props) {
   const { colors } = useTheme();
+  const { top, bottom } = useSafeAreaInsets();
+  const { width: screenWidth } = useWindowDimensions();
   const pathname = usePathname();
   const { data: profile } = useMyProfile();
   const { data: school } = useSchool();
+
+  const width = Math.min(screenWidth * 0.75, 300);
+  const [slide] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    if (!visible) return;
+    slide.setValue(0);
+    Animated.timing(slide, {
+      toValue: 1,
+      duration: 220,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start();
+  }, [visible, slide]);
+  const translateX = slide.interpolate({ inputRange: [0, 1], outputRange: [-width, 0] });
 
   const go = (href: string) => {
     onDismiss();
@@ -40,136 +67,104 @@ export function SideMenu({ visible, onDismiss }: Props) {
 
   return (
     <Portal>
-      <Modal
-        visible={visible}
-        onDismiss={onDismiss}
-        contentContainerStyle={[styles.card, { backgroundColor: colors.background }]}
-      >
-        <IconButton
-          icon="close"
-          size={20}
-          onPress={onDismiss}
-          accessibilityLabel="Close menu"
-          style={styles.close}
-        />
-        <View style={styles.school}>
-          <Image source={schoolLogo} style={styles.logo} accessibilityLabel="School logo" />
-          {school ? (
-            <Text
-              variant="bodySmall"
-              style={[styles.center, { color: colors.onSurfaceVariant }]}
-              numberOfLines={2}
-            >
-              {school.name}
-            </Text>
-          ) : null}
-        </View>
-
-        <Pressable
-          onPress={() => go('/parent/profile')}
-          accessibilityRole="button"
-          accessibilityLabel={`${profile?.full_name ?? 'Your'} profile`}
-          style={({ pressed }) => [
-            styles.profile,
+      <Modal visible={visible} onDismiss={onDismiss} contentContainerStyle={styles.frame}>
+        <Animated.View
+          style={[
+            styles.panel,
             {
-              backgroundColor: pressed ? colors.surfaceVariant : colors.elevation.level1,
-              borderColor: colors.outlineVariant,
+              width,
+              backgroundColor: colors.background,
+              paddingTop: top + 16,
+              paddingBottom: bottom + 8,
+              transform: [{ translateX }],
             },
           ]}
         >
-          <InitialsAvatar name={profile?.full_name ?? ''} size={40} />
-          <View style={styles.grow}>
-            <Text variant="titleSmall" style={styles.bold} numberOfLines={1}>
-              {profile?.full_name ?? ' '}
-            </Text>
-            <Text variant="bodySmall" style={{ color: colors.primary }}>
-              View profile
-            </Text>
-          </View>
-          <Icon source="chevron-right" size={20} color={colors.onSurfaceVariant} />
-        </Pressable>
-
-        <View style={styles.grid}>
-          {PARENT_MENU.map((item) => {
-            const current = pathname === item.href;
-            return (
-              <Pressable
-                key={item.href}
-                onPress={() => go(item.href)}
-                style={styles.tile}
-                accessibilityRole="button"
-                accessibilityLabel={item.title}
-                accessibilityState={{ selected: current }}
+          <View style={styles.school}>
+            <Image source={schoolLogo} style={styles.logo} accessibilityLabel="School logo" />
+            {school ? (
+              <Text
+                variant="labelMedium"
+                style={[styles.schoolName, { color: colors.onSurfaceVariant }]}
+                numberOfLines={2}
               >
-                <View
-                  style={[
-                    styles.iconBox,
-                    {
-                      backgroundColor: current ? colors.primaryContainer : colors.elevation.level1,
-                      borderColor: current ? colors.primaryContainer : colors.outlineVariant,
-                    },
-                  ]}
-                >
-                  <Icon
-                    source={item.icon}
-                    size={24}
-                    color={current ? colors.primary : colors.onSurface}
-                  />
-                </View>
-                <Text
-                  variant="labelSmall"
-                  numberOfLines={1}
-                  style={{ color: current ? colors.primary : colors.onSurface }}
-                >
-                  {item.title}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
+                {school.name}
+              </Text>
+            ) : null}
+          </View>
 
-        <View style={styles.footer}>
-          <SignOutButton />
-        </View>
+          <Pressable
+            onPress={() => go('/parent/profile')}
+            accessibilityRole="button"
+            accessibilityLabel={`${profile?.full_name ?? 'Your'} profile`}
+            style={({ pressed }) => [
+              styles.profile,
+              {
+                backgroundColor: pressed ? colors.surfaceVariant : colors.elevation.level1,
+                borderColor: colors.outlineVariant,
+              },
+            ]}
+          >
+            <InitialsAvatar name={profile?.full_name ?? ''} size={40} />
+            <View style={styles.grow}>
+              <Text variant="titleSmall" style={styles.bold} numberOfLines={1}>
+                {profile?.full_name ?? ' '}
+              </Text>
+              <Text variant="bodySmall" style={{ color: colors.primary }}>
+                View profile
+              </Text>
+            </View>
+            <Icon source="chevron-right" size={20} color={colors.onSurfaceVariant} />
+          </Pressable>
+
+          <ScrollView style={styles.grow} contentContainerStyle={styles.items}>
+            {PARENT_MENU.map((item) => (
+              <Drawer.Item
+                key={item.href}
+                label={item.title}
+                icon={item.icon}
+                active={pathname === item.href}
+                onPress={() => go(item.href)}
+                accessibilityLabel={item.title}
+                style={styles.item}
+              />
+            ))}
+          </ScrollView>
+
+          <Divider />
+          <View style={styles.footer}>
+            <SignOutButton />
+          </View>
+        </Animated.View>
       </Modal>
     </Portal>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    alignSelf: 'center',
-    width: '90%',
-    maxWidth: 400,
-    borderRadius: 20,
-    paddingHorizontal: 16,
-    paddingTop: 16,
-    paddingBottom: 8,
-    gap: 16,
+  // Fill the screen so the panel can sit on the left edge, full height.
+  frame: { flex: 1, justifyContent: 'flex-start', alignItems: 'flex-start' },
+  panel: {
+    flex: 1,
+    borderTopRightRadius: 16,
+    borderBottomRightRadius: 16,
+    overflow: 'hidden',
   },
-  close: { position: 'absolute', top: 4, right: 4, zIndex: 1 },
-  school: { alignItems: 'center', gap: 6, paddingHorizontal: 24 },
-  logo: { width: 64, height: 64 },
-  center: { textAlign: 'center' },
+  school: { alignItems: 'center', gap: 6, paddingHorizontal: 20, paddingBottom: 16 },
+  logo: { width: 56, height: 56 },
+  schoolName: { textAlign: 'center' },
   profile: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
+    marginHorizontal: 12,
     padding: 12,
     borderRadius: 12,
     borderWidth: StyleSheet.hairlineWidth,
   },
   grow: { flex: 1 },
   bold: { fontWeight: '600' },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 16 },
-  tile: { width: '25%', alignItems: 'center', gap: 6 },
-  iconBox: {
-    width: 52,
-    height: 52,
-    borderRadius: 14,
-    borderWidth: StyleSheet.hairlineWidth,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  footer: { alignItems: 'center' },
+  items: { paddingVertical: 12 },
+  item: { marginHorizontal: 12 },
+  footer: { paddingHorizontal: 12, paddingTop: 8, alignItems: 'flex-start' },
 });

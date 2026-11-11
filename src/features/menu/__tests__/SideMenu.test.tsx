@@ -56,7 +56,7 @@ test('the page you are on is marked', async () => {
   expect(screen.getByLabelText('Home').props.accessibilityState.selected).toBe(false);
 });
 
-test('a tile closes the menu and goes to that feature', async () => {
+test('choosing a feature closes the menu and goes there', async () => {
   await renderMenu();
   await fireEvent.press(screen.getByLabelText('Timetable'));
   expect(onDismiss).toHaveBeenCalled();
@@ -67,12 +67,6 @@ test('tapping the parent opens their profile', async () => {
   await renderMenu();
   await fireEvent.press(screen.getByLabelText('Venkat Rao profile'));
   expect(router.navigate).toHaveBeenCalledWith('/parent/profile');
-});
-
-test('the close button closes the menu', async () => {
-  await renderMenu();
-  await fireEvent.press(screen.getByLabelText('Close menu'));
-  expect(onDismiss).toHaveBeenCalled();
 });
 
 test('nothing is shown while the menu is closed', async () => {
