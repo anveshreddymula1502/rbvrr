@@ -2,7 +2,7 @@
 -- Uses the demo data from supabase/seed.sql and pretends to be each user in turn.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(31);
+select plan(39);
 
 create function pg_temp.login_as(p_user uuid) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', p_user, 'role', 'authenticated')::text, true);
@@ -66,6 +66,25 @@ select throws_ok(
   $$ insert into public.fee_payments (student_id, fee_item_id, amount_paid, mode)
      values ('5d000000-0000-0000-0000-000000000001', 'fe000000-0000-0000-0000-000000000505', 8000, 'cash') $$,
   '42501', null, 'parent cannot record a payment'
+);
+select lives_ok(
+  $$ insert into public.fee_payment_claims (student_id, academic_year, term, amount, utr, submitted_by)
+     values ('5d000000-0000-0000-0000-000000000001', '2026-27', 'Term 2', 3500, '600000000001', auth.uid()) $$,
+  'parent can submit a UPI payment claim for their own child'
+);
+select throws_ok(
+  $$ insert into public.fee_payment_claims (student_id, academic_year, term, amount, utr, submitted_by)
+     values ('5d000000-0000-0000-0000-000000000003', '2026-27', 'Term 2', 3500, '600000000002', auth.uid()) $$,
+  '42501', null, 'parent cannot submit a claim for another family''s child'
+);
+select throws_ok(
+  $$ insert into public.fee_payment_claims (student_id, academic_year, term, amount, utr, submitted_by, status)
+     values ('5d000000-0000-0000-0000-000000000001', '2026-27', 'Term 3', 100, '600000000003', auth.uid(), 'confirmed') $$,
+  '42501', null, 'parent cannot mark their own claim as confirmed'
+);
+select throws_ok(
+  $$ select public.confirm_fee_claim((select id from public.fee_payment_claims where utr = '612345678901')) $$,
+  '42501', null, 'parent cannot confirm a payment claim'
 );
 
 -- ---------------------------------------------------------------------------
@@ -142,6 +161,25 @@ select is(
 set local role authenticated;
 select pg_temp.login_as('00000000-0000-0000-0000-000000000001');
 select is((select count(*)::int from public.students), 8, 'admin sees every student');
+select lives_ok(
+  $$ select public.confirm_fee_claim((select id from public.fee_payment_claims where utr = '612345678901')) $$,
+  'admin can confirm a pending claim'
+);
+select is(
+  (select sum(p.amount_paid)::int from public.fee_payments p join public.fee_items i on i.id = p.fee_item_id
+   where p.student_id = '5d000000-0000-0000-0000-000000000002' and i.term = 'Term 2'),
+  12000, 'confirming records payments that clear the term'
+);
+select is(
+  (select status::text from public.fee_payment_claims where utr = '612345678901'), 'confirmed',
+  'the claim is marked confirmed'
+);
+insert into public.fee_payment_claims (student_id, academic_year, term, amount, utr, submitted_by)
+values ('5d000000-0000-0000-0000-000000000002', '2026-27', 'Term 3', 999999, '600000000009', auth.uid());
+select throws_like(
+  $$ select public.confirm_fee_claim((select id from public.fee_payment_claims where utr = '600000000009')) $$,
+  '%more than what is due%', 'a claim larger than what is due is not confirmed'
+);
 
 select * from finish();
 rollback;

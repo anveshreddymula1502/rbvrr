@@ -39,13 +39,16 @@ const payments = [
   },
 ];
 
-function mockFees(data: unknown) {
+function mockFees(
+  data: { items: unknown[]; payments: unknown[]; claims?: unknown[] },
+  upiId: string | null = 'demo.rbvrr@upi',
+) {
   (useFees as jest.Mock).mockReturnValue({
     isError: false,
-    schoolError: false,
     isRefetching: false,
     academicYear: '2026-27',
-    data,
+    school: { upi_id: upiId },
+    data: { claims: [], ...data },
   });
 }
 
@@ -94,4 +97,61 @@ test('says when the school has not added fees yet', async () => {
   mockFees({ items: [], payments: [] });
   await renderView();
   expect(screen.getByText('No fees have been added for Class 5-A for 2026-27 yet.')).toBeTruthy();
+});
+
+test('the Pay button opens the pay screen for the term to pay', async () => {
+  mockFees({ items, payments });
+  await renderView();
+  await fireEvent.press(screen.getByText('Pay ₹8,000'));
+  expect(router.push).toHaveBeenCalledWith({ pathname: '/parent/pay', params: { term: 'Term 2' } });
+});
+
+test('no Pay button when the school has no UPI ID yet', async () => {
+  mockFees({ items, payments }, null);
+  await renderView();
+  expect(screen.queryByText('Pay ₹8,000')).toBeNull();
+  expect(screen.getByText('Pay at the school office.')).toBeTruthy();
+});
+
+test('a submitted UPI payment shows as waiting, and hides the Pay button', async () => {
+  mockFees({
+    items,
+    payments,
+    claims: [
+      {
+        id: 'c1',
+        term: 'Term 2',
+        amount: 8000,
+        utr: '612345678901',
+        status: 'pending',
+        createdAt: '2026-11-11T10:00:00Z',
+        reviewNote: null,
+      },
+    ],
+  });
+  await renderView();
+  expect(screen.getByText('₹8,000 UPI payment submitted')).toBeTruthy();
+  expect(screen.getByLabelText('Term 2, ₹8,000, Payment submitted')).toBeTruthy();
+  expect(screen.queryByText('Pay ₹8,000')).toBeNull();
+});
+
+test('a rejected payment says so and lets the parent pay again', async () => {
+  mockFees({
+    items,
+    payments,
+    claims: [
+      {
+        id: 'c1',
+        term: 'Term 2',
+        amount: 8000,
+        utr: '612345678901',
+        status: 'rejected',
+        createdAt: '2026-11-11T10:00:00Z',
+        reviewNote: 'Not found in bank statement.',
+      },
+    ],
+  });
+  await renderView();
+  expect(screen.getByText('₹8,000 payment could not be verified')).toBeTruthy();
+  expect(screen.getByText('Pay ₹8,000')).toBeTruthy();
 });

@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 import { Text, useTheme } from 'react-native-paper';
@@ -13,6 +14,7 @@ import { today } from '@/lib/dates';
 
 import { useFees } from '../hooks';
 import { buildStatement } from '../statement';
+import { ClaimNotices } from './ClaimNotices';
 import { FeeSummary } from './FeeSummary';
 import { ReceiptList } from './ReceiptList';
 import { TermList } from './TermList';
@@ -27,11 +29,19 @@ export function FeesView() {
     () => (fees.data ? buildStatement(fees.data.items, fees.data.payments, today()) : null),
     [fees.data],
   );
+  const pendingTerms = (fees.data?.claims ?? [])
+    .filter((c) => c.status === 'pending')
+    .map((c) => c.term);
+  // Online payment needs the school's UPI ID, and nothing already waiting for those terms.
+  const canPayOnline =
+    !!fees.school?.upi_id &&
+    !!statement?.toPay &&
+    !statement.toPay.terms.some((t) => pendingTerms.includes(t));
 
   return (
     <Screen refreshing={fees.isRefetching} onRefresh={() => fees.refetch()}>
       <ChildSwitcher />
-      {fees.isError || fees.schoolError ? (
+      {fees.isError ? (
         <ErrorView message="Could not load fees." onRetry={() => fees.refetch()} />
       ) : !statement || !fees.data ? (
         <LoadingView />
@@ -42,10 +52,22 @@ export function FeesView() {
         />
       ) : (
         <>
-          <FeeSummary statement={statement} />
+          <ClaimNotices claims={fees.data.claims} />
+          <FeeSummary
+            statement={statement}
+            onPay={
+              canPayOnline
+                ? () =>
+                    router.push({
+                      pathname: '/parent/pay',
+                      params: { term: statement.toPay!.terms[0] },
+                    })
+                : undefined
+            }
+          />
 
           <SectionHeader title={fees.academicYear ?? 'This year'} />
-          <TermList terms={statement.terms} />
+          <TermList terms={statement.terms} pendingTerms={pendingTerms} />
 
           {fees.data.payments.length > 0 ? (
             <>
@@ -55,7 +77,9 @@ export function FeesView() {
           ) : null}
 
           <Text variant="bodySmall" style={[styles.note, { color: colors.onSurfaceVariant }]}>
-            Pay at the school office.
+            {canPayOnline || pendingTerms.length
+              ? 'You can also pay at the school office.'
+              : 'Pay at the school office.'}
           </Text>
         </>
       )}

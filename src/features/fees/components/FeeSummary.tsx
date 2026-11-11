@@ -1,6 +1,6 @@
 import { format } from 'date-fns';
 import { StyleSheet, View } from 'react-native';
-import { Icon, Text, useTheme } from 'react-native-paper';
+import { Button, Icon, Text, useTheme } from 'react-native-paper';
 
 import { Panel } from '@/components/Panel';
 import { parseDate } from '@/lib/dates';
@@ -10,8 +10,14 @@ import type { FeeStatement } from '../statement';
 
 const shortDate = (date: string) => format(parseDate(date), 'd MMM');
 
+type Props = {
+  statement: FeeStatement;
+  // Shown when the parent can pay online now (UPI is set up and nothing is awaiting review).
+  onPay?: () => void;
+};
+
 // One answer at the top: what to pay and by when (or that everything is paid).
-export function FeeSummary({ statement }: { statement: FeeStatement }) {
+export function FeeSummary({ statement, onPay }: Props) {
   const { colors } = useTheme();
   const { toPay } = statement;
 
@@ -48,6 +54,17 @@ export function FeeSummary({ statement }: { statement: FeeStatement }) {
           Due by {shortDate(dueDate)}
         </Text>
       ) : null}
+      {onPay ? (
+        <Button
+          mode="contained"
+          icon="cellphone-check"
+          onPress={onPay}
+          style={styles.pay}
+          contentStyle={styles.payContent}
+        >
+          Pay {formatRupees(amount)}
+        </Button>
+      ) : null}
     </Panel>
   );
 }
@@ -56,4 +73,6 @@ const styles = StyleSheet.create({
   panel: { gap: 2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   bold: { fontWeight: '700' },
+  pay: { marginTop: 12 },
+  payContent: { height: 44 },
 });

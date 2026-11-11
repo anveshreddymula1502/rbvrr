@@ -36,6 +36,7 @@ The rules live in `supabase/migrations/20261111000002_security_policies.sql` (ta
 | Push tokens (phone notification ids) | Only your own | Only your own |
 | Fee items (what is owed per term) | Parents with a child in the class; for items set for one student (e.g. transport), only that child's parents; admin | Admin |
 | Fee payments and receipts | The child's parents; admin. Teachers cannot see fees | Admin |
+| UPI payment claims ("I've paid", with the UTR) | The child's parents; admin | Parents can only submit a new, pending claim for their own child. Only the office can confirm or reject (`confirm_fee_claim`, `reject_fee_claim`: an admin user, or the database owner in Supabase Studio) |
 
 "Teacher of a class" means the class teacher, or anyone who teaches at least one subject
 in that class.

@@ -17,3 +17,4 @@
 - 2026-11-12: Side menu shows the parent's initials and name (tap for profile) instead of the school name; profile page lists each child's class, admission number, roll number, date of birth and relationship.
 - 2026-11-12: Fees (parent side, plan step 6.1 early): fee_items/fee_payments tables with RLS (migration), demo fees, Fees tab with outstanding summary, items by term (Paid/Part paid/Due/Overdue), payment history and in-app receipts. RLS tests for fees.
 - 2026-11-12: Simpler Fees page: one 'To pay' card (amount, overdue part or due date), one row per term (tap to see what it includes), compact receipts list.
+- 2026-11-12: UPI 'Pay now' on the Fees tab (no gateway): pay screen with UPI app link, copyable UPI ID/amount/note, UTR submission; payment claims table, confirm/reject functions for the office, waiting/rejected states; docs/fees.md. Dummy school UPI ID in demo data.

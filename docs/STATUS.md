@@ -97,6 +97,7 @@ Updated at the end of every step. Day-by-day detail is in [CHANGELOG.md](CHANGEL
 | Fees built before Phase 3/4, parent side only; fees are entered via demo data or Supabase Studio until the admin panel exists | Developer asked for the Fees tab next | 2026-11-12 |
 | Fee items are per class, academic year, term and type (tuition, transport, books, exam, other); an item can apply to one student only (e.g. transport) | Real school bills have several heads; per-student items cover bus users | 2026-11-12 |
 | Receipts are an in-app screen for now; PDF download comes with the admin panel | No real payments are recorded until admins can enter them | 2026-11-12 |
+| "Pay now" by UPI link, no payment gateway: parent pays in their UPI app, submits the 12-digit UTR, the office confirms against the bank statement (see docs/fees.md) | No gateway fees or signup; the app cannot see UPI results, so the office verifies | 2026-11-12 |
 | Child switcher is a compact dropdown pill ("Arjun · Class 5-A ▾"); one-child families see a plain label | Old chip row took a quarter of the screen; developer chose the dropdown | 2026-11-12 |
 
 ## Libraries added beyond the plan
@@ -105,6 +106,7 @@ Each was approved before installing (see `CLAUDE.md`).
 
 | Library | Why |
 | --- | --- |
+| `expo-clipboard` | Copy the UPI ID, amount and note on the pay screen |
 | `expo-splash-screen` | Splash screen with the school logo |
 | `@expo/vector-icons` | React Native Paper needs it to show icons |
 
@@ -117,6 +119,7 @@ Each was approved before installing (see `CLAUDE.md`).
 | Written approval from school management (Phase 0) | Before collecting any real student data | Developer / school |
 | Real class, teacher and student data | Replacing the demo data (via CSV import, step 4.2) | School office |
 | Production Supabase project and SMS provider (MSG91 / Twilio, DLT registration) | Real OTP SMS; local development uses fixed test codes | Developer / school |
+| School's merchant UPI ID (demo uses `demo.rbvrr@upi`, not a real account) | UPI "Pay now" on the Fees tab | School |
 
 ## Known limitations
 

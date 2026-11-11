@@ -52,6 +52,8 @@ web version (press `w` in the Expo terminal); on a phone it shows "use the web a
 
 Who can see what is enforced by the database. See [docs/security.md](docs/security.md).
 
+Fees and UPI payments, including how the office confirms them: [docs/fees.md](docs/fees.md).
+
 Press `w` in the Expo terminal to open the web version (used for the admin panel at `/admin`).
 
 ## Scripts

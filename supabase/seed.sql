@@ -10,8 +10,11 @@
 --   Parent     919000000024  Padma         Varun (10-A), Anvi (Nursery)
 
 -- Office phone is not known yet; the admin fills it in later under School settings.
-insert into public.school (name, short_name, address, academic_year)
-values ('Raja Bahadur Venkata Rama Reddy High School', 'RBVRR', 'Nizamabad, Telangana', '2026-27');
+-- The UPI ID is a DUMMY (no real account): payments to it will fail in a UPI app.
+-- Replace it with the school's merchant UPI ID before the pilot.
+insert into public.school (name, short_name, address, academic_year, upi_id, upi_name)
+values ('Raja Bahadur Venkata Rama Reddy High School', 'RBVRR', 'Nizamabad, Telangana', '2026-27',
+  'demo.rbvrr@upi', 'RBVRR School (demo)');
 
 -- Login accounts. In production these are created by the admin panel / CSV import.
 insert into auth.users (
@@ -198,3 +201,8 @@ insert into public.fee_payments (student_id, fee_item_id, amount_paid, paid_on, 
   ('5d000000-0000-0000-0000-000000000003', 'fe000000-0000-0000-0000-000000000503', 8000, '2026-10-05', 'bank_transfer', '00000000-0000-0000-0000-000000000001'),
   ('5d000000-0000-0000-0000-000000000001', 'fe000000-0000-0000-0000-000000000503', 5000, '2026-10-20', 'upi', '00000000-0000-0000-0000-000000000001'),
   ('5d000000-0000-0000-0000-000000000001', 'fe000000-0000-0000-0000-000000000512', 3000, '2026-10-20', 'upi', '00000000-0000-0000-0000-000000000001');
+
+-- Divya's parent said they paid Term 2 by UPI; the office has not confirmed it yet.
+insert into public.fee_payment_claims (student_id, academic_year, term, amount, utr, submitted_by, created_at) values
+  ('5d000000-0000-0000-0000-000000000002', '2026-27', 'Term 2', 12000, '612345678901',
+   '00000000-0000-0000-0000-000000000021', now() - interval '1 day');

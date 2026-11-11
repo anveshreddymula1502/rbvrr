@@ -141,6 +141,50 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"fee_payment_claims": {
+                  Row: {
+                    "academic_year": string,"amount": number,"created_at": string,"id": string,"review_note": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"status": Database["public"]['Enums']["claim_status"],"student_id": string,"submitted_by": string | null,"term": string,"utr": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "academic_year": string,"amount": number,"created_at"?: string,"id"?: string,"review_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["claim_status"],"student_id": string,"submitted_by"?: string | null,"term": string,"utr": string
+                  }
+                  Update: {
+                    "academic_year"?: string,"amount"?: number,"created_at"?: string,"id"?: string,"review_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["claim_status"],"student_id"?: string,"submitted_by"?: string | null,"term"?: string,"utr"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "fee_payment_claims_reviewed_by_fkey"
+      columns: ["reviewed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fee_payment_claims_reviewed_by_fkey"
+      columns: ["reviewed_by"]
+isOneToOne: false
+      referencedRelation: "staff_names"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fee_payment_claims_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "students"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fee_payment_claims_submitted_by_fkey"
+      columns: ["submitted_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fee_payment_claims_submitted_by_fkey"
+      columns: ["submitted_by"]
+isOneToOne: false
+      referencedRelation: "staff_names"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"fee_payments": {
                   Row: {
                     "amount_paid": number,"created_at": string,"fee_item_id": string,"id": string,"mode": Database["public"]['Enums']["payment_mode"],"note": string | null,"paid_on": string,"receipt_no": string,"recorded_by": string | null,"student_id": string
@@ -393,14 +437,14 @@ isOneToOne: false
                   ]
                 },"school": {
                   Row: {
-                    "academic_year": string,"address": string | null,"created_at": string,"id": number,"logo_url": string | null,"name": string,"phone": string | null,"short_name": string
+                    "academic_year": string,"address": string | null,"created_at": string,"id": number,"logo_url": string | null,"name": string,"phone": string | null,"short_name": string,"upi_id": string | null,"upi_name": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "academic_year": string,"address"?: string | null,"created_at"?: string,"id"?: number,"logo_url"?: string | null,"name": string,"phone"?: string | null,"short_name": string
+                    "academic_year": string,"address"?: string | null,"created_at"?: string,"id"?: number,"logo_url"?: string | null,"name": string,"phone"?: string | null,"short_name": string,"upi_id"?: string | null,"upi_name"?: string | null
                   }
                   Update: {
-                    "academic_year"?: string,"address"?: string | null,"created_at"?: string,"id"?: number,"logo_url"?: string | null,"name"?: string,"phone"?: string | null,"short_name"?: string
+                    "academic_year"?: string,"address"?: string | null,"created_at"?: string,"id"?: number,"logo_url"?: string | null,"name"?: string,"phone"?: string | null,"short_name"?: string,"upi_id"?: string | null,"upi_name"?: string | null
                   }
                   Relationships: [
                     
@@ -506,6 +550,9 @@ isOneToOne: false
             "can_enter_marks":
 { Args: { "p_exam_id": string,"p_student_id": string,"p_subject_id": string }; Returns: boolean
                            },
+"confirm_fee_claim":
+{ Args: { "p_claim_id": string }; Returns: undefined
+                           },
 "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -536,6 +583,9 @@ isOneToOne: false
 "is_teacher_of_student":
 { Args: { "p_student_id": string }; Returns: boolean
                            },
+"reject_fee_claim":
+{ Args: { "p_claim_id": string,"p_note": string }; Returns: undefined
+                           },
 "storage_path_class_id":
 { Args: { "p_name": string }; Returns: string
                            },
@@ -544,7 +594,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "attendance_status": "present"|"absent"|"leave","event_type": "holiday"|"exam"|"event"|"ptm","fee_type": "tuition"|"transport"|"books"|"exam"|"other","notice_audience": "all"|"class","payment_mode": "cash"|"upi"|"card"|"cheque"|"bank_transfer","user_role": "admin"|"teacher"|"parent"|"alumni"
+            "attendance_status": "present"|"absent"|"leave","claim_status": "pending"|"confirmed"|"rejected","event_type": "holiday"|"exam"|"event"|"ptm","fee_type": "tuition"|"transport"|"books"|"exam"|"other","notice_audience": "all"|"class","payment_mode": "cash"|"upi"|"card"|"cheque"|"bank_transfer","user_role": "admin"|"teacher"|"parent"|"alumni"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -664,7 +714,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "attendance_status": ["present", "absent", "leave"],"event_type": ["holiday", "exam", "event", "ptm"],"fee_type": ["tuition", "transport", "books", "exam", "other"],"notice_audience": ["all", "class"],"payment_mode": ["cash", "upi", "card", "cheque", "bank_transfer"],"user_role": ["admin", "teacher", "parent", "alumni"]
+            "attendance_status": ["present", "absent", "leave"],"claim_status": ["pending", "confirmed", "rejected"],"event_type": ["holiday", "exam", "event", "ptm"],"fee_type": ["tuition", "transport", "books", "exam", "other"],"notice_audience": ["all", "class"],"payment_mode": ["cash", "upi", "card", "cheque", "bank_transfer"],"user_role": ["admin", "teacher", "parent", "alumni"]
           }
         }
 } as const

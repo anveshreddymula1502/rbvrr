@@ -24,7 +24,13 @@ function lineStanding(line: FeeLine) {
 }
 
 // One row per term; tap a term to see what it is made of.
-export function TermList({ terms }: { terms: TermSummary[] }) {
+export function TermList({
+  terms,
+  pendingTerms = [],
+}: {
+  terms: TermSummary[];
+  pendingTerms?: string[]; // terms with a UPI payment waiting for the office
+}) {
   const { colors } = useTheme();
   const [open, setOpen] = useState<string | null>(null);
 
@@ -39,7 +45,8 @@ export function TermList({ terms }: { terms: TermSummary[] }) {
     <Panel style={styles.panel}>
       {terms.map((t, i) => {
         const expanded = open === t.term;
-        const right = standing(t);
+        const waiting = t.status !== 'paid' && pendingTerms.includes(t.term);
+        const right = waiting ? 'Payment submitted' : standing(t);
         return (
           <Fragment key={t.term}>
             {i > 0 ? <Divider /> : null}
@@ -61,7 +68,13 @@ export function TermList({ terms }: { terms: TermSummary[] }) {
               {t.status === 'paid' ? (
                 <Icon source="check" size={18} color={colors.primary} />
               ) : null}
-              <Text variant="bodyMedium" style={{ color: colorFor(t.status) }}>
+              {waiting ? (
+                <Icon source="clock-outline" size={18} color={colors.onSurfaceVariant} />
+              ) : null}
+              <Text
+                variant="bodyMedium"
+                style={{ color: waiting ? colors.onSurfaceVariant : colorFor(t.status) }}
+              >
                 {right}
               </Text>
               <Icon
