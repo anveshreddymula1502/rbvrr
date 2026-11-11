@@ -27,3 +27,4 @@
 - 2026-11-12: Drawer: removed the double status-bar gap above the logo; tapping beside the drawer now closes it.
 - 2026-11-12: Notices filters are Unread (default), All, General, Class; 'Mark all as read' and an 'all caught up' state; school-wide notices labelled General.
 - 2026-11-12: App is always light (dark mode removed). Logo's cream inner field turned white; app icons, splash image and in-app logo regenerated (original kept as assets/logo-original.png).
+- 2026-11-12: Splash screen background is now white (was cream).
