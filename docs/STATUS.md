@@ -37,7 +37,7 @@ Updated at the end of every step. Day-by-day detail is in [CHANGELOG.md](CHANGEL
 | 2.1 Parent home and child switcher | ✅ | `50970a5` | Bottom tabs; switcher remembers the last child |
 | 2.2 Notices | ✅ | `238ddac` | Filters, unread dots, 20 per page, attachments |
 | 2.3 Homework | ✅ | `37e0102` | Grouped by due date, subject filter, attachments |
-| 2.4 Calendar and timetable | ✅ | `f3f81e8`, see log | Own month grid (no library); timetable image fallback; child switcher on the timetable screen |
+| 2.4 Calendar and timetable | ✅ | `f3f81e8`, `ad1f998` | Own month grid (no library); timetable image fallback; child switcher on the timetable screen |
 
 ### Phase 3 – Teacher tools
 
