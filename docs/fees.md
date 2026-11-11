@@ -6,13 +6,17 @@ How fees work in RBVRR, and what the school office does until the admin panel (p
 ## How a parent pays
 
 1. The Fees tab shows **To pay** (the term that needs attention) and a **Pay** button.
-2. The parent picks the full term balance, or only the overdue part, and taps
-   **Pay with a UPI app**. Their UPI app (GPay, PhonePe, Paytm, BHIM …) opens with the
-   school's UPI ID, the amount and a note such as `RB2022001 Term 2` (admission number + term).
-   If no UPI app opens, the screen shows the UPI ID, amount and note to copy.
-3. After paying, the parent enters the **12-digit UPI reference number (UTR)** from their
-   UPI app. This creates a **payment claim** that shows as "waiting for the school to confirm".
-4. The office finds that UTR in the bank statement and **confirms** it. The claim becomes real
+2. If part of the term is overdue, the parent chooses the full term balance or only the
+   overdue part (otherwise this step is skipped).
+3. A **Review payment** screen shows the child, term, each fee being paid, the total, who is
+   being paid and the reference note. **Pay with UPI app** opens their UPI app (GPay,
+   PhonePe, Paytm, BHIM …) with the school's UPI ID, the amount and a note such as
+   `RB2022001 Term 2` (admission number + term). "Paying from another phone or app?" shows
+   the UPI ID, amount and note to copy.
+4. After paying, the parent enters the **12-digit UPI reference number (UTR)** from their
+   UPI app. This creates a **payment claim** that shows as "waiting for the school to confirm",
+   and the app returns to where the payment started.
+5. The office finds that UTR in the bank statement and **confirms** it. The claim becomes real
    fee payments with receipt numbers, which the parent sees under Receipts. If it cannot be
    found, the office **rejects** it with a reason, and the parent is asked to contact the office.
 

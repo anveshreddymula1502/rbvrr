@@ -1,8 +1,8 @@
 import { useLocalSearchParams } from 'expo-router';
 
-import { PayView } from '@/features/fees/components/PayView';
+import { PayAmountView } from '@/features/fees/components/PayAmountView';
 
 export default function PayScreen() {
   const { term } = useLocalSearchParams<{ term: string }>();
-  return <PayView term={term} />;
+  return <PayAmountView term={term} />;
 }

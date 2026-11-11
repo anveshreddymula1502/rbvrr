@@ -17,6 +17,7 @@ export default function ParentLayout() {
           <Stack.Screen name="homework/[id]" options={{ title: 'Homework' }} />
           <Stack.Screen name="receipt/[id]" options={{ title: 'Receipt' }} />
           <Stack.Screen name="pay" options={{ title: 'Pay fees' }} />
+          <Stack.Screen name="pay-review" options={{ title: 'Review payment' }} />
           <Stack.Screen name="attendance" options={{ title: 'Attendance' }} />
           <Stack.Screen
             name="timetable"

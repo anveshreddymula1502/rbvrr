@@ -101,3 +101,24 @@ export function buildStatement(items: FeeItem[], payments: Payment[], today: str
       : null,
   };
 }
+
+export type PayOption = {
+  kind: 'full' | 'overdue';
+  amount: number;
+  lines: FeeLine[]; // the fee items this payment covers (with what is left on each)
+};
+
+// What a parent can pay for a term: the whole balance, and — if only part of it is
+// late — just the overdue part.
+export function payOptions(term: TermSummary): { full: PayOption; overdue: PayOption | null } {
+  const unpaid = term.lines.filter((l) => l.balance > 0);
+  const late = unpaid.filter((l) => l.status === 'overdue');
+  const lateAmount = sum(late.map((l) => l.balance));
+  return {
+    full: { kind: 'full', amount: term.balance, lines: unpaid },
+    overdue:
+      lateAmount > 0 && lateAmount < term.balance
+        ? { kind: 'overdue', amount: lateAmount, lines: late }
+        : null,
+  };
+}
