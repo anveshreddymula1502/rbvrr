@@ -1,5 +1,12 @@
-import { Placeholder } from '@/components/Placeholder';
+import { Stack } from 'expo-router';
+
+import { LoginForm } from '@/features/auth/components/LoginForm';
 
 export default function LoginScreen() {
-  return <Placeholder title="Login" />;
+  return (
+    <>
+      <Stack.Screen options={{ headerShown: false }} />
+      <LoginForm />
+    </>
+  );
 }

@@ -22,13 +22,22 @@ cp .env.example .env.local    # then fill in the Supabase URL and publishable ke
 npx expo start                # scan the QR code with Expo Go
 ```
 
+For `.env.local`, use the **publishable key** printed by `npx supabase start`, and for the
+URL use this computer's Wi-Fi IP address (e.g. `http://192.168.1.20:54321`), not
+`127.0.0.1`: the phone running Expo Go connects to it over your network. Restart
+`npx expo start` after changing `.env.local`.
+
 The first `npx supabase start` downloads Docker images and takes a few minutes.
 Supabase Studio (a web view of the database) is then at http://127.0.0.1:54323.
 
 ## Demo logins (local only)
 
 `npx supabase db reset` rebuilds the database from `supabase/migrations/` and loads
-demo data from `supabase/seed.sql`. Every demo number uses the code **123456**.
+demo data from `supabase/seed.sql`. Every demo number uses the code **123456**
+(no real SMS is sent). Type the 10-digit number; the app adds +91.
+
+Parents and teachers land on their own screens. The admin account works only in the
+web version (press `w` in the Expo terminal); on a phone it shows "use the web admin".
 
 | Phone | Who |
 | --- | --- |

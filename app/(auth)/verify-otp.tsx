@@ -1,5 +1,14 @@
-import { Placeholder } from '@/components/Placeholder';
+import { Redirect, Stack, useLocalSearchParams } from 'expo-router';
+
+import { OtpForm } from '@/features/auth/components/OtpForm';
 
 export default function VerifyOtpScreen() {
-  return <Placeholder title="Verify OTP" />;
+  const { phone } = useLocalSearchParams<{ phone?: string }>();
+  if (!phone) return <Redirect href="/login" />;
+  return (
+    <>
+      <Stack.Screen options={{ title: 'Enter code' }} />
+      <OtpForm mobile={phone} />
+    </>
+  );
 }

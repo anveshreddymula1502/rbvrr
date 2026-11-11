@@ -9,8 +9,9 @@
 --   Parent     919000000023  Srinivas      Rahul (5-A), Sneha (10-A)
 --   Parent     919000000024  Padma         Varun (10-A), Anvi (Nursery)
 
-insert into public.school (name, short_name, academic_year)
-values ('Raja Bahadur Venkata Rama Reddy High School', 'RBVRR', '2026-27');
+-- Office phone is not known yet; the admin fills it in later under School settings.
+insert into public.school (name, short_name, address, academic_year)
+values ('Raja Bahadur Venkata Rama Reddy High School', 'RBVRR', 'Nizamabad, Telangana', '2026-27');
 
 -- Login accounts. In production these are created by the admin panel / CSV import.
 insert into auth.users (
