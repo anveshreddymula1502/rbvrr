@@ -8,27 +8,45 @@ export type FeeLine = FeeItem & {
   status: FeeStatus;
 };
 
-export type FeeStatement = {
-  terms: { term: string; lines: FeeLine[] }[]; // in order of their first due date
+export type TermSummary = {
+  term: string;
+  lines: FeeLine[];
   total: number;
-  paid: number;
-  outstanding: number;
-  overdue: number; // part of outstanding that is past its due date
-  nextDue: FeeLine | null; // the earliest unpaid item
+  balance: number;
+  status: FeeStatus; // overdue if anything in the term is overdue
+  nextDueDate: string | null; // earliest due date still unpaid in this term
 };
 
-function statusOf(item: FeeItem, paid: number, today: string): FeeStatus {
-  if (paid >= item.amount) return 'paid';
-  if (item.dueDate < today) return 'overdue';
+export type FeeStatement = {
+  terms: TermSummary[]; // in order of their first due date
+  total: number;
+  outstanding: number;
+  // What the parent should pay now: every term with something late, or else the next
+  // unpaid term. Matches the term rows, so the numbers agree on screen.
+  toPay: {
+    amount: number;
+    terms: string[];
+    overdueAmount: number; // part of amount already past its due date (0 if none)
+    overdueSince: string | null;
+    dueDate: string | null; // when the next unpaid item in those terms is due
+  } | null;
+};
+
+function statusOf(total: number, paid: number, dueDate: string | null, today: string): FeeStatus {
+  if (paid >= total) return 'paid';
+  if (dueDate && dueDate < today) return 'overdue';
   return paid > 0 ? 'partial' : 'due';
 }
 
-// Works out, per fee item, what has been paid and what is left. Dates are yyyy-MM-dd,
-// so plain string comparison orders them correctly.
+const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
+
+// Works out what has been paid and what is left, per item and per term. Dates are
+// yyyy-MM-dd, so plain string comparison orders them correctly.
 export function buildStatement(items: FeeItem[], payments: Payment[], today: string): FeeStatement {
   const paidByItem = new Map<string, number>();
-  for (const p of payments)
+  for (const p of payments) {
     paidByItem.set(p.feeItemId, (paidByItem.get(p.feeItemId) ?? 0) + p.amount);
+  }
 
   const lines: FeeLine[] = [...items]
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
@@ -38,24 +56,48 @@ export function buildStatement(items: FeeItem[], payments: Payment[], today: str
         ...item,
         paid,
         balance: Math.max(item.amount - paid, 0),
-        status: statusOf(item, paid, today),
+        status: statusOf(item.amount, paid, item.dueDate, today),
       };
     });
 
-  const terms: FeeStatement['terms'] = [];
-  for (const line of lines) {
-    const group = terms.find((t) => t.term === line.term);
-    if (group) group.lines.push(line);
-    else terms.push({ term: line.term, lines: [line] });
+  const terms: TermSummary[] = [];
+  for (const term of [...new Set(lines.map((l) => l.term))]) {
+    const termLines = lines.filter((l) => l.term === term);
+    const unpaid = termLines.filter((l) => l.balance > 0);
+    const total = sum(termLines.map((l) => l.amount));
+    const balance = sum(unpaid.map((l) => l.balance));
+    terms.push({
+      term,
+      lines: termLines,
+      total,
+      balance,
+      status: unpaid.some((l) => l.status === 'overdue')
+        ? 'overdue'
+        : statusOf(total, total - balance, null, today),
+      nextDueDate: unpaid[0]?.dueDate ?? null,
+    });
   }
 
-  const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
+  const lateTerms = terms.filter((t) => t.status === 'overdue');
+  const nextTerm = terms.find((t) => t.balance > 0);
+  const payTerms = lateTerms.length ? lateTerms : nextTerm ? [nextTerm] : [];
+  const late = payTerms.flatMap((t) => t.lines).filter((l) => l.status === 'overdue');
+  const upcoming = payTerms
+    .flatMap((t) => t.lines)
+    .filter((l) => l.balance > 0 && l.status !== 'overdue');
+
   return {
     terms,
     total: sum(lines.map((l) => l.amount)),
-    paid: sum(lines.map((l) => Math.min(l.paid, l.amount))),
     outstanding: sum(lines.map((l) => l.balance)),
-    overdue: sum(lines.filter((l) => l.status === 'overdue').map((l) => l.balance)),
-    nextDue: lines.find((l) => l.balance > 0) ?? null,
+    toPay: payTerms.length
+      ? {
+          amount: sum(payTerms.map((t) => t.balance)),
+          terms: payTerms.map((t) => t.term),
+          overdueAmount: sum(late.map((l) => l.balance)),
+          overdueSince: late[0]?.dueDate ?? null,
+          dueDate: upcoming[0]?.dueDate ?? null,
+        }
+      : null,
   };
 }

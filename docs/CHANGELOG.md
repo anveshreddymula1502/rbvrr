@@ -16,3 +16,4 @@
 - 2026-11-12: Parent tabs reordered to Home, Calendar, Fees (coming soon), Homework, Notices; More tab replaced by a ☰ side menu (Attendance, Timetable, Results, My profile, Sign out).
 - 2026-11-12: Side menu shows the parent's initials and name (tap for profile) instead of the school name; profile page lists each child's class, admission number, roll number, date of birth and relationship.
 - 2026-11-12: Fees (parent side, plan step 6.1 early): fee_items/fee_payments tables with RLS (migration), demo fees, Fees tab with outstanding summary, items by term (Paid/Part paid/Due/Overdue), payment history and in-app receipts. RLS tests for fees.
+- 2026-11-12: Simpler Fees page: one 'To pay' card (amount, overdue part or due date), one row per term (tap to see what it includes), compact receipts list.

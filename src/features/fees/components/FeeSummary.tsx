@@ -6,63 +6,46 @@ import { Panel } from '@/components/Panel';
 import { parseDate } from '@/lib/dates';
 import { formatRupees } from '@/lib/money';
 
-import { FEE_TYPE_LABELS } from '../api';
 import type { FeeStatement } from '../statement';
 
-// The year at a glance: what is still to pay, how much is paid, and what comes next.
+const shortDate = (date: string) => format(parseDate(date), 'd MMM');
+
+// One answer at the top: what to pay and by when (or that everything is paid).
 export function FeeSummary({ statement }: { statement: FeeStatement }) {
   const { colors } = useTheme();
-  const { total, paid, outstanding, overdue, nextDue } = statement;
-  const share = total > 0 ? Math.min(paid / total, 1) : 0; // how much of the year is paid
+  const { toPay } = statement;
 
-  if (total > 0 && outstanding === 0) {
+  if (!toPay) {
     return (
-      <Panel style={styles.allPaid}>
+      <Panel style={styles.row}>
         <Icon source="check-circle" size={28} color={colors.primary} />
-        <View>
-          <Text variant="titleMedium" style={styles.bold}>
-            All fees paid
-          </Text>
-          <Text variant="bodySmall" style={{ color: colors.onSurfaceVariant }}>
-            {formatRupees(paid)} paid this year
-          </Text>
-        </View>
+        <Text variant="titleMedium" style={styles.bold}>
+          All fees paid
+        </Text>
       </Panel>
     );
   }
 
+  const { amount, terms, overdueAmount, overdueSince, dueDate } = toPay;
   return (
     <Panel style={styles.panel}>
-      <Text variant="labelMedium" style={{ color: colors.onSurfaceVariant }}>
-        OUTSTANDING
+      <Text variant="bodyMedium" style={{ color: colors.onSurfaceVariant }}>
+        To pay · {terms.join(', ')}
       </Text>
-      <Text
-        variant="headlineMedium"
-        style={[styles.bold, { color: overdue > 0 ? colors.error : colors.onSurface }]}
-      >
-        {formatRupees(outstanding)}
+      <Text variant="headlineMedium" style={styles.bold}>
+        {formatRupees(amount)}
       </Text>
-      <View
-        style={[styles.bar, { backgroundColor: colors.surfaceVariant }]}
-        accessibilityRole="progressbar"
-        accessibilityValue={{ min: 0, max: 100, now: Math.round(share * 100) }}
-      >
-        <View
-          style={[styles.fill, { width: `${share * 100}%`, backgroundColor: colors.primary }]}
-        />
-      </View>
-      <Text variant="bodySmall" style={{ color: colors.onSurfaceVariant }}>
-        {formatRupees(paid)} paid of {formatRupees(total)}
-      </Text>
-      {overdue > 0 ? (
-        <Text variant="bodyMedium" style={[styles.next, { color: colors.error }]}>
-          {formatRupees(overdue)} is overdue
-        </Text>
-      ) : nextDue ? (
-        <Text variant="bodyMedium" style={styles.next}>
-          Next due: {formatRupees(nextDue.balance)} · {nextDue.term}{' '}
-          {FEE_TYPE_LABELS[nextDue.type].toLowerCase()} by{' '}
-          {format(parseDate(nextDue.dueDate), 'd MMM')}
+      {overdueSince ? (
+        <View style={styles.row}>
+          <Icon source="alert-circle" size={18} color={colors.error} />
+          <Text variant="bodyMedium" style={{ color: colors.error }}>
+            {overdueAmount < amount ? `${formatRupees(overdueAmount)} overdue` : 'Overdue'} since{' '}
+            {shortDate(overdueSince)}
+          </Text>
+        </View>
+      ) : dueDate ? (
+        <Text variant="bodyMedium" style={{ color: colors.onSurfaceVariant }}>
+          Due by {shortDate(dueDate)}
         </Text>
       ) : null}
     </Panel>
@@ -70,10 +53,7 @@ export function FeeSummary({ statement }: { statement: FeeStatement }) {
 }
 
 const styles = StyleSheet.create({
-  panel: { gap: 6 },
-  allPaid: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  panel: { gap: 2 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   bold: { fontWeight: '700' },
-  bar: { height: 6, borderRadius: 3, marginTop: 4, overflow: 'hidden' },
-  fill: { height: '100%', borderRadius: 3 },
-  next: { marginTop: 4 },
 });

@@ -56,20 +56,28 @@ const renderView = () =>
     </PaperProvider>,
   );
 
-test('shows what is outstanding, each term, and the payments', async () => {
+test('shows what to pay, one line per term, and the receipts', async () => {
   mockFees({ items, payments });
   await renderView();
-  expect(screen.getByText('₹8,000 paid of ₹16,000')).toBeTruthy();
-  expect(screen.getByText('₹8,000 is overdue')).toBeTruthy();
-  expect(screen.getByText('TERM 1')).toBeTruthy();
-  expect(screen.getByText('Overdue')).toBeTruthy();
-  expect(screen.getByText('RCPT-000001 · Cash')).toBeTruthy();
+  expect(screen.getByText('To pay · Term 2')).toBeTruthy();
+  expect(screen.getByText(/Overdue since 15 Oct/)).toBeTruthy();
+  expect(screen.getByLabelText('Term 1, ₹8,000, Paid')).toBeTruthy();
+  expect(screen.getByLabelText('Term 2, ₹8,000, ₹8,000 to pay')).toBeTruthy();
+  expect(screen.getByText('RECEIPTS')).toBeTruthy();
 });
 
-test('tapping a payment opens its receipt', async () => {
+test('tapping a term shows what it includes', async () => {
   mockFees({ items, payments });
   await renderView();
-  await fireEvent.press(screen.getByText('RCPT-000001 · Cash'));
+  expect(screen.queryByText('Tuition fee · ₹8,000')).toBeNull();
+  await fireEvent.press(screen.getByLabelText('Term 1, ₹8,000, Paid'));
+  expect(screen.getByText('Tuition fee · ₹8,000')).toBeTruthy();
+});
+
+test('tapping a receipt opens it', async () => {
+  mockFees({ items, payments });
+  await renderView();
+  await fireEvent.press(screen.getByLabelText('Receipt for ₹8,000, paid 10 June'));
   expect(router.push).toHaveBeenCalledWith('/parent/receipt/p1');
 });
 

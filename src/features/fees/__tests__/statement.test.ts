@@ -56,22 +56,57 @@ test('each item is paid, part paid, due or overdue', () => {
   ]);
 });
 
-test('totals, overdue amount and the next thing to pay', () => {
-  const s = buildStatement(
+test('each term has a total, what is left and one status', () => {
+  const { terms } = buildStatement(
     [
-      item('t1', 'Term 1', 8000, '2026-06-15'),
-      item('t2', 'Term 2', 8000, '2026-10-15'),
-      item('t3', 'Term 3', 8000, '2027-01-15'),
+      item('a', 'Term 1', 8000, '2026-06-15'),
+      item('b', 'Term 1', 2500, '2026-06-15'),
+      item('c', 'Term 2', 8000, '2026-10-15'),
+      item('d', 'Term 2', 500, '2026-11-30'),
+      item('e', 'Term 3', 8000, '2027-01-15'),
     ],
-    [pay('t1', 8000), pay('t2', 5000)],
+    [pay('a', 8000), pay('b', 2500), pay('c', 5000)],
     TODAY,
   );
-  expect(s.total).toBe(24000);
-  expect(s.paid).toBe(13000);
-  expect(s.outstanding).toBe(11000);
-  expect(s.overdue).toBe(3000);
-  expect(s.nextDue?.id).toBe('t2');
-  expect(s.terms.map((t) => t.term)).toEqual(['Term 1', 'Term 2', 'Term 3']);
+  expect(terms.map((t) => [t.term, t.total, t.balance, t.status, t.nextDueDate])).toEqual([
+    ['Term 1', 10500, 0, 'paid', null],
+    ['Term 2', 8500, 3500, 'overdue', '2026-10-15'],
+    ['Term 3', 8000, 8000, 'due', '2027-01-15'],
+  ]);
+});
+
+test('"to pay" covers the late term in full, and says how much of it is overdue', () => {
+  const s = buildStatement(
+    [
+      item('c', 'Term 2', 8000, '2026-10-15'),
+      item('d', 'Term 2', 500, '2026-11-30'),
+      item('e', 'Term 3', 8000, '2027-01-15'),
+    ],
+    [pay('c', 5000)],
+    TODAY,
+  );
+  expect(s.toPay).toEqual({
+    amount: 3500, // matches the Term 2 row
+    terms: ['Term 2'],
+    overdueAmount: 3000,
+    overdueSince: '2026-10-15',
+    dueDate: '2026-11-30',
+  });
+  expect(s.outstanding).toBe(11500);
+});
+
+test('with nothing late, "to pay" is the next unpaid term', () => {
+  const s = buildStatement(
+    [item('a', 'Term 1', 8000, '2026-06-15'), item('e', 'Term 3', 8000, '2027-01-15')],
+    [pay('a', 8000)],
+    TODAY,
+  );
+  expect(s.toPay).toMatchObject({
+    amount: 8000,
+    terms: ['Term 3'],
+    overdueSince: null,
+    dueDate: '2027-01-15',
+  });
 });
 
 test('several payments add up, and overpaying never shows a negative balance', () => {
@@ -81,7 +116,6 @@ test('several payments add up, and overpaying never shows a negative balance', (
     TODAY,
   );
   expect(s.terms[0].lines[0]).toMatchObject({ paid: 9000, balance: 0, status: 'paid' });
-  expect(s.paid).toBe(8000);
   expect(s.outstanding).toBe(0);
-  expect(s.nextDue).toBeNull();
+  expect(s.toPay).toBeNull();
 });
