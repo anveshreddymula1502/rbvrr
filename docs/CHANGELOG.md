@@ -13,3 +13,4 @@
 - 2026-11-12: Timetable screen shows the child switcher, so parents can change child without going back to Home.
 - 2026-11-12: Notices and Homework tabs also show the child switcher (shared ChildSwitcherBar).
 - 2026-11-12: Minimal visual redesign: white background, flat light cards (Panel), grey section labels, neutral date badges, dropdown child switcher, outline tab icons, flat headers, restyled login/OTP, profile, More, detail screens and attachments. Fixed squashed filter chips, truncated timetable day buttons and clipped tab labels. Removed deprecated Supabase 'lock' option.
+- 2026-11-12: Parent tabs reordered to Home, Calendar, Fees (coming soon), Homework, Notices; More tab replaced by a ☰ side menu (Attendance, Timetable, Results, My profile, Sign out).
