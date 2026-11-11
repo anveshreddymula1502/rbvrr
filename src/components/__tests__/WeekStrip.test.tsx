@@ -21,7 +21,9 @@ test('shows each day, marks today and the selected day, and counts for screen re
       />
     </PaperProvider>,
   );
-  expect(screen.getByText('Today')).toBeTruthy();
+  // Short weekdays only ("Today" did not fit narrow phones); today is still announced.
+  expect(screen.getByText('Wed')).toBeTruthy();
+  expect(screen.queryByText('Today')).toBeNull();
   expect(screen.getByText('Mon')).toBeTruthy();
   const tuesday = screen.getByLabelText('Tuesday, 10 November, 2 homework');
   expect(tuesday.props.accessibilityState.selected).toBe(true);

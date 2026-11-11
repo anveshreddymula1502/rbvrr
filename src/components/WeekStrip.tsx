@@ -40,11 +40,17 @@ export function WeekStrip({ days, selected, onSelect, today, counts = {}, countL
             accessibilityLabel={spoken}
             accessibilityState={{ selected: isSelected }}
           >
+            {/* Always the short weekday: "Today" did not fit narrow phones. Today is
+                shown by the blue ring and colour instead. */}
             <Text
               variant="labelSmall"
-              style={{ color: isToday ? colors.primary : colors.onSurfaceVariant }}
+              numberOfLines={1}
+              style={{
+                color: isToday ? colors.primary : colors.onSurfaceVariant,
+                fontWeight: isToday ? '700' : '400',
+              }}
             >
-              {isToday ? 'Today' : format(date, 'EEE')}
+              {format(date, 'EEE')}
             </Text>
             <View
               style={[
