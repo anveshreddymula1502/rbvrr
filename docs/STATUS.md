@@ -68,7 +68,7 @@ Updated at the end of every step. Day-by-day detail is in [CHANGELOG.md](CHANGEL
 
 | Step | | Commit | Notes |
 | --- | --- | --- | --- |
-| 6.1 Fees | 🔄 | see log | Parent side done: dues by term, status, payments, in-app receipts. Admin entry (set fees, record payments, defaulters, CSV) and PDF receipts wait for the admin panel (4.1) |
+| 6.1 Fees | 🔄 | `57dccef` | Parent side done: dues by term, status, payments, in-app receipts. Admin entry (set fees, record payments, defaulters, CSV) and PDF receipts wait for the admin panel (4.1) |
 | 6.2 Gallery | ⬜ | | |
 | 6.3 Leave requests | ⬜ | | |
 | 6.4 Parent–teacher messages | ⬜ | | |
