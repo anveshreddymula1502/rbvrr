@@ -1,6 +1,6 @@
 import { supabase } from '@/lib/supabase';
 
-export type Bucket = 'notices' | 'homework' | 'report-cards' | 'gallery' | 'avatars';
+export type Bucket = 'notices' | 'homework' | 'report-cards' | 'gallery' | 'avatars' | 'timetables';
 
 const LINK_SECONDS = 600; // long enough to open the file, short enough not to be shared around
 

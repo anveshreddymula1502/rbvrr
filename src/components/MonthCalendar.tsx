@@ -1,0 +1,127 @@
+import {
+  addDays,
+  addMonths,
+  endOfMonth,
+  endOfWeek,
+  format,
+  isSameMonth,
+  startOfMonth,
+  startOfWeek,
+} from 'date-fns';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { IconButton, Text, useTheme } from 'react-native-paper';
+
+import { toDateString } from '@/lib/dates';
+
+const WEEK = { weekStartsOn: 1 } as const; // Monday first: the school week reads Mon-Sat
+
+type Props = {
+  month: Date; // any day in the month to show
+  onMonthChange: (month: Date) => void;
+  selectedDate: string; // yyyy-MM-dd
+  onSelectDate: (date: string) => void;
+  today: string; // yyyy-MM-dd
+  // Coloured dots under a day (at most 3 shown), e.g. one per event.
+  dots?: Record<string, string[]>;
+  // Extra words for screen readers, e.g. "2 events".
+  describeDay?: (date: string) => string | undefined;
+};
+
+// A plain month grid. Days of other months are left blank.
+export function MonthCalendar({
+  month,
+  onMonthChange,
+  selectedDate,
+  onSelectDate,
+  today,
+  dots = {},
+  describeDay,
+}: Props) {
+  const { colors } = useTheme();
+  const first = startOfWeek(startOfMonth(month), WEEK);
+  const last = endOfWeek(endOfMonth(month), WEEK);
+  const days: Date[] = [];
+  for (let d = first; d <= last; d = addDays(d, 1)) days.push(d);
+  const weeks = Array.from({ length: days.length / 7 }, (_, i) => days.slice(i * 7, i * 7 + 7));
+
+  return (
+    <View>
+      <View style={styles.header}>
+        <IconButton
+          icon="chevron-left"
+          onPress={() => onMonthChange(addMonths(month, -1))}
+          accessibilityLabel="Previous month"
+        />
+        <Text variant="titleMedium" accessibilityRole="header">
+          {format(month, 'MMMM yyyy')}
+        </Text>
+        <IconButton
+          icon="chevron-right"
+          onPress={() => onMonthChange(addMonths(month, 1))}
+          accessibilityLabel="Next month"
+        />
+      </View>
+
+      <View style={styles.row}>
+        {weeks[0].map((d) => (
+          <Text
+            key={d.toISOString()}
+            variant="labelSmall"
+            style={[styles.cell, styles.weekday, { color: colors.onSurfaceVariant }]}
+          >
+            {format(d, 'EEEEE')}
+          </Text>
+        ))}
+      </View>
+
+      {weeks.map((week) => (
+        <View key={week[0].toISOString()} style={styles.row}>
+          {week.map((d) => {
+            const date = toDateString(d);
+            if (!isSameMonth(d, month)) return <View key={date} style={styles.cell} />;
+            const selected = date === selectedDate;
+            const dayDots = dots[date] ?? [];
+            const extra = describeDay?.(date);
+            return (
+              <Pressable
+                key={date}
+                onPress={() => onSelectDate(date)}
+                style={styles.cell}
+                accessibilityRole="button"
+                accessibilityState={{ selected }}
+                accessibilityLabel={[format(d, 'd MMMM yyyy'), extra].filter(Boolean).join(', ')}
+              >
+                <View
+                  style={[
+                    styles.day,
+                    selected && { backgroundColor: colors.primary },
+                    !selected && date === today && { borderColor: colors.primary, borderWidth: 1 },
+                  ]}
+                >
+                  <Text style={{ color: selected ? colors.onPrimary : colors.onSurface }}>
+                    {format(d, 'd')}
+                  </Text>
+                </View>
+                <View style={styles.dots}>
+                  {dayDots.slice(0, 3).map((color, i) => (
+                    <View key={i} style={[styles.dot, { backgroundColor: color }]} />
+                  ))}
+                </View>
+              </Pressable>
+            );
+          })}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  row: { flexDirection: 'row' },
+  cell: { flex: 1, alignItems: 'center', paddingVertical: 2, minHeight: 48 },
+  weekday: { textAlign: 'center', minHeight: 20 },
+  day: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  dots: { flexDirection: 'row', gap: 2, height: 6, marginTop: 2 },
+  dot: { width: 6, height: 6, borderRadius: 3 },
+});

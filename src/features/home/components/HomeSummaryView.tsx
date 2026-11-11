@@ -9,19 +9,13 @@ import { ListCard } from '@/components/ListCard';
 import { LoadingView } from '@/components/LoadingView';
 import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
+import { EVENT_TYPE_LABELS } from '@/features/calendar/eventDays';
 import { useSelectedChild } from '@/features/children/components/ChildProvider';
 import { ChildSwitcher } from '@/features/children/components/ChildSwitcher';
 import { today } from '@/lib/dates';
 
 import { useHomeSummary } from '../hooks';
 import { AttendanceToday } from './AttendanceToday';
-
-const EVENT_LABELS = {
-  holiday: 'Holiday',
-  exam: 'Exams',
-  event: 'Event',
-  ptm: 'Parent-teacher meeting',
-};
 
 // The parent home: child switcher, then today's summary for the selected child.
 export function HomeSummaryView() {
@@ -77,7 +71,7 @@ export function HomeSummaryView() {
             <ListCard
               title={summary.data.nextEvent.title}
               subtitle={summary.data.nextEvent.description || undefined}
-              meta={EVENT_LABELS[summary.data.nextEvent.type]}
+              meta={EVENT_TYPE_LABELS[summary.data.nextEvent.type]}
               left={<DateBadge date={summary.data.nextEvent.start_date} />}
               onPress={() => router.push('/parent/calendar')}
             />

@@ -1,5 +1,5 @@
-import { Placeholder } from '@/components/Placeholder';
+import { TimetableView } from '@/features/timetable/components/TimetableView';
 
 export default function TimetableScreen() {
-  return <Placeholder title="Timetable" />;
+  return <TimetableView />;
 }

@@ -57,7 +57,9 @@ from generate_series(-2, 10) as g;
 
 update public.classes set class_teacher_id = '00000000-0000-0000-0000-000000000011'
   where id = 'c0000000-0000-0000-0000-000000000008'; -- Class 5-A
-update public.classes set class_teacher_id = '00000000-0000-0000-0000-000000000012'
+-- Class 10-A has no timetable rows, only an image (uploaded from supabase/seed-files/timetables/).
+update public.classes set class_teacher_id = '00000000-0000-0000-0000-000000000012',
+  timetable_image_url = 'c0000000-0000-0000-0000-000000000013/timetable.png'
   where id = 'c0000000-0000-0000-0000-000000000013'; -- Class 10-A
 
 insert into public.subjects (id, class_id, name, teacher_id) values

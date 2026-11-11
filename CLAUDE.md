@@ -31,6 +31,7 @@ they use their parent's login and the child switcher (decided Nov 2026).
 ## Workflow
 - Before coding a feature, show me a short plan and wait for OK.
 - After coding: run `npx tsc --noEmit`, `npm run lint`, `npm test`, and fix errors.
+  If migrations or supabase/seed.sql changed, also run `npm run test:db`.
 - Write at least one test per feature api/hook.
 - Update docs/CHANGELOG.md with one line per change.
 

@@ -2,7 +2,7 @@
 -- Uses the demo data from supabase/seed.sql and pretends to be each user in turn.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(22);
+select plan(25);
 
 create function pg_temp.login_as(p_user uuid) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', p_user, 'role', 'authenticated')::text, true);
@@ -24,7 +24,14 @@ select is_empty(
   $$ select 1 from public.attendance where student_id = '5d000000-0000-0000-0000-000000000005' $$,
   'parent cannot read another child''s attendance'
 );
-select is((select count(*)::int from public.notices), 3, 'parent sees school-wide notice and both children''s class notices');
+select is(
+  (select count(*)::int from public.notices where audience = 'class'), 2,
+  'parent sees the class notices of both children''s classes'
+);
+select ok(
+  (select count(*) from public.notices where audience = 'all') > 0,
+  'parent sees school-wide notices'
+);
 select is(
   (select count(*)::int from public.marks where exam_id = 'e0000000-0000-0000-0000-000000000001'),
   3, 'parent sees published marks for their child'
@@ -34,6 +41,10 @@ select is_empty(
   'parent cannot see marks before results are published'
 );
 select is((select count(*)::int from public.staff_names), 3, 'parent can read staff names');
+select is(
+  (select count(*)::int from storage.objects where bucket_id = 'timetables'), 1,
+  'parent can see timetable images'
+);
 select throws_ok(
   $$ insert into public.attendance (student_id, date, status)
      values ('5d000000-0000-0000-0000-000000000001', current_date, 'present') $$,
@@ -48,7 +59,10 @@ select is_empty(
 -- Parent Sujatha: children in 5-A and UKG (no class notice for UKG)
 -- ---------------------------------------------------------------------------
 select pg_temp.login_as('00000000-0000-0000-0000-000000000022');
-select is((select count(*)::int from public.notices), 2, 'parent does not see notices for other classes');
+select is(
+  (select count(*)::int from public.notices where audience = 'class'), 1,
+  'parent does not see notices for other classes'
+);
 
 -- ---------------------------------------------------------------------------
 -- Teacher K. Lakshmi: class teacher of 5-A, teaches Maths in 5-A and 10-A
@@ -94,6 +108,10 @@ select throws_ok(
 set local role anon;
 select is((select count(*)::int from public.school), 1, 'login screen can read school details');
 select is((select count(*)::int from public.students), 0, 'anonymous users see no students');
+select is(
+  (select count(*)::int from storage.objects where bucket_id = 'timetables'), 0,
+  'anonymous users see no timetable images'
+);
 
 -- ---------------------------------------------------------------------------
 -- Admin
