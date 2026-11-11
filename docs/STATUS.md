@@ -34,7 +34,7 @@ Updated at the end of every step. Day-by-day detail is in [CHANGELOG.md](CHANGEL
 
 | Step | | Commit | Notes |
 | --- | --- | --- | --- |
-| 2.1 Parent home and child switcher | ✅ | `50970a5` | Bottom tabs; switcher remembers the last child |
+| 2.1 Parent home and child switcher | ✅ | `50970a5` | Bottom tabs; switcher remembers the last child. Home trimmed: attendance, then up to 2 homework due, up to 2 unread notices, the next event; empty sections hidden |
 | 2.2 Notices | ✅ | `238ddac` | Filters Unread (default) · All · General · Class, mark all as read, unread dots, 20 per page, attachments |
 | 2.3 Homework | ✅ | `37e0102` | Redesigned as a diary: pick a day from the last week to see homework given that day; attachments |
 | 2.4 Calendar and timetable | ✅ | `f3f81e8`, `ad1f998` | Own month grid (no library); timetable image fallback; child switcher on the timetable screen |
@@ -91,6 +91,7 @@ Updated at the end of every step. Day-by-day detail is in [CHANGELOG.md](CHANGEL
 | Own month calendar instead of a library | Libraries were heavy or not updated since March 2026; the grid is also reused for attendance | 2026-11-12 |
 | Homework tab is a diary: a week strip (7 days that fit the screen, today on the right, dots on days with homework) for today and the 6 days before; each shows the homework **given** that day (with its due date). No future dates, nothing older than a week. Replaces the plan's due-date groups and subject filter | Requested by the developer (2026-11-12); matches how parents check the school diary | 2026-11-12 |
 | Notice read/unread state is kept on each phone, not in the database | As the plan specified ("track read state locally") | 2026-11-11 |
+| Notices open in a sheet that slides up from the bottom (Home and Notices tab), not a separate screen; the full notice screen stays for direct links | Quicker to read and dismiss; developer's request | 2026-11-12 |
 | Notices open on **Unread** by default, with "Mark all as read" (marks everything posted until that moment) and an "all caught up" state; school-wide notices are labelled **General** | Works as an inbox; developer's request | 2026-11-12 |
 | The child switcher lives in the header in place of the page name (initials, name ▾, class), on every tab and the Timetable; the tab bar shows which page is open | One consistent place to change child instead of a dropdown in every page body | 2026-11-12 |
 | Minimal visual redesign: white background, light grey cards with hairline borders (no shadows), grey section labels, blue only for actions; gold kept for the logo/splash only | The cream + grey + tinted cards + gold mix looked busy; developer chose "clean white" | 2026-11-12 |

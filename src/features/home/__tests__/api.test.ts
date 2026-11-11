@@ -45,7 +45,7 @@ test('asks only for this child’s class and today/tomorrow', async () => {
   expect(tables.attendance.calls).toContainEqual(['eq', ['date', '2026-11-11']]);
   expect(tables.homework.calls).toContainEqual(['in', ['due_date', ['2026-11-11', '2026-11-12']]]);
   expect(tables.notices.calls).toContainEqual(['or', ['audience.eq.all,class_id.eq.c5']]);
-  expect(tables.notices.calls).toContainEqual(['limit', [3]]);
+  expect(tables.notices.calls).toContainEqual(['limit', [10]]);
 });
 
 test('shows "not marked" when there is no attendance row today', async () => {

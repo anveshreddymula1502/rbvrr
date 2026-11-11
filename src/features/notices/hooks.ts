@@ -1,7 +1,13 @@
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
-import { fetchNotice, fetchNotices, NOTICES_PAGE_SIZE, type NoticeFilter } from './api';
+import {
+  fetchNotice,
+  fetchNotices,
+  NOTICES_PAGE_SIZE,
+  type Notice,
+  type NoticeFilter,
+} from './api';
 import {
   addReadId,
   EMPTY_READ_STATE,
@@ -23,8 +29,12 @@ export function useNotices(classId: string, filter: NoticeFilter) {
   });
 }
 
-export function useNotice(id: string) {
-  return useQuery({ queryKey: ['notice', id], queryFn: () => fetchNotice(id) });
+export function useNotice(id: string, initial?: Notice) {
+  return useQuery({
+    queryKey: ['notice', id],
+    queryFn: () => fetchNotice(id),
+    initialData: initial,
+  });
 }
 
 const READ_KEY = ['read-notices'];

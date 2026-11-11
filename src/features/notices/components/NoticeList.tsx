@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { ActivityIndicator, Button, useTheme } from 'react-native-paper';
@@ -13,6 +12,7 @@ import { useSelectedChild } from '@/features/children/components/ChildProvider';
 import type { NoticeFilter } from '../api';
 import { useNotices, useReadNotices } from '../hooks';
 import { NoticeCard } from './NoticeCard';
+import { NoticeSheet, type OpenNotice } from './NoticeSheet';
 
 // 'unread' is worked out on the phone (read state is stored here), from all notices.
 type NoticeView = 'unread' | NoticeFilter;
@@ -34,6 +34,7 @@ export function NoticeList() {
   const [view, setView] = useState<NoticeView>('unread');
   const notices = useNotices(selected.classId, view === 'unread' ? 'all' : view);
   const { loaded, isRead, markAllRead } = useReadNotices();
+  const [open, setOpen] = useState<OpenNotice>(null);
 
   const all = notices.data?.pages.flat() ?? [];
   const items = view === 'unread' ? all.filter((n) => !isRead(n)) : all;
@@ -74,7 +75,7 @@ export function NoticeList() {
             <NoticeCard
               notice={item}
               unread={!isRead(item)}
-              onPress={() => router.push(`/parent/notice/${item.id}`)}
+              onPress={() => setOpen({ id: item.id, initial: item })}
             />
           )}
           ListEmptyComponent={
@@ -108,6 +109,7 @@ export function NoticeList() {
           }
         />
       )}
+      <NoticeSheet notice={open} onDismiss={() => setOpen(null)} />
     </Screen>
   );
 }

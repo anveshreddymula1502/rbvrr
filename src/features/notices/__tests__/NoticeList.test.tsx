@@ -17,7 +17,16 @@ jest.mock('@/features/children/components/ChildProvider', () => {
   const arjun = { id: 's1', fullName: 'Arjun', classId: 'c5', className: 'Class 5-A' };
   return { useSelectedChild: () => ({ children: [arjun], selected: arjun }) };
 });
-jest.mock('../hooks', () => ({ useNotices: jest.fn(), useReadNotices: jest.fn() }));
+jest.mock('../hooks', () => ({
+  useNotices: jest.fn(),
+  useReadNotices: jest.fn(),
+  // The sheet shows the notice it was given.
+  useNotice: (_id: string, initial: unknown) => ({
+    isPending: false,
+    isError: false,
+    data: initial,
+  }),
+}));
 
 const notice = (id: string, title: string): Notice => ({
   id,
@@ -46,6 +55,7 @@ function mockNotices(pages: Notice[][], readIds: string[], hasNextPage = false) 
     loaded: true,
     isRead: (n: { id: string }) => readIds.includes(n.id),
     markAllRead,
+    markRead: jest.fn(),
   });
 }
 
@@ -108,9 +118,11 @@ test('keeps loading older pages while there are few unread notices', async () =>
   expect(fetchNextPage).toHaveBeenCalled();
 });
 
-test('tapping a notice opens it', async () => {
+test('tapping a notice opens it in a sheet, without leaving the tab', async () => {
   mockNotices(twoNotices, []);
   await renderList();
   await fireEvent.press(screen.getByText('Holiday tomorrow'));
-  expect(router.push).toHaveBeenCalledWith('/parent/notice/n1');
+  expect(await screen.findByLabelText('Drag down to close')).toBeTruthy();
+  expect(screen.getAllByText('Holiday tomorrow')).toHaveLength(2); // list + sheet
+  expect(router.push).not.toHaveBeenCalled();
 });

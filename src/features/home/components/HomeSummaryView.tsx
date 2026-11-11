@@ -1,83 +1,110 @@
-import { formatDistanceToNow } from 'date-fns';
+import { format, formatDistanceToNow } from 'date-fns';
 import { router } from 'expo-router';
-import { Icon, useTheme } from 'react-native-paper';
+import { useState } from 'react';
+import { StyleSheet } from 'react-native';
+import { Text, useTheme } from 'react-native-paper';
 
-import { DateBadge } from '@/components/DateBadge';
-import { EmptyState } from '@/components/EmptyState';
 import { ErrorView } from '@/components/ErrorView';
-import { ListCard } from '@/components/ListCard';
 import { LoadingView } from '@/components/LoadingView';
 import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
-import { EVENT_TYPE_LABELS } from '@/features/calendar/eventDays';
 import { useSelectedChild } from '@/features/children/components/ChildProvider';
-import { today } from '@/lib/dates';
+import { NoticeSheet, type OpenNotice } from '@/features/notices/components/NoticeSheet';
+import { useReadNotices } from '@/features/notices/hooks';
+import { parseDate, today } from '@/lib/dates';
 
 import { useHomeSummary } from '../hooks';
 import { AttendanceToday } from './AttendanceToday';
+import { HomeRows } from './HomeRows';
 
-// The parent home: child switcher, then today's summary for the selected child.
+const MAX_ROWS = 2;
+
+// The parent home, kept short: today's attendance, then only what needs attention —
+// homework due soon, unread notices, the next event. Empty sections are left out.
 export function HomeSummaryView() {
   const { colors } = useTheme();
   const { selected } = useSelectedChild();
   const summary = useHomeSummary(selected);
+  const { loaded, isRead } = useReadNotices();
+  const [openNotice, setOpenNotice] = useState<OpenNotice>(null);
+
+  if (summary.isPending || !loaded) return <LoadingView />;
+  if (summary.isError) {
+    return (
+      <ErrorView message="Could not load today's summary." onRetry={() => summary.refetch()} />
+    );
+  }
+
+  const { attendance, homeworkDue, latestNotices, nextEvent } = summary.data;
+  const unread = latestNotices.filter((n) => !isRead(n));
+  const nothingElse = homeworkDue.length === 0 && unread.length === 0 && !nextEvent;
 
   return (
     <Screen refreshing={summary.isRefetching} onRefresh={() => summary.refetch()}>
-      {summary.isPending ? (
-        <LoadingView />
-      ) : summary.isError ? (
-        <ErrorView message="Could not load today's summary." onRetry={() => summary.refetch()} />
-      ) : (
+      <AttendanceToday status={attendance} />
+
+      {homeworkDue.length > 0 ? (
         <>
-          <SectionHeader title="Today" />
-          <AttendanceToday status={summary.data.attendance} />
-
-          <SectionHeader title="Homework due" />
-          {summary.data.homeworkDue.length === 0 ? (
-            <EmptyState icon="book-check-outline" message="No homework due today or tomorrow." />
-          ) : (
-            summary.data.homeworkDue.map((hw) => (
-              <ListCard
-                key={hw.id}
-                title={hw.title}
-                subtitle={`${hw.subject} · ${hw.dueDate === today() ? 'Due today' : 'Due tomorrow'}`}
-                left={<DateBadge date={hw.dueDate} />}
-                onPress={() => router.push(`/parent/homework/${hw.id}`)}
-              />
-            ))
-          )}
-
-          <SectionHeader title="Latest notices" />
-          {summary.data.latestNotices.length === 0 ? (
-            <EmptyState icon="bell-outline" message="No notices yet." />
-          ) : (
-            summary.data.latestNotices.map((notice) => (
-              <ListCard
-                key={notice.id}
-                title={notice.title}
-                subtitle={notice.body}
-                meta={formatDistanceToNow(new Date(notice.createdAt), { addSuffix: true })}
-                right={<Icon source="chevron-right" size={24} color={colors.onSurfaceVariant} />}
-                onPress={() => router.push(`/parent/notice/${notice.id}`)}
-              />
-            ))
-          )}
-
-          <SectionHeader title="Coming up" />
-          {summary.data.nextEvent ? (
-            <ListCard
-              title={summary.data.nextEvent.title}
-              subtitle={summary.data.nextEvent.description || undefined}
-              meta={EVENT_TYPE_LABELS[summary.data.nextEvent.type]}
-              left={<DateBadge date={summary.data.nextEvent.start_date} />}
-              onPress={() => router.push('/parent/calendar')}
-            />
-          ) : (
-            <EmptyState icon="calendar-blank-outline" message="No upcoming events." />
-          )}
+          <SectionHeader
+            title="Due soon"
+            action={{ label: 'See all', onPress: () => router.navigate('/parent/homework') }}
+          />
+          <HomeRows
+            rows={homeworkDue.slice(0, MAX_ROWS).map((hw) => ({
+              key: hw.id,
+              title: hw.title,
+              detail: `${hw.subject} · ${hw.dueDate === today() ? 'Due today' : 'Due tomorrow'}`,
+              onPress: () => router.push(`/parent/homework/${hw.id}`),
+            }))}
+          />
         </>
-      )}
+      ) : null}
+
+      {unread.length > 0 ? (
+        <>
+          <SectionHeader
+            title="New notices"
+            action={{ label: 'See all', onPress: () => router.navigate('/parent/notices') }}
+          />
+          <HomeRows
+            rows={unread.slice(0, MAX_ROWS).map((n) => ({
+              key: n.id,
+              title: n.title,
+              detail: formatDistanceToNow(new Date(n.createdAt), { addSuffix: true }),
+              dot: true,
+              onPress: () => setOpenNotice({ id: n.id }),
+            }))}
+          />
+        </>
+      ) : null}
+
+      {nextEvent ? (
+        <>
+          <SectionHeader title="Coming up" />
+          <HomeRows
+            rows={[
+              {
+                key: nextEvent.id,
+                title: nextEvent.title,
+                detail: format(parseDate(nextEvent.start_date), 'EEEE, d MMMM'),
+                onPress: () => router.navigate('/parent/calendar'),
+              },
+            ]}
+          />
+        </>
+      ) : null}
+
+      {nothingElse ? (
+        <Text variant="bodyMedium" style={[styles.quiet, { color: colors.onSurfaceVariant }]}>
+          Nothing else new today.
+        </Text>
+      ) : null}
+
+      <NoticeSheet notice={openNotice} onDismiss={() => setOpenNotice(null)} />
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  quiet: { textAlign: 'center', marginTop: 16 },
+});

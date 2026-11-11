@@ -48,7 +48,7 @@ export async function fetchHomeSummary({
       .select('id, title, body, created_at')
       .or(`audience.eq.all,class_id.eq.${classId}`)
       .order('created_at', { ascending: false })
-      .limit(3),
+      .limit(10), // home shows up to 2 of the unread ones
     supabase
       .from('events')
       .select('id, title, description, start_date, end_date, type')
