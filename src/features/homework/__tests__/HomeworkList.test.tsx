@@ -67,18 +67,19 @@ test('opens on today with only the homework given today', async () => {
   expect(screen.queryByText('Telugu homework')).toBeNull();
 });
 
-test('date chips cover today and the six days before, nothing in the future', async () => {
+test('the week strip shows today and the six days before, nothing in the future', async () => {
   await renderList();
-  for (const label of ['Today', 'Yesterday', 'Mon 9', 'Sun 8', 'Sat 7', 'Fri 6', 'Thu 5']) {
-    expect(screen.getByText(label)).toBeTruthy();
-  }
-  expect(screen.queryByText('Thu 12')).toBeNull();
-  expect(screen.queryByText('Wed 4')).toBeNull();
+  expect(screen.getByLabelText('Today, Wednesday, 11 November, 1 homework')).toBeTruthy();
+  expect(screen.getByLabelText('Monday, 9 November, 1 homework')).toBeTruthy();
+  expect(screen.getByLabelText('Thursday, 5 November')).toBeTruthy();
+  expect(screen.queryByLabelText(/12 November/)).toBeNull();
+  expect(screen.queryByLabelText(/4 November/)).toBeNull();
 });
 
 test('picking a day shows the homework given that day', async () => {
   await renderList();
-  await fireEvent.press(screen.getByText('Yesterday'));
+  await fireEvent.press(screen.getByLabelText(/^Tuesday, 10 November/));
+  expect(screen.getByText('GIVEN TUE, 10 NOV')).toBeTruthy();
   expect(screen.getByText('Telugu homework')).toBeTruthy();
   expect(screen.queryByText('Mathematics homework')).toBeNull();
 });

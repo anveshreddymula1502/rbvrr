@@ -1,20 +1,20 @@
 import { format } from 'date-fns';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { FlatList, RefreshControl, StyleSheet } from 'react-native';
+import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { useTheme } from 'react-native-paper';
 
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorView } from '@/components/ErrorView';
-import { FilterChips } from '@/components/FilterChips';
 import { LoadingView } from '@/components/LoadingView';
 import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
+import { WeekStrip } from '@/components/WeekStrip';
 import { useSelectedChild } from '@/features/children/components/ChildProvider';
 import { ChildSwitcherBar } from '@/features/children/components/ChildSwitcherBar';
 import { parseDate, today as getToday } from '@/lib/dates';
 
-import { dayChipLabel, givenOn, recentDays } from '../grouping';
+import { givenOn, recentDays } from '../grouping';
 import { useHomework } from '../hooks';
 import { HomeworkCard } from './HomeworkCard';
 
@@ -29,6 +29,12 @@ export function HomeworkList() {
   // If the app stays open past midnight, fall back to the new today.
   const activeDay = days.includes(day) ? day : today;
 
+  // Homework per day, for the dots under the dates.
+  const counts = useMemo(() => {
+    const byDay: Record<string, number> = {};
+    for (const h of homework.data ?? []) byDay[givenOn(h)] = (byDay[givenOn(h)] ?? 0) + 1;
+    return byDay;
+  }, [homework.data]);
   const items = useMemo(
     () => (homework.data ?? []).filter((h) => givenOn(h) === activeDay),
     [homework.data, activeDay],
@@ -38,15 +44,16 @@ export function HomeworkList() {
   return (
     <Screen scroll={false}>
       <ChildSwitcherBar />
-      <FilterChips
-        value={activeDay}
-        onChange={setDay}
-        options={days.map((d) => ({
-          value: d,
-          label: dayChipLabel(d, today),
-          accessibilityLabel: format(parseDate(d), 'EEEE, d MMMM'),
-        }))}
-      />
+      <View style={styles.strip}>
+        <WeekStrip
+          days={[...days].reverse()}
+          selected={activeDay}
+          onSelect={setDay}
+          today={today}
+          counts={counts}
+          countLabel={(n) => `${n} homework`}
+        />
+      </View>
       {homework.isPending ? (
         <LoadingView />
       ) : homework.isError ? (
@@ -86,5 +93,6 @@ export function HomeworkList() {
 }
 
 const styles = StyleSheet.create({
+  strip: { paddingHorizontal: 8, paddingTop: 12 },
   list: { padding: 16, paddingTop: 8, gap: 12 },
 });

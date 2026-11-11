@@ -1,5 +1,5 @@
 import type { Homework } from '../api';
-import { dayChipLabel, dueLabel, givenOn, oldestShownMoment, recentDays } from '../grouping';
+import { dueLabel, givenOn, oldestShownMoment, recentDays } from '../grouping';
 
 const TODAY = '2026-11-11'; // a Wednesday
 
@@ -13,12 +13,6 @@ test('the date chips are today and the six days before it, newest first', () => 
     '2026-11-06',
     '2026-11-05',
   ]);
-});
-
-test('chip labels read like a diary', () => {
-  expect(dayChipLabel('2026-11-11', TODAY)).toBe('Today');
-  expect(dayChipLabel('2026-11-10', TODAY)).toBe('Yesterday');
-  expect(dayChipLabel('2026-11-09', TODAY)).toBe('Mon 9');
 });
 
 test('the query starts at the beginning of the oldest day on the phone’s clock', () => {

@@ -23,14 +23,6 @@ export function givenOn(homework: Homework): string {
   return toDateString(new Date(homework.createdAt));
 }
 
-// "Today", "Yesterday", or "Mon 9".
-export function dayChipLabel(day: string, today: string): string {
-  const back = differenceInCalendarDays(parseDate(today), parseDate(day));
-  if (back === 0) return 'Today';
-  if (back === 1) return 'Yesterday';
-  return format(parseDate(day), 'EEE d');
-}
-
 // "Due today", "Due tomorrow", "Due Fri, 14 Nov" or "Was due Mon, 3 Nov".
 export function dueLabel(dueDate: string, today: string): string {
   const days = differenceInCalendarDays(parseDate(dueDate), parseDate(today));
