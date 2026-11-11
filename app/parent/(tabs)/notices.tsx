@@ -1,5 +1,5 @@
-import { Placeholder } from '@/components/Placeholder';
+import { NoticeList } from '@/features/notices/components/NoticeList';
 
 export default function NoticesScreen() {
-  return <Placeholder title="Notices" />;
+  return <NoticeList />;
 }

@@ -90,6 +90,17 @@ insert into public.parent_students (parent_id, student_id, relation) values
   ('00000000-0000-0000-0000-000000000024', '5d000000-0000-0000-0000-000000000008', 'mother');
 
 -- Dates are relative to today so the demo always looks current.
+-- The attachment file is uploaded from supabase/seed-files/notices/ (see config.toml).
+insert into public.notices (title, body, attachment_url, audience, created_by, created_at) values
+  ('Annual Day programme', 'All parents are invited to the Annual Day celebrations. The programme is attached.',
+   'school/annual-day-programme.pdf', 'all', '00000000-0000-0000-0000-000000000001', now() - interval '3 hours');
+
+-- Older school-wide notices, so the list has more than one page (20 per page).
+insert into public.notices (title, body, audience, created_by, created_at)
+select 'Weekly update ' || n, 'Assembly, sports practice and library timings for week ' || n || '.', 'all',
+  '00000000-0000-0000-0000-000000000001', now() - (n || ' weeks')::interval
+from generate_series(1, 24) as n;
+
 insert into public.notices (title, body, audience, class_id, created_by, created_at) values
   ('School reopens after Diwali holidays', 'Classes resume as per the regular timetable. Please ensure uniforms are complete.', 'all', null, '00000000-0000-0000-0000-000000000001', now() - interval '2 days'),
   ('Class 5-A: Science project', 'Bring a model of the water cycle by next Friday. Groups of three.', 'class', 'c0000000-0000-0000-0000-000000000008', '00000000-0000-0000-0000-000000000011', now() - interval '1 day'),

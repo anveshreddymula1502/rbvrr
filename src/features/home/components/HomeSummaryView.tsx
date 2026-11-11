@@ -67,7 +67,7 @@ export function HomeSummaryView() {
                 subtitle={notice.body}
                 meta={formatDistanceToNow(new Date(notice.createdAt), { addSuffix: true })}
                 right={<Icon source="chevron-right" size={24} color={colors.onSurfaceVariant} />}
-                onPress={() => router.push('/parent/notices')}
+                onPress={() => router.push(`/parent/notice/${notice.id}`)}
               />
             ))
           )}

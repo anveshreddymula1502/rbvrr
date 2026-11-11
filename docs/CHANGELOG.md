@@ -6,3 +6,4 @@
 - 2026-11-11: School theme from the logo colours (light and dark), logo on the login screen, app icons from the logo, shared components (Screen, EmptyState, ListCard, SectionHeader, AttachmentLink, DateBadge) and a dev components page.
 - 2026-11-11: Splash screen with the school logo (expo-splash-screen); stays up until the saved login is checked.
 - 2026-11-11: Parent area with bottom tabs (Home, Notices, Homework, Calendar, More), child switcher that remembers the last child, and home summary (today's attendance, homework due today/tomorrow, latest notices, next event). Added @expo/vector-icons so icons show.
+- 2026-11-11: Notices for parents: list with All/School/class filters, unread dots (remembered on the phone), 20 per page with infinite scroll and pull to refresh, detail screen with author and attachment (signed link). Demo data: 24 more notices and a PDF attachment.

@@ -119,6 +119,14 @@ enabled = true
 # The maximum file size allowed (e.g. "5MB", "500KB").
 file_size_limit = "50MiB"
 
+# RBVRR: demo attachment files, uploaded on `npx supabase db reset` (local only).
+# The buckets themselves are created by supabase/migrations/20261111000003_storage.sql.
+[storage.buckets.notices]
+public = false
+file_size_limit = "5MiB"
+allowed_mime_types = ["application/pdf", "image/jpeg", "image/png", "image/webp"]
+objects_path = "./seed-files/notices"
+
 # Uncomment to configure local storage buckets
 # [storage.buckets.images]
 # public = false

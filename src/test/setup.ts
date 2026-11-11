@@ -4,5 +4,6 @@ jest.mock('@/lib/supabase', () => ({
   supabase: {
     from: jest.fn(),
     auth: { signInWithOtp: jest.fn(), verifyOtp: jest.fn(), signOut: jest.fn() },
+    storage: { from: jest.fn() },
   },
 }));
