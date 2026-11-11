@@ -127,6 +127,12 @@ file_size_limit = "5MiB"
 allowed_mime_types = ["application/pdf", "image/jpeg", "image/png", "image/webp"]
 objects_path = "./seed-files/notices"
 
+[storage.buckets.homework]
+public = false
+file_size_limit = "5MiB"
+allowed_mime_types = ["application/pdf", "image/jpeg", "image/png", "image/webp"]
+objects_path = "./seed-files/homework"
+
 # Uncomment to configure local storage buckets
 # [storage.buckets.images]
 # public = false

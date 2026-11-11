@@ -106,8 +106,19 @@ insert into public.notices (title, body, audience, class_id, created_by, created
   ('Class 5-A: Science project', 'Bring a model of the water cycle by next Friday. Groups of three.', 'class', 'c0000000-0000-0000-0000-000000000008', '00000000-0000-0000-0000-000000000011', now() - interval '1 day'),
   ('Class 10-A: Extra classes for board exams', 'Extra classes from 4:00 to 5:00 pm, Monday to Friday, starting next week.', 'class', 'c0000000-0000-0000-0000-000000000013', '00000000-0000-0000-0000-000000000012', now());
 
+-- One of each: overdue, due today, tomorrow, this week, later; one with an attachment
+-- (uploaded from supabase/seed-files/homework/).
+insert into public.homework (class_id, subject_id, title, details, due_date, attachment_url, created_by) values
+  ('c0000000-0000-0000-0000-000000000008', '5b000000-0000-0000-0000-000000000502', 'Fractions worksheet', 'Complete exercise 4.2, questions 1 to 10. The worksheet is attached.', current_date + 1,
+   'c0000000-0000-0000-0000-000000000008/fractions-worksheet.pdf', '00000000-0000-0000-0000-000000000011'),
+  ('c0000000-0000-0000-0000-000000000008', '5b000000-0000-0000-0000-000000000503', 'Telugu poem', 'Learn the first two stanzas of the poem on page 34 by heart.', current_date,
+   null, '00000000-0000-0000-0000-000000000011'),
+  ('c0000000-0000-0000-0000-000000000008', '5b000000-0000-0000-0000-000000000502', 'Times tables', 'Write the 12 and 13 times tables twice.', current_date - 3,
+   null, '00000000-0000-0000-0000-000000000011'),
+  ('c0000000-0000-0000-0000-000000000008', '5b000000-0000-0000-0000-000000000501', 'Library book review', 'Read any library book and write a half-page review.', current_date + 12,
+   null, '00000000-0000-0000-0000-000000000012');
+
 insert into public.homework (class_id, subject_id, title, details, due_date, created_by) values
-  ('c0000000-0000-0000-0000-000000000008', '5b000000-0000-0000-0000-000000000502', 'Fractions worksheet', 'Complete exercise 4.2, questions 1 to 10.', current_date + 1, '00000000-0000-0000-0000-000000000011'),
   ('c0000000-0000-0000-0000-000000000008', '5b000000-0000-0000-0000-000000000501', 'Write a short story', 'One page story titled "My best friend".', current_date + 3, '00000000-0000-0000-0000-000000000012'),
   ('c0000000-0000-0000-0000-000000000013', '5b000000-0000-0000-0000-000000001003', 'Chemical reactions', 'Answer the in-text questions of chapter 1.', current_date + 2, '00000000-0000-0000-0000-000000000012');
 

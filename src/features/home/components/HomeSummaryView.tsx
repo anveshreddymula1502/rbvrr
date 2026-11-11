@@ -51,7 +51,7 @@ export function HomeSummaryView() {
                 title={hw.title}
                 subtitle={`${hw.subject} · ${hw.dueDate === today() ? 'Due today' : 'Due tomorrow'}`}
                 left={<DateBadge date={hw.dueDate} />}
-                onPress={() => router.push('/parent/homework')}
+                onPress={() => router.push(`/parent/homework/${hw.id}`)}
               />
             ))
           )}

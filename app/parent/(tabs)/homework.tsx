@@ -1,5 +1,5 @@
-import { Placeholder } from '@/components/Placeholder';
+import { HomeworkList } from '@/features/homework/components/HomeworkList';
 
 export default function HomeworkScreen() {
-  return <Placeholder title="Homework" />;
+  return <HomeworkList />;
 }

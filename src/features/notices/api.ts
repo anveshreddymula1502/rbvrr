@@ -1,3 +1,4 @@
+import { getSignedFileUrl } from '@/lib/files';
 import { supabase } from '@/lib/supabase';
 
 export const NOTICES_PAGE_SIZE = 20;
@@ -71,9 +72,6 @@ export async function fetchNotice(id: string): Promise<Notice | null> {
   return data ? toNotice(data) : null;
 }
 
-// A link to the attachment that works for 10 minutes.
-export async function getNoticeAttachmentUrl(path: string): Promise<string> {
-  const { data, error } = await supabase.storage.from('notices').createSignedUrl(path, 600);
-  if (error) throw error;
-  return data.signedUrl;
+export function getNoticeAttachmentUrl(path: string): Promise<string> {
+  return getSignedFileUrl('notices', path);
 }

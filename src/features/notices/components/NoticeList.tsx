@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
-import { ActivityIndicator, Chip, useTheme } from 'react-native-paper';
+import { FlatList, RefreshControl, StyleSheet } from 'react-native';
+import { ActivityIndicator, useTheme } from 'react-native-paper';
 
 import { EmptyState } from '@/components/EmptyState';
+import { FilterChips } from '@/components/FilterChips';
 import { ErrorView } from '@/components/ErrorView';
 import { LoadingView } from '@/components/LoadingView';
 import { Screen } from '@/components/Screen';
@@ -31,20 +32,7 @@ export function NoticeList() {
 
   return (
     <Screen scroll={false}>
-      <View style={styles.filters}>
-        {filters.map((f) => (
-          <Chip
-            key={f.value}
-            selected={filter === f.value}
-            showSelectedCheck={false}
-            mode={filter === f.value ? 'flat' : 'outlined'}
-            onPress={() => setFilter(f.value)}
-            accessibilityState={{ selected: filter === f.value }}
-          >
-            {f.label}
-          </Chip>
-        ))}
-      </View>
+      <FilterChips options={filters} value={filter} onChange={setFilter} />
 
       {notices.isPending ? (
         <LoadingView />
@@ -87,7 +75,6 @@ export function NoticeList() {
 }
 
 const styles = StyleSheet.create({
-  filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 16, paddingBottom: 8 },
   list: { padding: 16, paddingTop: 8, gap: 12 },
   footer: { padding: 16 },
 });

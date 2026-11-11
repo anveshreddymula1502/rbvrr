@@ -10,6 +10,7 @@ export default function ParentLayout() {
         <Stack>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="notice/[id]" options={{ title: 'Notice' }} />
+          <Stack.Screen name="homework/[id]" options={{ title: 'Homework' }} />
           <Stack.Screen name="attendance" options={{ title: 'Attendance' }} />
           <Stack.Screen name="timetable" options={{ title: 'Timetable' }} />
           <Stack.Screen name="results" options={{ title: 'Results' }} />
