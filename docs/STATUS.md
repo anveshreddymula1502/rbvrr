@@ -15,7 +15,7 @@ Updated at the end of every step. Day-by-day detail is in [CHANGELOG.md](CHANGEL
 | 3. Teacher tools | ⬜ Not started |
 | 4. Admin panel + push | ⬜ Not started |
 | 5. Pilot and release | ⬜ Not started |
-| 6. Phase 2 features | ⬜ Not started |
+| 6. Phase 2 features | 🔄 Fees (parent side) done early, at the developer's request |
 
 ## Steps
 
@@ -68,7 +68,7 @@ Updated at the end of every step. Day-by-day detail is in [CHANGELOG.md](CHANGEL
 
 | Step | | Commit | Notes |
 | --- | --- | --- | --- |
-| 6.1 Fees | ⬜ | | A "Coming soon" Fees tab is already in the parent app |
+| 6.1 Fees | 🔄 | see log | Parent side done: dues by term, status, payments, in-app receipts. Admin entry (set fees, record payments, defaulters, CSV) and PDF receipts wait for the admin panel (4.1) |
 | 6.2 Gallery | ⬜ | | |
 | 6.3 Leave requests | ⬜ | | |
 | 6.4 Parent–teacher messages | ⬜ | | |
@@ -94,6 +94,9 @@ Updated at the end of every step. Day-by-day detail is in [CHANGELOG.md](CHANGEL
 | Every child-specific screen (Home, Notices, Homework, Timetable) shows the child switcher | Parents shouldn't have to go back to Home to change child | 2026-11-12 |
 | Minimal visual redesign: white background, light grey cards with hairline borders (no shadows), grey section labels, blue only for actions; gold kept for the logo/splash only | The cream + grey + tinted cards + gold mix looked busy; developer chose "clean white" | 2026-11-12 |
 | Bottom tabs are Home, Calendar, Fees (coming soon), Homework, Notices; Attendance, Timetable and Results moved to a ☰ side menu (top left), headed by the parent's name, which opens their profile | Developer's requested layout; side menu built with Paper (no drawer library) | 2026-11-12 |
+| Fees built before Phase 3/4, parent side only; fees are entered via demo data or Supabase Studio until the admin panel exists | Developer asked for the Fees tab next | 2026-11-12 |
+| Fee items are per class, academic year, term and type (tuition, transport, books, exam, other); an item can apply to one student only (e.g. transport) | Real school bills have several heads; per-student items cover bus users | 2026-11-12 |
+| Receipts are an in-app screen for now; PDF download comes with the admin panel | No real payments are recorded until admins can enter them | 2026-11-12 |
 | Child switcher is a compact dropdown pill ("Arjun · Class 5-A ▾"); one-child families see a plain label | Old chip row took a quarter of the screen; developer chose the dropdown | 2026-11-12 |
 
 ## Libraries added beyond the plan

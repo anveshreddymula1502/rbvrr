@@ -2,7 +2,7 @@
 -- Uses the demo data from supabase/seed.sql and pretends to be each user in turn.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(25);
+select plan(31);
 
 create function pg_temp.login_as(p_user uuid) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', p_user, 'role', 'authenticated')::text, true);
@@ -54,6 +54,19 @@ select is_empty(
   $$ update public.students set full_name = 'Changed' returning 1 $$,
   'parent cannot edit student records'
 );
+select is(
+  (select count(*)::int from public.fee_items), 12,
+  'parent sees fee items for both children''s classes and Arjun''s own transport fees'
+);
+select is(
+  (select count(*)::int from public.fee_payments), 6,
+  'parent sees payments for their own children only'
+);
+select throws_ok(
+  $$ insert into public.fee_payments (student_id, fee_item_id, amount_paid, mode)
+     values ('5d000000-0000-0000-0000-000000000001', 'fe000000-0000-0000-0000-000000000505', 8000, 'cash') $$,
+  '42501', null, 'parent cannot record a payment'
+);
 
 -- ---------------------------------------------------------------------------
 -- Parent Sujatha: children in 5-A and UKG (no class notice for UKG)
@@ -63,6 +76,15 @@ select is(
   (select count(*)::int from public.notices where audience = 'class'), 1,
   'parent does not see notices for other classes'
 );
+select is(
+  (select count(*)::int from public.fee_items where student_id is not null), 0,
+  'parent does not see another child''s personal fee items (transport)'
+);
+select is(
+  (select count(*)::int from public.fee_payments
+   where student_id <> '5d000000-0000-0000-0000-000000000003'), 0,
+  'parent does not see other families'' payments'
+);
 
 -- ---------------------------------------------------------------------------
 -- Teacher K. Lakshmi: class teacher of 5-A, teaches Maths in 5-A and 10-A
@@ -71,6 +93,7 @@ select pg_temp.login_as('00000000-0000-0000-0000-000000000011');
 
 select is((select count(*)::int from public.students), 6, 'teacher sees students of classes they teach');
 select is((select count(*)::int from public.profiles), 1, 'teacher cannot read other people''s phone numbers');
+select is((select count(*)::int from public.fee_payments), 0, 'teachers cannot see fee payments');
 select lives_ok(
   $$ insert into public.attendance (student_id, date, status, marked_by)
      values ('5d000000-0000-0000-0000-000000000001', public.today_ist(), 'present', auth.uid()) $$,

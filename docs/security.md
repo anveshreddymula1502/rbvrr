@@ -34,6 +34,8 @@ The rules live in `supabase/migrations/20261111000002_security_policies.sql` (ta
 | Marks | Teachers of the child's class; the child's parents **only after the exam's results are published**; admin | The teacher of that subject, only for students in that class and exams of that class; admin |
 | Report cards | Same as marks | Admin |
 | Push tokens (phone notification ids) | Only your own | Only your own |
+| Fee items (what is owed per term) | Parents with a child in the class; for items set for one student (e.g. transport), only that child's parents; admin | Admin |
+| Fee payments and receipts | The child's parents; admin. Teachers cannot see fees | Admin |
 
 "Teacher of a class" means the class teacher, or anyone who teaches at least one subject
 in that class.

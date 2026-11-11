@@ -115,6 +115,70 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"fee_items": {
+                  Row: {
+                    "academic_year": string,"amount": number,"class_id": string,"created_at": string,"due_date": string,"id": string,"student_id": string | null,"term": string,"type": Database["public"]['Enums']["fee_type"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "academic_year": string,"amount": number,"class_id": string,"created_at"?: string,"due_date": string,"id"?: string,"student_id"?: string | null,"term": string,"type"?: Database["public"]['Enums']["fee_type"]
+                  }
+                  Update: {
+                    "academic_year"?: string,"amount"?: number,"class_id"?: string,"created_at"?: string,"due_date"?: string,"id"?: string,"student_id"?: string | null,"term"?: string,"type"?: Database["public"]['Enums']["fee_type"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "fee_items_class_id_fkey"
+      columns: ["class_id"]
+isOneToOne: false
+      referencedRelation: "classes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fee_items_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "students"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"fee_payments": {
+                  Row: {
+                    "amount_paid": number,"created_at": string,"fee_item_id": string,"id": string,"mode": Database["public"]['Enums']["payment_mode"],"note": string | null,"paid_on": string,"receipt_no": string,"recorded_by": string | null,"student_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_paid": number,"created_at"?: string,"fee_item_id": string,"id"?: string,"mode": Database["public"]['Enums']["payment_mode"],"note"?: string | null,"paid_on"?: string,"receipt_no"?: string,"recorded_by"?: string | null,"student_id": string
+                  }
+                  Update: {
+                    "amount_paid"?: number,"created_at"?: string,"fee_item_id"?: string,"id"?: string,"mode"?: Database["public"]['Enums']["payment_mode"],"note"?: string | null,"paid_on"?: string,"receipt_no"?: string,"recorded_by"?: string | null,"student_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "fee_payments_fee_item_id_fkey"
+      columns: ["fee_item_id"]
+isOneToOne: false
+      referencedRelation: "fee_items"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fee_payments_recorded_by_fkey"
+      columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fee_payments_recorded_by_fkey"
+      columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "staff_names"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fee_payments_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "students"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"homework": {
                   Row: {
                     "attachment_url": string | null,"class_id": string,"created_at": string,"created_by": string | null,"details": string,"due_date": string,"id": string,"subject_id": string,"title": string
@@ -480,7 +544,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "attendance_status": "present"|"absent"|"leave","event_type": "holiday"|"exam"|"event"|"ptm","notice_audience": "all"|"class","user_role": "admin"|"teacher"|"parent"|"alumni"
+            "attendance_status": "present"|"absent"|"leave","event_type": "holiday"|"exam"|"event"|"ptm","fee_type": "tuition"|"transport"|"books"|"exam"|"other","notice_audience": "all"|"class","payment_mode": "cash"|"upi"|"card"|"cheque"|"bank_transfer","user_role": "admin"|"teacher"|"parent"|"alumni"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -600,7 +664,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "attendance_status": ["present", "absent", "leave"],"event_type": ["holiday", "exam", "event", "ptm"],"notice_audience": ["all", "class"],"user_role": ["admin", "teacher", "parent", "alumni"]
+            "attendance_status": ["present", "absent", "leave"],"event_type": ["holiday", "exam", "event", "ptm"],"fee_type": ["tuition", "transport", "books", "exam", "other"],"notice_audience": ["all", "class"],"payment_mode": ["cash", "upi", "card", "cheque", "bank_transfer"],"user_role": ["admin", "teacher", "parent", "alumni"]
           }
         }
 } as const
