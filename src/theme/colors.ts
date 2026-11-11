@@ -1,4 +1,4 @@
-import { MD3DarkTheme, MD3LightTheme, type MD3Theme } from 'react-native-paper';
+import { MD3LightTheme, type MD3Theme } from 'react-native-paper';
 
 // Colours measured from the R.B.V.R.R. Society seal (assets/logo.png).
 export const brand = {
@@ -9,7 +9,7 @@ export const brand = {
 
 type Colors = MD3Theme['colors'];
 
-// Minimal look: one plain background, light neutral cards (elevation.level1) with a
+// Minimal look, always light (the app ignores phone dark mode): one plain background, light neutral cards (elevation.level1) with a
 // hairline border (outlineVariant), and the school blue only for actions and selection.
 // Neutral greys instead of Paper's tinted elevation, so every surface matches.
 
@@ -54,46 +54,4 @@ export const lightColors: Colors = {
   surfaceDisabled: 'rgba(22, 24, 29, 0.12)',
   onSurfaceDisabled: 'rgba(22, 24, 29, 0.38)',
   backdrop: 'rgba(22, 24, 29, 0.4)',
-};
-
-export const darkColors: Colors = {
-  ...MD3DarkTheme.colors,
-  primary: '#B5C4FF',
-  onPrimary: '#00287A',
-  primaryContainer: '#22315A',
-  onPrimaryContainer: '#DCE1FF',
-  secondary: '#B9C1D4',
-  onSecondary: '#232B3C',
-  secondaryContainer: '#26324F',
-  onSecondaryContainer: '#DCE1FF',
-  tertiary: '#B0C6FF',
-  onTertiary: '#002D6E',
-  tertiaryContainer: '#1E438F',
-  onTertiaryContainer: '#D9E2FF',
-  error: '#FFB4AB',
-  onError: '#690005',
-  errorContainer: '#5C1A16',
-  onErrorContainer: '#FFDAD6',
-  background: '#111318',
-  onBackground: '#E6E7EB',
-  surface: '#111318',
-  onSurface: '#E6E7EB',
-  surfaceVariant: '#22252C',
-  onSurfaceVariant: '#B4B9C4',
-  outline: '#7D8390',
-  outlineVariant: '#2A2E36',
-  inverseSurface: '#E6E7EB',
-  inverseOnSurface: '#2B2E35',
-  inversePrimary: brand.blue,
-  elevation: {
-    level0: 'transparent',
-    level1: '#191B21', // cards
-    level2: '#1E2128',
-    level3: '#22252C',
-    level4: '#252830',
-    level5: '#292C34',
-  },
-  surfaceDisabled: 'rgba(230, 231, 235, 0.12)',
-  onSurfaceDisabled: 'rgba(230, 231, 235, 0.38)',
-  backdrop: 'rgba(0, 0, 0, 0.5)',
 };

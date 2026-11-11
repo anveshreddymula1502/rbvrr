@@ -86,12 +86,13 @@ docs/           Plan, changelog, notes
 The look is deliberately minimal: a white page, light grey cards with a hairline border
 and no shadows (`src/components/Panel.tsx`), small grey section labels, and the school
 blue (`#082776`, measured from the R.B.V.R.R. Society seal in `assets/logo.png`) only for
-actions and selected states. Colours live in `src/theme/colors.ts`. The app follows the
-phone's light/dark setting, and a test checks every text colour stays readable (WCAG AA)
-in both.
+actions and selected states. Colours live in `src/theme/colors.ts`. The app is always light (it ignores the phone's dark
+mode), and a test checks every text colour stays readable (WCAG AA).
 
 The app icons, Android adaptive/monochrome icons, favicon, splash image and the in-app logo
-(`assets/images/logo.png`, background removed) were generated from `assets/logo.png`.
+(`assets/images/logo.png`, background removed) were generated from `assets/logo.png`, which is
+the school's logo with its cream inner field turned white. The logo as received is kept as
+`assets/logo-original.png`.
 If the logo changes, ask for them to be regenerated.
 
 Shared UI components are in `src/components`. In development, open `/dev/components`

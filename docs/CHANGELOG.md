@@ -26,3 +26,4 @@
 - 2026-11-12: ☰ menu back to a side panel, restyled as a Material navigation drawer: slides in from the left, 75% wide (max 300px), rounded edge, logo and school name, profile row, all 8 features with the current page highlighted, sign out. Reverted the darker backdrop/scale-in.
 - 2026-11-12: Drawer: removed the double status-bar gap above the logo; tapping beside the drawer now closes it.
 - 2026-11-12: Notices filters are Unread (default), All, General, Class; 'Mark all as read' and an 'all caught up' state; school-wide notices labelled General.
+- 2026-11-12: App is always light (dark mode removed). Logo's cream inner field turned white; app icons, splash image and in-app logo regenerated (original kept as assets/logo-original.png).

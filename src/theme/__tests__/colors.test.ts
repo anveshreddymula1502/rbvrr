@@ -1,4 +1,4 @@
-import { brand, darkColors, lightColors } from '../colors';
+import { brand, lightColors } from '../colors';
 
 // WCAG contrast ratio between two #RRGGBB colours.
 function contrast(a: string, b: string): number {
@@ -26,13 +26,8 @@ const textPairs = [
   ['error', 'background'],
 ] as const;
 
-describe.each([
-  ['light', lightColors],
-  ['dark', darkColors],
-])('%s theme', (_name, colors) => {
-  test.each(textPairs)('%s is readable on %s (WCAG AA, 4.5:1)', (text, background) => {
-    expect(contrast(colors[text], colors[background])).toBeGreaterThanOrEqual(4.5);
-  });
+test.each(textPairs)('%s is readable on %s (WCAG AA, 4.5:1)', (text, background) => {
+  expect(contrast(lightColors[text], lightColors[background])).toBeGreaterThanOrEqual(4.5);
 });
 
 test('light theme is white with the school blue for actions', () => {
@@ -40,12 +35,8 @@ test('light theme is white with the school blue for actions', () => {
   expect(lightColors.background).toBe('#FFFFFF');
 });
 
-describe.each([
-  ['light', lightColors],
-  ['dark', darkColors],
-])('%s theme cards', (_name, colors) => {
-  test('card text is readable on the card background', () => {
-    expect(contrast(colors.onSurface, colors.elevation.level1)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(colors.onSurfaceVariant, colors.elevation.level1)).toBeGreaterThanOrEqual(4.5);
-  });
+test('card text is readable on the card background', () => {
+  const card = lightColors.elevation.level1;
+  expect(contrast(lightColors.onSurface, card)).toBeGreaterThanOrEqual(4.5);
+  expect(contrast(lightColors.onSurfaceVariant, card)).toBeGreaterThanOrEqual(4.5);
 });

@@ -99,6 +99,8 @@ Updated at the end of every step. Day-by-day detail is in [CHANGELOG.md](CHANGEL
 | Fee items are per class, academic year, term and type (tuition, transport, books, exam, other); an item can apply to one student only (e.g. transport) | Real school bills have several heads; per-student items cover bus users | 2026-11-12 |
 | Receipts are an in-app screen for now; PDF download comes with the admin panel | No real payments are recorded until admins can enter them | 2026-11-12 |
 | "Pay now" by UPI link, no payment gateway: parent pays in their UPI app, submits the 12-digit UTR, the office confirms against the bank statement (see docs/fees.md) | No gateway fees or signup; the app cannot see UPI results, so the office verifies | 2026-11-12 |
+| The app is always light (white) and ignores the phone's dark mode; the dark colour set was removed | Developer's request; keeps one consistent look with the logo | 2026-11-12 |
+| The logo's cream inner field was turned white (blue and gold unchanged) and all icons regenerated; the original is `assets/logo-original.png` | Matches the white app | 2026-11-12 |
 | Switching child opens a small menu; one-child families see their child's name and class without ▾ | Old chip row took a quarter of the screen; developer chose the dropdown | 2026-11-12 |
 
 ## Libraries added beyond the plan
