@@ -1,7 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { PaperProvider } from 'react-native-paper';
 
-import { switchChild } from '@/test/switchChild';
 import { lightTheme } from '@/theme';
 
 import type { Period } from '../api';
@@ -82,17 +81,4 @@ test('says the timetable is not added yet when there is nothing', async () => {
   mockTimetable([]);
   await renderView();
   expect(screen.getByText('The timetable for Class 5-A has not been added yet.')).toBeTruthy();
-});
-
-test('the child can be switched on the timetable screen', async () => {
-  mockTimetable([period('p1', 1, 'English')]);
-  await renderView();
-  await switchChild('Divya, Class 10-A');
-  expect(mockSelect).toHaveBeenCalledWith('s2');
-});
-
-test('the switcher stays visible when the class has only an image or nothing', async () => {
-  mockTimetable([]);
-  await renderView();
-  expect(screen.getByLabelText(/Change child$/)).toBeTruthy();
 });

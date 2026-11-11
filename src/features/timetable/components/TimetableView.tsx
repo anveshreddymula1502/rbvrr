@@ -3,20 +3,18 @@ import { ErrorView } from '@/components/ErrorView';
 import { LoadingView } from '@/components/LoadingView';
 import { Screen } from '@/components/Screen';
 import { useSelectedChild } from '@/features/children/components/ChildProvider';
-import { ChildSwitcher } from '@/features/children/components/ChildSwitcher';
 
 import { useTimetable } from '../hooks';
 import { TimetableImage } from './TimetableImage';
 import { WeekPeriods } from './WeekPeriods';
 
-// The selected child's weekly timetable. The child can be switched right here.
+// The selected child's weekly timetable (the child is switched in the header).
 export function TimetableView() {
   const { selected } = useSelectedChild();
   const timetable = useTimetable(selected.classId);
 
   return (
     <Screen refreshing={timetable.isRefetching} onRefresh={() => timetable.refetch()}>
-      <ChildSwitcher />
       {timetable.isPending ? (
         <LoadingView />
       ) : timetable.isError ? (

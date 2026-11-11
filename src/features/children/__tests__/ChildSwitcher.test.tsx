@@ -80,12 +80,22 @@ test('reopens on the child picked last time', async () => {
   expect(await screen.findByLabelText('Showing Divya, Class 10-A. Change child')).toBeTruthy();
 });
 
-test('a parent with one child sees a plain label, no switcher', async () => {
+test('a parent with one child sees the name and class, with nothing to switch', async () => {
   mockChildren([arjun]);
   (getItem as jest.Mock).mockResolvedValue(null);
   await renderSwitcher();
-  expect(await screen.findByText('Arjun · Class 5-A')).toBeTruthy();
+  expect(await screen.findByLabelText('Arjun, Class 5-A')).toBeTruthy();
+  expect(screen.getByText('Class 5-A')).toBeTruthy();
   expect(screen.queryByLabelText(/Change child$/)).toBeNull();
+});
+
+test('the header shows the child’s initials, name and class', async () => {
+  mockChildren([arjun, divya]);
+  (getItem as jest.Mock).mockResolvedValue(null);
+  await renderSwitcher();
+  expect(await screen.findByText('A')).toBeTruthy();
+  expect(screen.getByText('Arjun')).toBeTruthy();
+  expect(screen.getByText('Class 5-A')).toBeTruthy();
 });
 
 test('a parent with no linked children is told to contact the office', async () => {

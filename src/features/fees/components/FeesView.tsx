@@ -9,7 +9,6 @@ import { LoadingView } from '@/components/LoadingView';
 import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
 import { useSelectedChild } from '@/features/children/components/ChildProvider';
-import { ChildSwitcher } from '@/features/children/components/ChildSwitcher';
 import { today } from '@/lib/dates';
 
 import { useFees } from '../hooks';
@@ -40,7 +39,6 @@ export function FeesView() {
 
   return (
     <Screen refreshing={fees.isRefetching} onRefresh={() => fees.refetch()}>
-      <ChildSwitcher />
       {fees.isError ? (
         <ErrorView message="Could not load fees." onRetry={() => fees.refetch()} />
       ) : !statement || !fees.data ? (

@@ -11,7 +11,6 @@ import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
 import { WeekStrip } from '@/components/WeekStrip';
 import { useSelectedChild } from '@/features/children/components/ChildProvider';
-import { ChildSwitcherBar } from '@/features/children/components/ChildSwitcherBar';
 import { parseDate, today as getToday } from '@/lib/dates';
 
 import { givenOn, recentDays } from '../grouping';
@@ -43,7 +42,6 @@ export function HomeworkList() {
 
   return (
     <Screen scroll={false}>
-      <ChildSwitcherBar />
       <View style={styles.strip}>
         <WeekStrip
           days={[...days].reverse()}

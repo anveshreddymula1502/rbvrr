@@ -11,7 +11,6 @@ import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
 import { EVENT_TYPE_LABELS } from '@/features/calendar/eventDays';
 import { useSelectedChild } from '@/features/children/components/ChildProvider';
-import { ChildSwitcher } from '@/features/children/components/ChildSwitcher';
 import { today } from '@/lib/dates';
 
 import { useHomeSummary } from '../hooks';
@@ -25,7 +24,6 @@ export function HomeSummaryView() {
 
   return (
     <Screen refreshing={summary.isRefetching} onRefresh={() => summary.refetch()}>
-      <ChildSwitcher />
       {summary.isPending ? (
         <LoadingView />
       ) : summary.isError ? (

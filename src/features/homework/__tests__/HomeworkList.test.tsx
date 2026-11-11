@@ -2,7 +2,6 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { PaperProvider } from 'react-native-paper';
 
-import { switchChild } from '@/test/switchChild';
 import { lightTheme } from '@/theme';
 
 import type { Homework } from '../api';
@@ -94,11 +93,4 @@ test('tapping homework opens its details', async () => {
   await renderList();
   await fireEvent.press(screen.getByText('Mathematics homework'));
   expect(router.push).toHaveBeenCalledWith('/parent/homework/h1');
-});
-
-test('the child can be switched on the homework screen, even while loading', async () => {
-  (useHomework as jest.Mock).mockReturnValue({ isPending: true, isError: false });
-  await renderList();
-  await switchChild('Divya, Class 10-A');
-  expect(mockSelect).toHaveBeenCalledWith('s2');
 });

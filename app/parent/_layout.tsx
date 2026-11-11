@@ -3,6 +3,7 @@ import { useTheme } from 'react-native-paper';
 
 import { RoleGate } from '@/features/auth/components/RoleGate';
 import { ChildProvider } from '@/features/children/components/ChildProvider';
+import { ChildSwitcher } from '@/features/children/components/ChildSwitcher';
 import { headerOptions } from '@/theme/navigation';
 
 export default function ParentLayout() {
@@ -17,7 +18,10 @@ export default function ParentLayout() {
           <Stack.Screen name="receipt/[id]" options={{ title: 'Receipt' }} />
           <Stack.Screen name="pay" options={{ title: 'Pay fees' }} />
           <Stack.Screen name="attendance" options={{ title: 'Attendance' }} />
-          <Stack.Screen name="timetable" options={{ title: 'Timetable' }} />
+          <Stack.Screen
+            name="timetable"
+            options={{ title: 'Timetable', headerTitle: () => <ChildSwitcher /> }}
+          />
           <Stack.Screen name="results" options={{ title: 'Results' }} />
           <Stack.Screen name="profile" options={{ title: 'My profile' }} />
         </Stack>

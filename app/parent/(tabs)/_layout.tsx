@@ -4,6 +4,7 @@ import { StyleSheet, type ColorValue } from 'react-native';
 import { Icon, IconButton, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ChildSwitcher } from '@/features/children/components/ChildSwitcher';
 import { SideMenu } from '@/features/menu/components/SideMenu';
 import { headerOptions } from '@/theme/navigation';
 
@@ -28,6 +29,9 @@ export default function ParentTabsLayout() {
       <Tabs
         screenOptions={{
           ...headerOptions(colors),
+          // The child being shown replaces the page name; the tab bar says which page it is.
+          headerTitle: () => <ChildSwitcher />,
+          headerTitleAlign: 'left',
           headerLeft: () => (
             <IconButton
               icon="menu"

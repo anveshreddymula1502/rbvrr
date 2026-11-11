@@ -21,3 +21,4 @@
 - 2026-11-12: Homework tab redesigned as a diary: date chips (today and the 6 days before) instead of subject chips; shows homework given on the chosen day with its due date. Demo homework spread across the past week.
 - 2026-11-12: Homework date filter is now a week strip (weekday over date, today on the right, dot on days with homework) instead of a scrolling chip row. New shared WeekStrip component.
 - 2026-11-12: Week strip shows the short weekday for today too ('Today' was clipped on narrow phones); today is marked in bold blue with a ring.
+- 2026-11-12: Child switcher moved into the header in place of the page name (initials, name ▾, class) on all parent tabs and Timetable; removed the dropdowns from page bodies.

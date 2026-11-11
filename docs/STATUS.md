@@ -35,8 +35,8 @@ Updated at the end of every step. Day-by-day detail is in [CHANGELOG.md](CHANGEL
 | Step | | Commit | Notes |
 | --- | --- | --- | --- |
 | 2.1 Parent home and child switcher | ✅ | `50970a5` | Bottom tabs; switcher remembers the last child |
-| 2.2 Notices | ✅ | `238ddac` | Filters, unread dots, 20 per page, attachments; child switcher on the screen |
-| 2.3 Homework | ✅ | `37e0102` | Redesigned as a diary: pick a day from the last week to see homework given that day; attachments; child switcher on the screen |
+| 2.2 Notices | ✅ | `238ddac` | Filters, unread dots, 20 per page, attachments |
+| 2.3 Homework | ✅ | `37e0102` | Redesigned as a diary: pick a day from the last week to see homework given that day; attachments |
 | 2.4 Calendar and timetable | ✅ | `f3f81e8`, `ad1f998` | Own month grid (no library); timetable image fallback; child switcher on the timetable screen |
 
 ### Phase 3 – Teacher tools
@@ -91,14 +91,14 @@ Updated at the end of every step. Day-by-day detail is in [CHANGELOG.md](CHANGEL
 | Own month calendar instead of a library | Libraries were heavy or not updated since March 2026; the grid is also reused for attendance | 2026-11-12 |
 | Homework tab is a diary: a week strip (7 days that fit the screen, today on the right, dots on days with homework) for today and the 6 days before; each shows the homework **given** that day (with its due date). No future dates, nothing older than a week. Replaces the plan's due-date groups and subject filter | Requested by the developer (2026-11-12); matches how parents check the school diary | 2026-11-12 |
 | Notice read/unread state is kept on each phone, not in the database | As the plan specified ("track read state locally") | 2026-11-11 |
-| Every child-specific screen (Home, Notices, Homework, Timetable) shows the child switcher | Parents shouldn't have to go back to Home to change child | 2026-11-12 |
+| The child switcher lives in the header in place of the page name (initials, name ▾, class), on every tab and the Timetable; the tab bar shows which page is open | One consistent place to change child instead of a dropdown in every page body | 2026-11-12 |
 | Minimal visual redesign: white background, light grey cards with hairline borders (no shadows), grey section labels, blue only for actions; gold kept for the logo/splash only | The cream + grey + tinted cards + gold mix looked busy; developer chose "clean white" | 2026-11-12 |
 | Bottom tabs are Home, Calendar, Fees (coming soon), Homework, Notices; Attendance, Timetable and Results moved to a ☰ side menu (top left), headed by the parent's name, which opens their profile | Developer's requested layout; side menu built with Paper (no drawer library) | 2026-11-12 |
 | Fees built before Phase 3/4, parent side only; fees are entered via demo data or Supabase Studio until the admin panel exists | Developer asked for the Fees tab next | 2026-11-12 |
 | Fee items are per class, academic year, term and type (tuition, transport, books, exam, other); an item can apply to one student only (e.g. transport) | Real school bills have several heads; per-student items cover bus users | 2026-11-12 |
 | Receipts are an in-app screen for now; PDF download comes with the admin panel | No real payments are recorded until admins can enter them | 2026-11-12 |
 | "Pay now" by UPI link, no payment gateway: parent pays in their UPI app, submits the 12-digit UTR, the office confirms against the bank statement (see docs/fees.md) | No gateway fees or signup; the app cannot see UPI results, so the office verifies | 2026-11-12 |
-| Child switcher is a compact dropdown pill ("Arjun · Class 5-A ▾"); one-child families see a plain label | Old chip row took a quarter of the screen; developer chose the dropdown | 2026-11-12 |
+| Switching child opens a small menu; one-child families see their child's name and class without ▾ | Old chip row took a quarter of the screen; developer chose the dropdown | 2026-11-12 |
 
 ## Libraries added beyond the plan
 
