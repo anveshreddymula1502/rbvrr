@@ -1,9 +1,8 @@
 import { Image, Linking, StyleSheet } from 'react-native';
-import { Button, Text } from 'react-native-paper';
+import { Button } from 'react-native-paper';
 
 import { ErrorView } from '@/components/ErrorView';
 import { LoadingView } from '@/components/LoadingView';
-import { Screen } from '@/components/Screen';
 
 import { useTimetableImageUrl } from '../hooks';
 
@@ -17,8 +16,7 @@ export function TimetableImage({ path, className }: { path: string; className: s
   }
 
   return (
-    <Screen refreshing={url.isRefetching} onRefresh={() => url.refetch()}>
-      <Text variant="titleMedium">{className}</Text>
+    <>
       <Image
         source={{ uri: url.data }}
         style={styles.image}
@@ -28,7 +26,7 @@ export function TimetableImage({ path, className }: { path: string; className: s
       <Button mode="outlined" icon="magnify-plus-outline" onPress={() => Linking.openURL(url.data)}>
         Open full size
       </Button>
-    </Screen>
+    </>
   );
 }
 

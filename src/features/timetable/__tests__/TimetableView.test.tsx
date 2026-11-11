@@ -11,8 +11,11 @@ jest.mock(
   'react-native-safe-area-context',
   () => jest.requireActual('react-native-safe-area-context/jest/mock').default,
 );
+const arjun = { id: 's1', fullName: 'Arjun', rollNo: 1, classId: 'c5', className: 'Class 5-A' };
+const divya = { id: 's2', fullName: 'Divya', rollNo: 1, classId: 'c10', className: 'Class 10-A' };
+const mockSelect = jest.fn();
 jest.mock('@/features/children/components/ChildProvider', () => ({
-  useSelectedChild: () => ({ selected: { classId: 'c5', className: 'Class 5-A' } }),
+  useSelectedChild: () => ({ children: [arjun, divya], selected: arjun, select: mockSelect }),
 }));
 jest.mock('../days', () => ({ ...jest.requireActual('../days'), defaultDay: () => 1 }));
 jest.mock('../hooks', () => ({ useTimetable: jest.fn(), useTimetableImageUrl: jest.fn() }));
@@ -78,4 +81,17 @@ test('says the timetable is not added yet when there is nothing', async () => {
   mockTimetable([]);
   await renderView();
   expect(screen.getByText('The timetable for Class 5-A has not been added yet.')).toBeTruthy();
+});
+
+test('the child can be switched on the timetable screen', async () => {
+  mockTimetable([period('p1', 1, 'English')]);
+  await renderView();
+  await fireEvent.press(screen.getByLabelText('Divya, Class 10-A'));
+  expect(mockSelect).toHaveBeenCalledWith('s2');
+});
+
+test('the switcher stays visible when the class has only an image or nothing', async () => {
+  mockTimetable([]);
+  await renderView();
+  expect(screen.getByLabelText('Divya, Class 10-A')).toBeTruthy();
 });

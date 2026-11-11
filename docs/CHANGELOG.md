@@ -10,3 +10,4 @@
 - 2026-11-11: Homework for parents: grouped by Today/Tomorrow/This week/Later/Earlier (last 30 days), subject filter, detail screen with attachment. Shared FilterChips and getSignedFileUrl now used by notices and homework. Demo homework covers every group and has a PDF.
 - 2026-11-12: School calendar (own month grid, dots by event type, selected day and upcoming lists) and timetable (weekday tabs with time, subject, teacher; image fallback). New timetables storage bucket (migration). RLS tests: timetable images, notice tests no longer depend on demo notice counts.
 - 2026-11-12: Added docs/STATUS.md to track progress, decisions and open items.
+- 2026-11-12: Timetable screen shows the child switcher, so parents can change child without going back to Home.
