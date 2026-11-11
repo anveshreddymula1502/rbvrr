@@ -22,3 +22,4 @@
 - 2026-11-12: Homework date filter is now a week strip (weekday over date, today on the right, dot on days with homework) instead of a scrolling chip row. New shared WeekStrip component.
 - 2026-11-12: Week strip shows the short weekday for today too ('Today' was clipped on narrow phones); today is marked in bold blue with a ring.
 - 2026-11-12: Child switcher moved into the header in place of the page name (initials, name ▾, class) on all parent tabs and Timetable; removed the dropdowns from page bodies.
+- 2026-11-12: ☰ menu redesigned as a centred card: school logo and name, profile row, all 8 features as icon tiles (current page highlighted), close button, sign out.

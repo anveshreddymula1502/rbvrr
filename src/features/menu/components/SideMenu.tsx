@@ -1,13 +1,20 @@
-import { router, type Href } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { Divider, Icon, List, Modal, Portal, Text, useTheme } from 'react-native-paper';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { router, usePathname, type Href } from 'expo-router';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Icon, IconButton, Modal, Portal, Text, useTheme } from 'react-native-paper';
 
 import { InitialsAvatar } from '@/components/InitialsAvatar';
 import { SignOutButton } from '@/features/auth/components/SignOutButton';
 import { useMyProfile } from '@/features/auth/hooks';
+import { useSchool } from '@/features/school/hooks';
+import { schoolLogo } from '@/theme';
 
-export const PARENT_MENU: { title: string; icon: string; href: Href }[] = [
+// Every parent feature, in the same order as the tab bar, then the extra screens.
+export const PARENT_MENU: { title: string; icon: string; href: string }[] = [
+  { title: 'Home', icon: 'home-outline', href: '/parent' },
+  { title: 'Calendar', icon: 'calendar-blank-outline', href: '/parent/calendar' },
+  { title: 'Fees', icon: 'wallet-outline', href: '/parent/fees' },
+  { title: 'Homework', icon: 'book-open-outline', href: '/parent/homework' },
+  { title: 'Notices', icon: 'bell-outline', href: '/parent/notices' },
   { title: 'Attendance', icon: 'calendar-check-outline', href: '/parent/attendance' },
   { title: 'Timetable', icon: 'timetable', href: '/parent/timetable' },
   { title: 'Results', icon: 'chart-box-outline', href: '/parent/results' },
@@ -18,16 +25,17 @@ type Props = {
   onDismiss: () => void;
 };
 
-// The panel behind the ☰ button: the parent (tap for their profile), the less-used
-// screens, and sign out.
+// The ☰ menu: a centred card with the school logo, the parent (tap for profile),
+// every feature as a tile, and sign out.
 export function SideMenu({ visible, onDismiss }: Props) {
   const { colors } = useTheme();
-  const { top, bottom } = useSafeAreaInsets();
+  const pathname = usePathname();
   const { data: profile } = useMyProfile();
+  const { data: school } = useSchool();
 
-  const open = (href: Href) => {
+  const go = (href: string) => {
     onDismiss();
-    router.push(href);
+    router.navigate(href as Href);
   };
 
   return (
@@ -35,24 +43,43 @@ export function SideMenu({ visible, onDismiss }: Props) {
       <Modal
         visible={visible}
         onDismiss={onDismiss}
-        contentContainerStyle={[
-          styles.panel,
-          { backgroundColor: colors.background, paddingTop: top + 12, paddingBottom: bottom + 8 },
-        ]}
+        contentContainerStyle={[styles.card, { backgroundColor: colors.background }]}
       >
+        <IconButton
+          icon="close"
+          size={20}
+          onPress={onDismiss}
+          accessibilityLabel="Close menu"
+          style={styles.close}
+        />
+        <View style={styles.school}>
+          <Image source={schoolLogo} style={styles.logo} accessibilityLabel="School logo" />
+          {school ? (
+            <Text
+              variant="bodySmall"
+              style={[styles.center, { color: colors.onSurfaceVariant }]}
+              numberOfLines={2}
+            >
+              {school.name}
+            </Text>
+          ) : null}
+        </View>
+
         <Pressable
-          onPress={() => open('/parent/profile')}
+          onPress={() => go('/parent/profile')}
           accessibilityRole="button"
           accessibilityLabel={`${profile?.full_name ?? 'Your'} profile`}
-          android_ripple={{ color: colors.surfaceVariant }}
           style={({ pressed }) => [
             styles.profile,
-            pressed && { backgroundColor: colors.surfaceVariant },
+            {
+              backgroundColor: pressed ? colors.surfaceVariant : colors.elevation.level1,
+              borderColor: colors.outlineVariant,
+            },
           ]}
         >
-          <InitialsAvatar name={profile?.full_name ?? ''} size={48} />
-          <View style={styles.profileText}>
-            <Text variant="titleMedium" style={styles.name} numberOfLines={1}>
+          <InitialsAvatar name={profile?.full_name ?? ''} size={40} />
+          <View style={styles.grow}>
+            <Text variant="titleSmall" style={styles.bold} numberOfLines={1}>
               {profile?.full_name ?? ' '}
             </Text>
             <Text variant="bodySmall" style={{ color: colors.primary }}>
@@ -62,19 +89,45 @@ export function SideMenu({ visible, onDismiss }: Props) {
           <Icon source="chevron-right" size={20} color={colors.onSurfaceVariant} />
         </Pressable>
 
-        <Divider />
-        <View style={styles.items}>
-          {PARENT_MENU.map((item) => (
-            <List.Item
-              key={item.title}
-              title={item.title}
-              left={(props) => <List.Icon {...props} icon={item.icon} />}
-              onPress={() => open(item.href)}
-              accessibilityRole="button"
-            />
-          ))}
+        <View style={styles.grid}>
+          {PARENT_MENU.map((item) => {
+            const current = pathname === item.href;
+            return (
+              <Pressable
+                key={item.href}
+                onPress={() => go(item.href)}
+                style={styles.tile}
+                accessibilityRole="button"
+                accessibilityLabel={item.title}
+                accessibilityState={{ selected: current }}
+              >
+                <View
+                  style={[
+                    styles.iconBox,
+                    {
+                      backgroundColor: current ? colors.primaryContainer : colors.elevation.level1,
+                      borderColor: current ? colors.primaryContainer : colors.outlineVariant,
+                    },
+                  ]}
+                >
+                  <Icon
+                    source={item.icon}
+                    size={24}
+                    color={current ? colors.primary : colors.onSurface}
+                  />
+                </View>
+                <Text
+                  variant="labelSmall"
+                  numberOfLines={1}
+                  style={{ color: current ? colors.primary : colors.onSurface }}
+                >
+                  {item.title}
+                </Text>
+              </Pressable>
+            );
+          })}
         </View>
-        <Divider />
+
         <View style={styles.footer}>
           <SignOutButton />
         </View>
@@ -84,25 +137,39 @@ export function SideMenu({ visible, onDismiss }: Props) {
 }
 
 const styles = StyleSheet.create({
-  // Pinned to the left edge, full height, instead of Paper's centred dialog.
-  panel: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    bottom: 0,
-    width: '80%',
-    maxWidth: 320,
-    justifyContent: 'flex-start',
+  card: {
+    alignSelf: 'center',
+    width: '90%',
+    maxWidth: 400,
+    borderRadius: 20,
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 8,
+    gap: 16,
   },
+  close: { position: 'absolute', top: 4, right: 4, zIndex: 1 },
+  school: { alignItems: 'center', gap: 6, paddingHorizontal: 24 },
+  logo: { width: 64, height: 64 },
+  center: { textAlign: 'center' },
   profile: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    paddingHorizontal: 20,
-    paddingVertical: 16,
+    padding: 12,
+    borderRadius: 12,
+    borderWidth: StyleSheet.hairlineWidth,
   },
-  profileText: { flex: 1 },
-  name: { fontWeight: '600' },
-  items: { flex: 1, paddingVertical: 8 },
-  footer: { paddingHorizontal: 8, paddingTop: 8, alignItems: 'flex-start' },
+  grow: { flex: 1 },
+  bold: { fontWeight: '600' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 16 },
+  tile: { width: '25%', alignItems: 'center', gap: 6 },
+  iconBox: {
+    width: 52,
+    height: 52,
+    borderRadius: 14,
+    borderWidth: StyleSheet.hairlineWidth,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  footer: { alignItems: 'center' },
 });

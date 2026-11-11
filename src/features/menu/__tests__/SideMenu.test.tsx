@@ -6,14 +6,16 @@ import { lightTheme } from '@/theme';
 
 import { SideMenu } from '../components/SideMenu';
 
-jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
-jest.mock(
-  'react-native-safe-area-context',
-  () => jest.requireActual('react-native-safe-area-context/jest/mock').default,
-);
+jest.mock('expo-router', () => ({
+  router: { navigate: jest.fn() },
+  usePathname: () => '/parent/fees',
+}));
 jest.mock('@/features/auth/hooks', () => ({
   useMyProfile: () => ({ data: { full_name: 'Venkat Rao', role: 'parent' } }),
   useSignOut: () => ({ mutate: jest.fn(), isPending: false, error: null }),
+}));
+jest.mock('@/features/school/hooks', () => ({
+  useSchool: () => ({ data: { name: 'Raja Bahadur Venkata Rama Reddy High School' } }),
 }));
 
 const onDismiss = jest.fn();
@@ -28,31 +30,52 @@ async function renderMenu(visible = true) {
 
 beforeEach(() => jest.clearAllMocks());
 
-test('shows the parent, the extra screens and sign out, but not the school name', async () => {
+test('shows the school, the parent, every feature and sign out', async () => {
   await renderMenu();
+  expect(screen.getByLabelText('School logo')).toBeTruthy();
+  expect(screen.getByText('Raja Bahadur Venkata Rama Reddy High School')).toBeTruthy();
   expect(screen.getByText('Venkat Rao')).toBeTruthy();
-  expect(screen.getByText('VR')).toBeTruthy();
-  expect(screen.queryByText('RBVRR')).toBeNull();
-  for (const item of ['Attendance', 'Timetable', 'Results', 'Sign out']) {
-    expect(screen.getByText(item)).toBeTruthy();
+  for (const item of [
+    'Home',
+    'Calendar',
+    'Fees',
+    'Homework',
+    'Notices',
+    'Attendance',
+    'Timetable',
+    'Results',
+  ]) {
+    expect(screen.getByLabelText(item)).toBeTruthy();
   }
+  expect(screen.getByText('Sign out')).toBeTruthy();
 });
 
-test('tapping the parent’s name opens their profile', async () => {
+test('the page you are on is marked', async () => {
+  await renderMenu();
+  expect(screen.getByLabelText('Fees').props.accessibilityState.selected).toBe(true);
+  expect(screen.getByLabelText('Home').props.accessibilityState.selected).toBe(false);
+});
+
+test('a tile closes the menu and goes to that feature', async () => {
+  await renderMenu();
+  await fireEvent.press(screen.getByLabelText('Timetable'));
+  expect(onDismiss).toHaveBeenCalled();
+  expect(router.navigate).toHaveBeenCalledWith('/parent/timetable');
+});
+
+test('tapping the parent opens their profile', async () => {
   await renderMenu();
   await fireEvent.press(screen.getByLabelText('Venkat Rao profile'));
-  expect(onDismiss).toHaveBeenCalled();
-  expect(router.push).toHaveBeenCalledWith('/parent/profile');
+  expect(router.navigate).toHaveBeenCalledWith('/parent/profile');
 });
 
-test('choosing an item closes the menu and opens that screen', async () => {
+test('the close button closes the menu', async () => {
   await renderMenu();
-  await fireEvent.press(screen.getByText('Timetable'));
+  await fireEvent.press(screen.getByLabelText('Close menu'));
   expect(onDismiss).toHaveBeenCalled();
-  expect(router.push).toHaveBeenCalledWith('/parent/timetable');
 });
 
 test('nothing is shown while the menu is closed', async () => {
   await renderMenu(false);
-  expect(screen.queryByText('Attendance')).toBeNull();
+  expect(screen.queryByText('Venkat Rao')).toBeNull();
 });
