@@ -3,7 +3,46 @@
 Where the build stands against [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 Updated at the end of every step. Day-by-day detail is in [CHANGELOG.md](CHANGELOG.md).
 
-**Last updated:** 2026-11-12 · **Current phase:** 3 – Teacher tools · **Next step:** 3.1 (after the visual redesign)
+**Last updated:** 2026-11-12 (end of day) · **Current phase:** 3 – Teacher tools · **Next step:** 3.1
+
+## Pick up here
+
+**Where we stopped (2026-11-12):** the **parent app is complete and polished**, all pushed to
+GitHub (`main`, last commit `1dd8288`).
+
+- Login + OTP (blue school band, 6 code boxes, auto-verify), always-light white theme, logo with
+  white centre, white splash.
+- Header child switcher (initials, name, class · roll; dropdown with roll and admission numbers).
+- Tabs: Home · Calendar · Fees · Homework · Notices; ☰ side drawer (logo, profile row, all 8
+  features, sign out).
+- Home: attendance, fees due (with Pay), homework due, unread notices, next event — empty
+  sections hidden; notices, homework and events open in a slide-up sheet.
+- Fees (step 6.1, parent side): per-term statement, receipts, UPI "Pay now" (choose amount →
+  review → UPI app → UTR → office confirms; see [fees.md](fees.md)).
+- Homework as a week-strip diary; Notices with Unread (default) / All / General / Class.
+- Alumni: **planned only** in [alumni-plan.md](alumni-plan.md).
+
+**Next, in this order:**
+1. **3.1** Teacher home and attendance marking (build in the same visual style: `Panel`,
+   `HomeRows`, `BottomSheet`, header switcher pattern, `headerOptions()`).
+2. **3.2–3.4** Parent attendance calendar (reuse `WeekStrip`/`MonthCalendar`), teacher posting
+   homework/notices (homework is shown by the day it was *given*), marks and results.
+3. **4.1** Admin panel — also unlocks fee entry, UPI claim review, alumni approvals.
+4. Alumni (Phases A–D of [alumni-plan.md](alumni-plan.md)) whenever the developer asks.
+
+**Still to check on a real phone** (cannot be tested in a browser): the login keyboard (header
+shrinks, field stays visible), dragging the sheets down to close, "Pay with UPI app" opening a
+UPI app (the demo UPI ID is fake, so payment itself fails), the ☰ drawer slide-in. The new app
+icon and white splash only show in an EAS build, not in Expo Go.
+
+**Restarting development:**
+1. Start **Docker Desktop**, then `npx supabase start` (if the API does not answer after a Docker
+   restart: `npx supabase stop` then `npx supabase start`).
+2. `npx supabase db reset` refreshes the demo data (dates are relative to the day of the reset).
+3. Check `.env.local` still has this PC's Wi-Fi IP (`ipconfig`), then `npx expo start`; on the
+   phone, Expo Go → `exp://<that IP>:8081`.
+4. Demo logins (code `123456`): parent `9000000021` (Arjun 5-A + Divya 10-A), admin `9000000001`
+   (web only), teachers `9000000011`, `9000000012`. See the README.
 
 ## Progress
 

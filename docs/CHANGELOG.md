@@ -37,3 +37,4 @@
 - 2026-11-12: Child switcher dropdown restyled: each child with initials, name, class and roll number, admission number; current child highlighted with a check. Header shows class and roll number.
 - 2026-11-12: Added docs/alumni-plan.md (alumni view, onboarding, mixed families) for later.
 - 2026-11-12: Home attendance and fees cards get the same icon boxes as the other Home cards (calendar by status; wallet, red when overdue).
+- 2026-11-12: End of day: docs/STATUS.md 'Pick up here' section (what is done, next steps, phone checks, how to restart).
