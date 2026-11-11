@@ -10,6 +10,7 @@ import { LoadingView } from '@/components/LoadingView';
 import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
 import { useSelectedChild } from '@/features/children/components/ChildProvider';
+import { ChildSwitcherBar } from '@/features/children/components/ChildSwitcherBar';
 import { today as getToday } from '@/lib/dates';
 
 import { groupHomework, PAST_DAYS_SHOWN } from '../grouping';
@@ -40,53 +41,57 @@ export function HomeworkList() {
     return groupHomework(items, today);
   }, [homework.data, activeSubject, today]);
 
-  if (homework.isPending) return <LoadingView />;
-  if (homework.isError) {
-    return <ErrorView message="Could not load homework." onRetry={() => homework.refetch()} />;
-  }
-
   return (
     <Screen scroll={false}>
-      {subjects.length > 1 ? (
-        <FilterChips
-          options={[
-            { value: ALL_SUBJECTS, label: 'All subjects' },
-            ...subjects.map((s) => ({ value: s, label: s })),
-          ]}
-          value={activeSubject}
-          onChange={setSubject}
-        />
-      ) : null}
-      <SectionList
-        sections={sections}
-        keyExtractor={(h) => h.id}
-        contentContainerStyle={styles.list}
-        stickySectionHeadersEnabled={false}
-        renderSectionHeader={({ section }) => <SectionHeader title={section.title} />}
-        renderItem={({ item }) => (
-          <HomeworkCard
-            homework={item}
-            today={today}
-            onPress={() => router.push(`/parent/homework/${item.id}`)}
+      <ChildSwitcherBar />
+      {homework.isPending ? (
+        <LoadingView />
+      ) : homework.isError ? (
+        <ErrorView message="Could not load homework." onRetry={() => homework.refetch()} />
+      ) : (
+        <>
+          {subjects.length > 1 ? (
+            <FilterChips
+              options={[
+                { value: ALL_SUBJECTS, label: 'All subjects' },
+                ...subjects.map((s) => ({ value: s, label: s })),
+              ]}
+              value={activeSubject}
+              onChange={setSubject}
+            />
+          ) : null}
+          <SectionList
+            sections={sections}
+            keyExtractor={(h) => h.id}
+            contentContainerStyle={styles.list}
+            stickySectionHeadersEnabled={false}
+            renderSectionHeader={({ section }) => <SectionHeader title={section.title} />}
+            renderItem={({ item }) => (
+              <HomeworkCard
+                homework={item}
+                today={today}
+                onPress={() => router.push(`/parent/homework/${item.id}`)}
+              />
+            )}
+            ListEmptyComponent={
+              <EmptyState
+                icon="book-check-outline"
+                message={`No homework due, and none in the last ${PAST_DAYS_SHOWN} days.`}
+              />
+            }
+            refreshControl={
+              <RefreshControl
+                refreshing={homework.isRefetching}
+                onRefresh={() => {
+                  homework.refetch();
+                }}
+                colors={[colors.primary]}
+                tintColor={colors.primary}
+              />
+            }
           />
-        )}
-        ListEmptyComponent={
-          <EmptyState
-            icon="book-check-outline"
-            message={`No homework due, and none in the last ${PAST_DAYS_SHOWN} days.`}
-          />
-        }
-        refreshControl={
-          <RefreshControl
-            refreshing={homework.isRefetching}
-            onRefresh={() => {
-              homework.refetch();
-            }}
-            colors={[colors.primary]}
-            tintColor={colors.primary}
-          />
-        }
-      />
+        </>
+      )}
     </Screen>
   );
 }

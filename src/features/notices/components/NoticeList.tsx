@@ -9,6 +9,7 @@ import { ErrorView } from '@/components/ErrorView';
 import { LoadingView } from '@/components/LoadingView';
 import { Screen } from '@/components/Screen';
 import { useSelectedChild } from '@/features/children/components/ChildProvider';
+import { ChildSwitcherBar } from '@/features/children/components/ChildSwitcherBar';
 
 import type { NoticeFilter } from '../api';
 import { useNotices, useReadNotices } from '../hooks';
@@ -32,6 +33,7 @@ export function NoticeList() {
 
   return (
     <Screen scroll={false}>
+      <ChildSwitcherBar />
       <FilterChips options={filters} value={filter} onChange={setFilter} />
 
       {notices.isPending ? (

@@ -13,8 +13,11 @@ jest.mock(
   'react-native-safe-area-context',
   () => jest.requireActual('react-native-safe-area-context/jest/mock').default,
 );
+const arjun = { id: 's1', fullName: 'Arjun', rollNo: 1, classId: 'c5', className: 'Class 5-A' };
+const divya = { id: 's2', fullName: 'Divya', rollNo: 1, classId: 'c10', className: 'Class 10-A' };
+const mockSelect = jest.fn();
 jest.mock('@/features/children/components/ChildProvider', () => ({
-  useSelectedChild: () => ({ selected: { classId: 'c5', className: 'Class 5-A' } }),
+  useSelectedChild: () => ({ children: [arjun, divya], selected: arjun, select: mockSelect }),
 }));
 jest.mock('../hooks', () => ({ useNotices: jest.fn(), useReadNotices: jest.fn() }));
 
@@ -64,4 +67,10 @@ test('tapping a notice opens it', async () => {
   await renderList();
   await fireEvent.press(screen.getByText('Holiday tomorrow'));
   expect(router.push).toHaveBeenCalledWith('/parent/notice/n1');
+});
+
+test('the child can be switched on the notices screen', async () => {
+  await renderList();
+  await fireEvent.press(screen.getByLabelText('Divya, Class 10-A'));
+  expect(mockSelect).toHaveBeenCalledWith('s2');
 });
