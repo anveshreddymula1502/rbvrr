@@ -14,10 +14,12 @@ type Props = {
   statement: FeeStatement;
   // Shown when the parent can pay online now (UPI is set up and nothing is awaiting review).
   onPay?: () => void;
+  // A wallet icon beside the heading, to match the other cards on Home.
+  withIcon?: boolean;
 };
 
 // One answer at the top: what to pay and by when (or that everything is paid).
-export function FeeSummary({ statement, onPay }: Props) {
+export function FeeSummary({ statement, onPay, withIcon }: Props) {
   const { colors } = useTheme();
   const { toPay } = statement;
 
@@ -35,9 +37,21 @@ export function FeeSummary({ statement, onPay }: Props) {
   const { amount, terms, overdueAmount, overdueSince, dueDate } = toPay;
   return (
     <Panel style={styles.panel}>
-      <Text variant="bodyMedium" style={{ color: colors.onSurfaceVariant }}>
-        To pay · {terms.join(', ')}
-      </Text>
+      <View style={styles.heading}>
+        {withIcon ? (
+          <View
+            style={[
+              styles.iconBox,
+              { backgroundColor: overdueSince ? colors.errorContainer : colors.primaryContainer },
+            ]}
+          >
+            <Icon source="wallet" size={20} color={overdueSince ? colors.error : colors.primary} />
+          </View>
+        ) : null}
+        <Text variant="bodyMedium" style={{ color: colors.onSurfaceVariant }}>
+          To pay · {terms.join(', ')}
+        </Text>
+      </View>
       <Text variant="headlineMedium" style={styles.bold}>
         {formatRupees(amount)}
       </Text>
@@ -73,6 +87,14 @@ const styles = StyleSheet.create({
   panel: { gap: 2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   bold: { fontWeight: '700' },
+  heading: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 4 },
+  iconBox: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   pay: { marginTop: 12 },
   payContent: { height: 44 },
 });

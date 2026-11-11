@@ -22,7 +22,7 @@ export function FeesDueCard({ payable }: Props) {
         action={{ label: 'See all', onPress: () => router.navigate('/parent/fees') }}
       />
       <ClaimNotices claims={fees.data.claims} />
-      <FeeSummary statement={statement} onPay={canPayOnline ? openPay : undefined} />
+      <FeeSummary statement={statement} onPay={canPayOnline ? openPay : undefined} withIcon />
     </>
   );
 }
