@@ -53,7 +53,7 @@ export const lightColors: Colors = {
   },
   surfaceDisabled: 'rgba(22, 24, 29, 0.12)',
   onSurfaceDisabled: 'rgba(22, 24, 29, 0.38)',
-  backdrop: 'rgba(22, 24, 29, 0.4)',
+  backdrop: 'rgba(22, 24, 29, 0.55)', // behind menus and dialogs
 };
 
 export const darkColors: Colors = {
@@ -95,5 +95,5 @@ export const darkColors: Colors = {
   },
   surfaceDisabled: 'rgba(230, 231, 235, 0.12)',
   onSurfaceDisabled: 'rgba(230, 231, 235, 0.38)',
-  backdrop: 'rgba(0, 0, 0, 0.5)',
+  backdrop: 'rgba(0, 0, 0, 0.6)',
 };
