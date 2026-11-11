@@ -1,0 +1,106 @@
+-- Row Level Security tests. Run with: npx supabase test db
+-- Uses the demo data from supabase/seed.sql and pretends to be each user in turn.
+begin;
+create extension if not exists pgtap with schema extensions;
+select plan(22);
+
+create function pg_temp.login_as(p_user uuid) returns void language sql as $$
+  select set_config('request.jwt.claims', json_build_object('sub', p_user, 'role', 'authenticated')::text, true);
+$$;
+
+-- ---------------------------------------------------------------------------
+-- Parent Venkat Rao: children Arjun (5-A) and Divya (10-A)
+-- ---------------------------------------------------------------------------
+set local role authenticated;
+select pg_temp.login_as('00000000-0000-0000-0000-000000000021');
+
+select is((select count(*)::int from public.students), 2, 'parent sees only their own two children');
+select is_empty(
+  $$ select 1 from public.students where id = '5d000000-0000-0000-0000-000000000003' $$,
+  'parent cannot read another family''s child'
+);
+select is((select count(*)::int from public.profiles), 1, 'parent can read only their own profile');
+select is_empty(
+  $$ select 1 from public.attendance where student_id = '5d000000-0000-0000-0000-000000000005' $$,
+  'parent cannot read another child''s attendance'
+);
+select is((select count(*)::int from public.notices), 3, 'parent sees school-wide notice and both children''s class notices');
+select is(
+  (select count(*)::int from public.marks where exam_id = 'e0000000-0000-0000-0000-000000000001'),
+  3, 'parent sees published marks for their child'
+);
+select is_empty(
+  $$ select 1 from public.marks where exam_id = 'e0000000-0000-0000-0000-000000000003' $$,
+  'parent cannot see marks before results are published'
+);
+select is((select count(*)::int from public.staff_names), 3, 'parent can read staff names');
+select throws_ok(
+  $$ insert into public.attendance (student_id, date, status)
+     values ('5d000000-0000-0000-0000-000000000001', current_date, 'present') $$,
+  '42501', null, 'parent cannot mark attendance'
+);
+select is_empty(
+  $$ update public.students set full_name = 'Changed' returning 1 $$,
+  'parent cannot edit student records'
+);
+
+-- ---------------------------------------------------------------------------
+-- Parent Sujatha: children in 5-A and UKG (no class notice for UKG)
+-- ---------------------------------------------------------------------------
+select pg_temp.login_as('00000000-0000-0000-0000-000000000022');
+select is((select count(*)::int from public.notices), 2, 'parent does not see notices for other classes');
+
+-- ---------------------------------------------------------------------------
+-- Teacher K. Lakshmi: class teacher of 5-A, teaches Maths in 5-A and 10-A
+-- ---------------------------------------------------------------------------
+select pg_temp.login_as('00000000-0000-0000-0000-000000000011');
+
+select is((select count(*)::int from public.students), 6, 'teacher sees students of classes they teach');
+select is((select count(*)::int from public.profiles), 1, 'teacher cannot read other people''s phone numbers');
+select lives_ok(
+  $$ insert into public.attendance (student_id, date, status, marked_by)
+     values ('5d000000-0000-0000-0000-000000000001', public.today_ist(), 'present', auth.uid()) $$,
+  'class teacher can mark attendance for their class'
+);
+select throws_ok(
+  $$ insert into public.attendance (student_id, date, status, marked_by)
+     values ('5d000000-0000-0000-0000-000000000002', public.today_ist(), 'present', auth.uid()) $$,
+  '42501', null, 'subject teacher cannot mark attendance for a class they are not class teacher of'
+);
+select throws_ok(
+  $$ insert into public.attendance (student_id, date, status, marked_by)
+     values ('5d000000-0000-0000-0000-000000000003', public.today_ist() + 1, 'present', auth.uid()) $$,
+  '42501', null, 'attendance cannot be marked for a future date'
+);
+select throws_ok(
+  $$ insert into public.notices (title, audience, class_id, created_by)
+     values ('Hello', 'class', 'c0000000-0000-0000-0000-000000000004', auth.uid()) $$,
+  '42501', null, 'teacher cannot post a notice to a class they do not teach'
+);
+select throws_ok(
+  $$ insert into public.notices (title, audience, created_by) values ('Hello', 'all', auth.uid()) $$,
+  '42501', null, 'teacher cannot post a school-wide notice'
+);
+select throws_ok(
+  $$ insert into public.marks (exam_id, student_id, subject_id, marks_obtained, max_marks, entered_by)
+     values ('e0000000-0000-0000-0000-000000000003', '5d000000-0000-0000-0000-000000000002',
+             '5b000000-0000-0000-0000-000000001001', 20, 25, auth.uid()) $$,
+  '42501', null, 'teacher cannot enter marks for a subject they do not teach'
+);
+
+-- ---------------------------------------------------------------------------
+-- Not logged in
+-- ---------------------------------------------------------------------------
+set local role anon;
+select is((select count(*)::int from public.school), 1, 'login screen can read school details');
+select is((select count(*)::int from public.students), 0, 'anonymous users see no students');
+
+-- ---------------------------------------------------------------------------
+-- Admin
+-- ---------------------------------------------------------------------------
+set local role authenticated;
+select pg_temp.login_as('00000000-0000-0000-0000-000000000001');
+select is((select count(*)::int from public.students), 8, 'admin sees every student');
+
+select * from finish();
+rollback;

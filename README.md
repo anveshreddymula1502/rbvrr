@@ -17,9 +17,30 @@ Built with Expo (React Native + TypeScript) and Supabase. See
 
 ```bash
 npm install
-cp .env.example .env.local    # then fill in the Supabase URL and anon key
+npx supabase start            # local database (Docker must be running); prints the URL and keys
+cp .env.example .env.local    # then fill in the Supabase URL and publishable key
 npx expo start                # scan the QR code with Expo Go
 ```
+
+The first `npx supabase start` downloads Docker images and takes a few minutes.
+Supabase Studio (a web view of the database) is then at http://127.0.0.1:54323.
+
+## Demo logins (local only)
+
+`npx supabase db reset` rebuilds the database from `supabase/migrations/` and loads
+demo data from `supabase/seed.sql`. Every demo number uses the code **123456**.
+
+| Phone | Who |
+| --- | --- |
+| 9000000001 | Office admin |
+| 9000000011 | Teacher K. Lakshmi, class teacher of Class 5-A |
+| 9000000012 | Teacher P. Ramesh, class teacher of Class 10-A |
+| 9000000021 | Parent Venkat Rao, two children (Class 5 and Class 10) |
+| 9000000022 to 9000000024 | Other parents |
+
+## Security
+
+Who can see what is enforced by the database. See [docs/security.md](docs/security.md).
 
 Press `w` in the Expo terminal to open the web version (used for the admin panel at `/admin`).
 
@@ -32,6 +53,7 @@ Press `w` in the Expo terminal to open the web version (used for the admin panel
 | `npm run lint` | ESLint (with Prettier) |
 | `npm run format` | Format all code with Prettier |
 | `npm test` | Jest tests |
+| `npm run test:db` | Database security (RLS) tests |
 | `npm run gen:types` | Regenerate `src/types/database.ts` from the local Supabase schema |
 
 ## Project layout
