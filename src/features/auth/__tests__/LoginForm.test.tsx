@@ -44,8 +44,17 @@ test('rejects an invalid number without contacting the server', async () => {
   await renderLoginForm();
   await fireEvent.changeText(screen.getByLabelText('Mobile number'), '12345');
   await fireEvent.press(screen.getByText('Send OTP'));
-  expect(await screen.findByText('Enter a valid 10-digit mobile number')).toBeTruthy();
+  expect(await screen.findByText('Enter your 10-digit mobile number')).toBeTruthy();
   expect(sendOtp).not.toHaveBeenCalled();
+});
+
+test('keeps only the first 10 digits that are typed or pasted', async () => {
+  await renderLoginForm();
+  const input = screen.getByLabelText('Mobile number');
+  await fireEvent.changeText(input, '+91 98765-43210');
+  expect(input.props.value).toBe('9198765432');
+  await fireEvent.changeText(input, '98765 43210');
+  expect(input.props.value).toBe('9876543210');
 });
 
 test('tells an unregistered parent to contact the office, with a call button', async () => {

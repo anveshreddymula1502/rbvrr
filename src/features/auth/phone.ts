@@ -1,26 +1,17 @@
 import { z } from 'zod';
 
-// Accepts what people actually type: spaces, dashes, a leading 0, +91 or 91.
-// Returns the 10-digit mobile number, or the digits as typed if they don't fit that shape.
-export function normalizeIndianMobile(input: string): string {
-  const digits = input.replace(/\D/g, '');
-  if (digits.length === 12 && digits.startsWith('91')) return digits.slice(2);
-  if (digits.length === 11 && digits.startsWith('0')) return digits.slice(1);
-  return digits;
+// Keeps only digits, so the field never holds spaces, dashes or a '+'.
+export function digitsOnly(input: string): string {
+  return input.replace(/\D/g, '');
 }
 
-// The format Supabase Auth expects.
+// The format Supabase Auth expects, from a 10-digit Indian mobile number.
 export function toE164(mobile: string): string {
-  return `+91${normalizeIndianMobile(mobile)}`;
+  return `+91${mobile}`;
 }
 
 export const phoneFormSchema = z.object({
-  phone: z
-    .string()
-    .refine(
-      (value) => /^[6-9]\d{9}$/.test(normalizeIndianMobile(value)),
-      'Enter a valid 10-digit mobile number',
-    ),
+  phone: z.string().regex(/^[6-9]\d{9}$/, 'Enter your 10-digit mobile number'),
 });
 
 export const otpFormSchema = z.object({

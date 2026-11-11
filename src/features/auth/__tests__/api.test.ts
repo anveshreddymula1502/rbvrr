@@ -20,7 +20,7 @@ beforeEach(() => jest.clearAllMocks());
 describe('sendOtp', () => {
   test('sends to the +91 number and never creates new users', async () => {
     signInWithOtp.mockResolvedValue({ error: null });
-    await sendOtp('98765 43210');
+    await sendOtp('9876543210');
     expect(signInWithOtp).toHaveBeenCalledWith({
       phone: '+919876543210',
       options: { shouldCreateUser: false },

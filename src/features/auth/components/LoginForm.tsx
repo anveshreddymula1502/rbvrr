@@ -9,7 +9,7 @@ import { SchoolHeader } from '@/features/school/components/SchoolHeader';
 
 import { authErrorMessage, NotRegisteredError } from '../errors';
 import { useSendOtp } from '../hooks';
-import { normalizeIndianMobile, phoneFormSchema, type PhoneForm } from '../phone';
+import { digitsOnly, phoneFormSchema, type PhoneForm } from '../phone';
 
 export function LoginForm() {
   const { colors } = useTheme();
@@ -22,9 +22,8 @@ export function LoginForm() {
 
   const onSubmit = () =>
     handleSubmit(({ phone }) => {
-      const mobile = normalizeIndianMobile(phone);
-      sendOtp.mutate(mobile, {
-        onSuccess: () => router.push({ pathname: '/verify-otp', params: { phone: mobile } }),
+      sendOtp.mutate(phone, {
+        onSuccess: () => router.push({ pathname: '/verify-otp', params: { phone } }),
       });
     })();
 
@@ -44,14 +43,14 @@ export function LoginForm() {
             label="Mobile number"
             accessibilityLabel="Mobile number"
             left={<TextInput.Affix text="+91" />}
-            keyboardType="phone-pad"
-            autoComplete="tel"
+            keyboardType="number-pad"
+            autoComplete="tel-national"
             textContentType="telephoneNumber"
-            maxLength={16}
+            maxLength={10}
             value={value}
             onChangeText={(text) => {
               sendOtp.reset();
-              onChange(text);
+              onChange(digitsOnly(text).slice(0, 10));
             }}
             onBlur={onBlur}
             onSubmitEditing={onSubmit}
