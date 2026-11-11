@@ -16,7 +16,7 @@ const shortDate = (date: string) => format(parseDate(date), 'd MMM');
 function standing(item: { balance: number; status: string; nextDueDate?: string | null }) {
   if (item.status === 'paid') return 'Paid';
   if (item.status === 'due' && item.nextDueDate) return `Due ${shortDate(item.nextDueDate)}`;
-  return `${formatRupees(item.balance)} to pay`;
+  return `${formatRupees(item.balance)} pending`;
 }
 
 function lineStanding(line: FeeLine) {

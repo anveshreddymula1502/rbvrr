@@ -65,7 +65,7 @@ test('shows what to pay, one line per term, and the receipts', async () => {
   expect(screen.getByText('To pay · Term 2')).toBeTruthy();
   expect(screen.getByText(/Overdue since 15 Oct/)).toBeTruthy();
   expect(screen.getByLabelText('Term 1, ₹8,000, Paid')).toBeTruthy();
-  expect(screen.getByLabelText('Term 2, ₹8,000, ₹8,000 to pay')).toBeTruthy();
+  expect(screen.getByLabelText('Term 2, ₹8,000, ₹8,000 pending')).toBeTruthy();
   expect(screen.getByText('RECEIPTS')).toBeTruthy();
 });
 
