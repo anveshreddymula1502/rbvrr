@@ -12,8 +12,15 @@ export type HomeRow = {
   onPress: () => void;
 };
 
-// A compact card of a few tappable rows (title + one grey line), for the home summary.
-export function HomeRows({ rows }: { rows: HomeRow[] }) {
+type Props = {
+  icon: string; // what kind of thing these rows are: homework, notice, event
+  kind: string; // the same, in words, for screen readers
+  rows: HomeRow[];
+};
+
+// A compact card of a few tappable rows for the home summary. Every row carries an icon
+// for its kind, so homework, notices and events are told apart at a glance.
+export function HomeRows({ icon, kind, rows }: Props) {
   const { colors } = useTheme();
   return (
     <Panel style={styles.panel}>
@@ -23,10 +30,20 @@ export function HomeRows({ rows }: { rows: HomeRow[] }) {
           <Pressable
             onPress={row.onPress}
             accessibilityRole="button"
-            accessibilityLabel={`${row.dot ? 'Unread: ' : ''}${row.title}, ${row.detail}`}
+            accessibilityLabel={`${row.dot ? 'Unread ' : ''}${kind}: ${row.title}, ${row.detail}`}
             style={styles.row}
           >
-            {row.dot ? <View style={[styles.dot, { backgroundColor: colors.primary }]} /> : null}
+            <View style={[styles.iconBox, { backgroundColor: colors.primaryContainer }]}>
+              <Icon source={icon} size={20} color={colors.primary} />
+              {row.dot ? (
+                <View
+                  style={[
+                    styles.dot,
+                    { backgroundColor: colors.primary, borderColor: colors.elevation.level1 },
+                  ]}
+                />
+              ) : null}
+            </View>
             <View style={styles.text}>
               <Text variant="titleSmall" style={styles.title} numberOfLines={1}>
                 {row.title}
@@ -49,8 +66,23 @@ export function HomeRows({ rows }: { rows: HomeRow[] }) {
 
 const styles = StyleSheet.create({
   panel: { paddingVertical: 2 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12 },
-  dot: { width: 8, height: 8, borderRadius: 4 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
+  iconBox: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dot: {
+    position: 'absolute',
+    top: -2,
+    right: -2,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    borderWidth: 2,
+  },
   text: { flex: 1, gap: 2 },
   title: { fontWeight: '600' },
 });

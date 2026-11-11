@@ -1,5 +1,4 @@
 import { format } from 'date-fns';
-import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { useTheme } from 'react-native-paper';
@@ -16,6 +15,7 @@ import { parseDate, today as getToday } from '@/lib/dates';
 import { givenOn, recentDays } from '../grouping';
 import { useHomework } from '../hooks';
 import { HomeworkCard } from './HomeworkCard';
+import { HomeworkSheet, type OpenHomework } from './HomeworkSheet';
 
 // Like a school diary: pick a day from the last week and see the homework given that day.
 export function HomeworkList() {
@@ -25,6 +25,7 @@ export function HomeworkList() {
   const today = getToday();
   const days = recentDays(today);
   const [day, setDay] = useState(today);
+  const [open, setOpen] = useState<OpenHomework>(null);
   // If the app stays open past midnight, fall back to the new today.
   const activeDay = days.includes(day) ? day : today;
 
@@ -68,7 +69,7 @@ export function HomeworkList() {
             <HomeworkCard
               homework={item}
               today={today}
-              onPress={() => router.push(`/parent/homework/${item.id}`)}
+              onPress={() => setOpen({ id: item.id, initial: item })}
             />
           )}
           ListEmptyComponent={
@@ -86,6 +87,7 @@ export function HomeworkList() {
           }
         />
       )}
+      <HomeworkSheet homework={open} onDismiss={() => setOpen(null)} />
     </Screen>
   );
 }

@@ -88,17 +88,39 @@ test('shows at most two homework items and only unread notices', async () => {
 test('empty sections are left out', async () => {
   mockSummary({});
   await renderHome();
-  expect(screen.queryByText('DUE SOON')).toBeNull();
+  expect(screen.queryByText('HOMEWORK DUE')).toBeNull();
   expect(screen.queryByText('NEW NOTICES')).toBeNull();
-  expect(screen.queryByText('COMING UP')).toBeNull();
+  expect(screen.queryByText('UPCOMING EVENT')).toBeNull();
   expect(screen.getByText('Nothing else new today.')).toBeTruthy();
 });
 
 test('a notice opens in the sheet; See all goes to the tab', async () => {
   mockSummary({ latestNotices: [notice('n1', 'Annual Day')] });
   await renderHome();
-  await fireEvent.press(screen.getByLabelText(/^Unread: Annual Day/));
+  await fireEvent.press(screen.getByLabelText(/^Unread Notice: Annual Day/));
   expect(await screen.findByText('Programme attached.')).toBeTruthy();
   await fireEvent.press(screen.getByText('See all'));
   expect(router.navigate).toHaveBeenCalledWith('/parent/notices');
+});
+
+test('each kind is labelled, and an event opens in a sheet with its details', async () => {
+  mockSummary({
+    homeworkDue: [{ id: 'h1', title: 'Fractions', dueDate: '2026-11-12', subject: 'Maths' }],
+    latestNotices: [notice('n1', 'Annual Day')],
+    nextEvent: {
+      id: 'e1',
+      title: "Children's Day",
+      description: 'Cultural programme.',
+      start_date: '2026-11-14',
+      end_date: '2026-11-14',
+      type: 'event',
+    },
+  });
+  await renderHome();
+  expect(screen.getByText('HOMEWORK DUE')).toBeTruthy();
+  expect(screen.getByText('NEW NOTICES')).toBeTruthy();
+  expect(screen.getByText('UPCOMING EVENT')).toBeTruthy();
+  expect(screen.getByLabelText(/^Homework: Fractions/)).toBeTruthy();
+  await fireEvent.press(screen.getByLabelText(/^Event: Children's Day, Event · Sat, 14 Nov/));
+  expect(await screen.findByText('Cultural programme.')).toBeTruthy();
 });

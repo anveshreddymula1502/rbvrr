@@ -129,8 +129,10 @@ insert into public.homework (class_id, subject_id, title, details, due_date, cre
   ('c0000000-0000-0000-0000-000000000008', '5b000000-0000-0000-0000-000000000501', 'Map work', 'Mark the rivers of Telangana on the outline map.', current_date - 7, '00000000-0000-0000-0000-000000000012');
 
 -- The parent app lists homework by the day it was given (last 7 days), so spread the
--- demo over the past week, at 10 am India time. 'Map work' is older and should not show.
-update public.homework h set created_at = ((current_date - g.days_ago) + time '10:00') at time zone 'Asia/Kolkata'
+-- demo over the past week (India's date, not UTC), at 10 am India time. 'Map work' is
+-- older and should not show.
+update public.homework h
+set created_at = (((now() at time zone 'Asia/Kolkata')::date - g.days_ago) + time '10:00') at time zone 'Asia/Kolkata'
 from (values
   ('Fractions worksheet', 0), ('Telugu poem', 1), ('Write a short story', 1), ('Chemical reactions', 1),
   ('Library book review', 2), ('Times tables', 5), ('Map work', 9)

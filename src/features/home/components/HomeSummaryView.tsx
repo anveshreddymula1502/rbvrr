@@ -1,4 +1,4 @@
-import { format, formatDistanceToNow } from 'date-fns';
+import { formatDistanceToNow } from 'date-fns';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet } from 'react-native';
@@ -8,10 +8,14 @@ import { ErrorView } from '@/components/ErrorView';
 import { LoadingView } from '@/components/LoadingView';
 import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
+import type { SchoolEvent } from '@/features/calendar/api';
+import { EventSheet } from '@/features/calendar/components/EventSheet';
+import { EVENT_TYPE_LABELS, eventDateRange } from '@/features/calendar/eventDays';
 import { useSelectedChild } from '@/features/children/components/ChildProvider';
+import { HomeworkSheet, type OpenHomework } from '@/features/homework/components/HomeworkSheet';
 import { NoticeSheet, type OpenNotice } from '@/features/notices/components/NoticeSheet';
 import { useReadNotices } from '@/features/notices/hooks';
-import { parseDate, today } from '@/lib/dates';
+import { today } from '@/lib/dates';
 
 import { useHomeSummary } from '../hooks';
 import { AttendanceToday } from './AttendanceToday';
@@ -21,12 +25,15 @@ const MAX_ROWS = 2;
 
 // The parent home, kept short: today's attendance, then only what needs attention —
 // homework due soon, unread notices, the next event. Empty sections are left out.
+// Each kind has its own heading and icon; tapping any item opens it in a sheet.
 export function HomeSummaryView() {
   const { colors } = useTheme();
   const { selected } = useSelectedChild();
   const summary = useHomeSummary(selected);
   const { loaded, isRead } = useReadNotices();
   const [openNotice, setOpenNotice] = useState<OpenNotice>(null);
+  const [openHomework, setOpenHomework] = useState<OpenHomework>(null);
+  const [openEvent, setOpenEvent] = useState<SchoolEvent | null>(null);
 
   if (summary.isPending || !loaded) return <LoadingView />;
   if (summary.isError) {
@@ -37,7 +44,15 @@ export function HomeSummaryView() {
 
   const { attendance, homeworkDue, latestNotices, nextEvent } = summary.data;
   const unread = latestNotices.filter((n) => !isRead(n));
-  const nothingElse = homeworkDue.length === 0 && unread.length === 0 && !nextEvent;
+  const event: SchoolEvent | null = nextEvent && {
+    id: nextEvent.id,
+    title: nextEvent.title,
+    description: nextEvent.description,
+    startDate: nextEvent.start_date,
+    endDate: nextEvent.end_date,
+    type: nextEvent.type,
+  };
+  const nothingElse = homeworkDue.length === 0 && unread.length === 0 && !event;
 
   return (
     <Screen refreshing={summary.isRefetching} onRefresh={() => summary.refetch()}>
@@ -46,15 +61,17 @@ export function HomeSummaryView() {
       {homeworkDue.length > 0 ? (
         <>
           <SectionHeader
-            title="Due soon"
+            title="Homework due"
             action={{ label: 'See all', onPress: () => router.navigate('/parent/homework') }}
           />
           <HomeRows
+            icon="book-open-variant"
+            kind="Homework"
             rows={homeworkDue.slice(0, MAX_ROWS).map((hw) => ({
               key: hw.id,
               title: hw.title,
               detail: `${hw.subject} · ${hw.dueDate === today() ? 'Due today' : 'Due tomorrow'}`,
-              onPress: () => router.push(`/parent/homework/${hw.id}`),
+              onPress: () => setOpenHomework({ id: hw.id }),
             }))}
           />
         </>
@@ -67,10 +84,12 @@ export function HomeSummaryView() {
             action={{ label: 'See all', onPress: () => router.navigate('/parent/notices') }}
           />
           <HomeRows
+            icon="bell"
+            kind="Notice"
             rows={unread.slice(0, MAX_ROWS).map((n) => ({
               key: n.id,
               title: n.title,
-              detail: formatDistanceToNow(new Date(n.createdAt), { addSuffix: true }),
+              detail: `Notice · ${formatDistanceToNow(new Date(n.createdAt), { addSuffix: true })}`,
               dot: true,
               onPress: () => setOpenNotice({ id: n.id }),
             }))}
@@ -78,16 +97,21 @@ export function HomeSummaryView() {
         </>
       ) : null}
 
-      {nextEvent ? (
+      {event ? (
         <>
-          <SectionHeader title="Coming up" />
+          <SectionHeader
+            title="Upcoming event"
+            action={{ label: 'Calendar', onPress: () => router.navigate('/parent/calendar') }}
+          />
           <HomeRows
+            icon="calendar-star"
+            kind="Event"
             rows={[
               {
-                key: nextEvent.id,
-                title: nextEvent.title,
-                detail: format(parseDate(nextEvent.start_date), 'EEEE, d MMMM'),
-                onPress: () => router.navigate('/parent/calendar'),
+                key: event.id,
+                title: event.title,
+                detail: `${EVENT_TYPE_LABELS[event.type]} · ${eventDateRange(event)}`,
+                onPress: () => setOpenEvent(event),
               },
             ]}
           />
@@ -101,6 +125,8 @@ export function HomeSummaryView() {
       ) : null}
 
       <NoticeSheet notice={openNotice} onDismiss={() => setOpenNotice(null)} />
+      <HomeworkSheet homework={openHomework} onDismiss={() => setOpenHomework(null)} />
+      <EventSheet event={openEvent} onDismiss={() => setOpenEvent(null)} />
     </Screen>
   );
 }

@@ -23,7 +23,15 @@ jest.mock('@/lib/dates', () => ({
   ...jest.requireActual('@/lib/dates'),
   today: () => '2026-11-11',
 }));
-jest.mock('../hooks', () => ({ useHomework: jest.fn() }));
+jest.mock('../hooks', () => ({
+  useHomework: jest.fn(),
+  // The sheet shows the homework it was given.
+  useHomeworkItem: (_id: string, initial: unknown) => ({
+    isPending: false,
+    isError: false,
+    data: initial,
+  }),
+}));
 
 // Given at 10 am local time on `givenDay` (November 2026).
 const hw = (id: string, subject: string, givenDay: number, dueDate: string): Homework => ({
@@ -89,8 +97,10 @@ test('a day without homework says so', async () => {
   expect(screen.getByText('No homework was given Sun, 8 Nov.')).toBeTruthy();
 });
 
-test('tapping homework opens its details', async () => {
+test('tapping homework opens it in a sheet, without leaving the tab', async () => {
   await renderList();
   await fireEvent.press(screen.getByText('Mathematics homework'));
-  expect(router.push).toHaveBeenCalledWith('/parent/homework/h1');
+  expect(await screen.findByLabelText('Drag down to close')).toBeTruthy();
+  expect(screen.getByText('HOMEWORK · MATHEMATICS')).toBeTruthy();
+  expect(router.push).not.toHaveBeenCalled();
 });
