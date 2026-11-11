@@ -10,12 +10,21 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import { Divider, Drawer, Icon, Modal, Portal, Text, useTheme } from 'react-native-paper';
+import {
+  Divider,
+  Drawer,
+  HelperText,
+  Icon,
+  Modal,
+  Portal,
+  Text,
+  useTheme,
+} from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { InitialsAvatar } from '@/components/InitialsAvatar';
-import { SignOutButton } from '@/features/auth/components/SignOutButton';
-import { useMyProfile } from '@/features/auth/hooks';
+import { authErrorMessage } from '@/features/auth/errors';
+import { useMyProfile, useSignOut } from '@/features/auth/hooks';
 import { useSchool } from '@/features/school/hooks';
 import { schoolLogo } from '@/theme';
 
@@ -44,6 +53,7 @@ export function SideMenu({ visible, onDismiss }: Props) {
   const { width: screenWidth } = useWindowDimensions();
   const pathname = usePathname();
   const { data: profile } = useMyProfile();
+  const signOut = useSignOut();
   const { data: school } = useSchool();
 
   const width = Math.min(screenWidth * 0.75, 300);
@@ -141,7 +151,19 @@ export function SideMenu({ visible, onDismiss }: Props) {
 
           <Divider />
           <View style={styles.footer}>
-            <SignOutButton />
+            {/* A full-width row like the items above, in red. */}
+            <Drawer.Item
+              label={signOut.isPending ? 'Signing out…' : 'Sign out'}
+              icon="logout"
+              onPress={() => signOut.mutate()}
+              disabled={signOut.isPending}
+              accessibilityLabel="Sign out"
+              style={styles.item}
+              theme={{ colors: { onSurfaceVariant: colors.error } }}
+            />
+            {signOut.error ? (
+              <HelperText type="error">{authErrorMessage(signOut.error)}</HelperText>
+            ) : null}
           </View>
         </Animated.View>
       </Modal>
@@ -174,5 +196,5 @@ const styles = StyleSheet.create({
   bold: { fontWeight: '600' },
   items: { paddingVertical: 12 },
   item: { marginHorizontal: 12 },
-  footer: { paddingHorizontal: 12, paddingTop: 8, alignItems: 'flex-start' },
+  footer: { paddingTop: 8 },
 });

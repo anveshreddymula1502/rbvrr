@@ -33,3 +33,4 @@
 - 2026-11-12: Home shows a 'Fees due' card when fees are overdue or due within 30 days, with the same Pay button and pay screen as the Fees tab (or 'payment submitted' while a UPI claim awaits the office). Shared usePayableFees hook.
 - 2026-11-12: Pay fees flow split into steps: choose amount (only when there is a choice) → Review payment summary (fees, total, payee, reference) → UPI app → UTR form shown after paying; returns to where it started. UPI copy details hidden behind a link.
 - 2026-11-12: Login and OTP screens redesigned: blue band with the school logo and name (shrinks while the keyboard is open), white card form that moves above the keyboard and scrolls; OTP as six boxes with auto-verify, number shown with 'Change number', resend countdown.
+- 2026-11-12: Sign out in the ☰ menu is a full-width row like the other items (red).

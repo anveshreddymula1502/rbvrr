@@ -10,9 +10,10 @@ jest.mock('expo-router', () => ({
   router: { navigate: jest.fn() },
   usePathname: () => '/parent/fees',
 }));
+const mockSignOut = jest.fn();
 jest.mock('@/features/auth/hooks', () => ({
   useMyProfile: () => ({ data: { full_name: 'Venkat Rao', role: 'parent' } }),
-  useSignOut: () => ({ mutate: jest.fn(), isPending: false, error: null }),
+  useSignOut: () => ({ mutate: mockSignOut, isPending: false, error: null }),
 }));
 jest.mock('@/features/school/hooks', () => ({
   useSchool: () => ({ data: { name: 'Raja Bahadur Venkata Rama Reddy High School' } }),
@@ -79,4 +80,10 @@ test('tapping outside the drawer closes it', async () => {
   // Paper's Modal backdrop covers everything that is not the drawer.
   await fireEvent.press(screen.getByTestId('modal-backdrop'));
   expect(onDismiss).toHaveBeenCalled();
+});
+
+test('sign out is a full menu row', async () => {
+  await renderMenu();
+  await fireEvent.press(screen.getByLabelText('Sign out'));
+  expect(mockSignOut).toHaveBeenCalled();
 });
