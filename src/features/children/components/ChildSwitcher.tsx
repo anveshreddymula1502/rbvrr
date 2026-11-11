@@ -63,9 +63,6 @@ export function ChildSwitcher() {
         </Pressable>
       }
     >
-      <Text variant="labelMedium" style={[styles.menuTitle, { color: colors.onSurfaceVariant }]}>
-        YOUR CHILDREN
-      </Text>
       {children.map((child) => {
         const current = child.id === selected.id;
         return (
@@ -118,7 +115,6 @@ const styles = StyleSheet.create({
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   name: { fontWeight: '600', lineHeight: 20 },
   menu: { minWidth: 290, borderRadius: 16, paddingVertical: 8, paddingHorizontal: 8 },
-  menuTitle: { letterSpacing: 0.8, fontWeight: '600', paddingHorizontal: 8, paddingBottom: 6 },
   option: {
     flexDirection: 'row',
     alignItems: 'center',

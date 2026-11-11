@@ -80,7 +80,6 @@ test('the menu lists each child with class, roll number and admission number', a
   (getItem as jest.Mock).mockResolvedValue(null);
   await renderSwitcher();
   await fireEvent.press(await screen.findByLabelText(/Change child$/));
-  expect(screen.getByText('YOUR CHILDREN')).toBeTruthy();
   expect(screen.getByText('Class 10-A · Roll no. 1')).toBeTruthy();
   expect(screen.getByText('Admission no. RB2017004')).toBeTruthy();
 });
