@@ -73,3 +73,10 @@ test('nothing is shown while the menu is closed', async () => {
   await renderMenu(false);
   expect(screen.queryByText('Venkat Rao')).toBeNull();
 });
+
+test('tapping outside the drawer closes it', async () => {
+  await renderMenu();
+  // Paper's Modal backdrop covers everything that is not the drawer.
+  await fireEvent.press(screen.getByTestId('modal-backdrop'));
+  expect(onDismiss).toHaveBeenCalled();
+});

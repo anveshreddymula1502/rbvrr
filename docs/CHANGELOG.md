@@ -24,3 +24,4 @@
 - 2026-11-12: Child switcher moved into the header in place of the page name (initials, name ▾, class) on all parent tabs and Timetable; removed the dropdowns from page bodies.
 - 2026-11-12: ☰ menu redesigned as a centred card: school logo and name, profile row, all 8 features as icon tiles (current page highlighted), close button, sign out.
 - 2026-11-12: ☰ menu back to a side panel, restyled as a Material navigation drawer: slides in from the left, 75% wide (max 300px), rounded edge, logo and school name, profile row, all 8 features with the current page highlighted, sign out. Reverted the darker backdrop/scale-in.
+- 2026-11-12: Drawer: removed the double status-bar gap above the logo; tapping beside the drawer now closes it.

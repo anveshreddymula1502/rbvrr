@@ -67,14 +67,22 @@ export function SideMenu({ visible, onDismiss }: Props) {
 
   return (
     <Portal>
-      <Modal visible={visible} onDismiss={onDismiss} contentContainerStyle={styles.frame}>
+      <Modal
+        visible={visible}
+        onDismiss={onDismiss}
+        // Paper keeps modals clear of the status bar; the drawer runs the full height
+        // instead and adds that space inside, once.
+        style={styles.fullHeight}
+        // Only as wide as the panel, so taps beside it reach the backdrop and close it.
+        contentContainerStyle={[styles.frame, { width }]}
+      >
         <Animated.View
           style={[
             styles.panel,
             {
               width,
               backgroundColor: colors.background,
-              paddingTop: top + 16,
+              paddingTop: top + 12,
               paddingBottom: bottom + 8,
               transform: [{ translateX }],
             },
@@ -142,8 +150,8 @@ export function SideMenu({ visible, onDismiss }: Props) {
 }
 
 const styles = StyleSheet.create({
-  // Fill the screen so the panel can sit on the left edge, full height.
-  frame: { flex: 1, justifyContent: 'flex-start', alignItems: 'flex-start' },
+  fullHeight: { marginTop: 0, marginBottom: 0 },
+  frame: { flex: 1, alignSelf: 'flex-start', justifyContent: 'flex-start' },
   panel: {
     flex: 1,
     borderTopRightRadius: 16,
