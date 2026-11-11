@@ -77,3 +77,17 @@ src/types/      Generated database types
 supabase/       Migrations, seed data, Edge Functions
 docs/           Plan, changelog, notes
 ```
+
+## Branding
+
+Colours are measured from the R.B.V.R.R. Society seal (`assets/logo.png`) and live in
+`src/theme/colors.ts`: royal blue `#082776`, gold `#FFC107`, cream `#FEFCEF`. The app
+follows the phone's light/dark setting, and a test checks every text colour stays readable
+(WCAG AA) in both.
+
+The app icons, Android adaptive/monochrome icons, favicon, splash image and the in-app logo
+(`assets/images/logo.png`, background removed) were generated from `assets/logo.png`.
+If the logo changes, ask for them to be regenerated.
+
+Shared UI components are in `src/components`. In development, open `/dev/components`
+to see them all on one page.
