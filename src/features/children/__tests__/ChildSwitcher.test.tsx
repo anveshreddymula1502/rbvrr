@@ -16,14 +16,20 @@ jest.mock('@/lib/storage', () => ({ getItem: jest.fn(), setItem: jest.fn() }));
 const arjun: Child = {
   id: 's1',
   fullName: 'Arjun',
+  admissionNo: 'RB2022001',
   rollNo: 1,
+  dob: null,
+  relation: 'father',
   classId: 'c5',
   className: 'Class 5-A',
 };
 const divya: Child = {
   id: 's2',
   fullName: 'Divya',
+  admissionNo: 'RB2017004',
   rollNo: 1,
+  dob: null,
+  relation: 'father',
   classId: 'c10',
   className: 'Class 10-A',
 };

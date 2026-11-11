@@ -15,9 +15,6 @@ jest.mock('@/features/auth/hooks', () => ({
   useMyProfile: () => ({ data: { full_name: 'Venkat Rao', role: 'parent' } }),
   useSignOut: () => ({ mutate: jest.fn(), isPending: false, error: null }),
 }));
-jest.mock('@/features/school/hooks', () => ({
-  useSchool: () => ({ data: { short_name: 'RBVRR' } }),
-}));
 
 const onDismiss = jest.fn();
 
@@ -31,13 +28,21 @@ async function renderMenu(visible = true) {
 
 beforeEach(() => jest.clearAllMocks());
 
-test('shows who is logged in, the extra screens and sign out', async () => {
+test('shows the parent, the extra screens and sign out, but not the school name', async () => {
   await renderMenu();
-  expect(screen.getByText('RBVRR')).toBeTruthy();
   expect(screen.getByText('Venkat Rao')).toBeTruthy();
-  for (const item of ['Attendance', 'Timetable', 'Results', 'My profile', 'Sign out']) {
+  expect(screen.getByText('VR')).toBeTruthy();
+  expect(screen.queryByText('RBVRR')).toBeNull();
+  for (const item of ['Attendance', 'Timetable', 'Results', 'Sign out']) {
     expect(screen.getByText(item)).toBeTruthy();
   }
+});
+
+test('tapping the parent’s name opens their profile', async () => {
+  await renderMenu();
+  await fireEvent.press(screen.getByLabelText('Venkat Rao profile'));
+  expect(onDismiss).toHaveBeenCalled();
+  expect(router.push).toHaveBeenCalledWith('/parent/profile');
 });
 
 test('choosing an item closes the menu and opens that screen', async () => {

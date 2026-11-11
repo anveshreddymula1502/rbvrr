@@ -93,7 +93,7 @@ Updated at the end of every step. Day-by-day detail is in [CHANGELOG.md](CHANGEL
 | Notice read/unread state is kept on each phone, not in the database | As the plan specified ("track read state locally") | 2026-11-11 |
 | Every child-specific screen (Home, Notices, Homework, Timetable) shows the child switcher | Parents shouldn't have to go back to Home to change child | 2026-11-12 |
 | Minimal visual redesign: white background, light grey cards with hairline borders (no shadows), grey section labels, blue only for actions; gold kept for the logo/splash only | The cream + grey + tinted cards + gold mix looked busy; developer chose "clean white" | 2026-11-12 |
-| Bottom tabs are Home, Calendar, Fees (coming soon), Homework, Notices; Attendance, Timetable, Results and My profile moved to a ☰ side menu (top left) | Developer's requested layout; side menu built with Paper (no drawer library) | 2026-11-12 |
+| Bottom tabs are Home, Calendar, Fees (coming soon), Homework, Notices; Attendance, Timetable and Results moved to a ☰ side menu (top left), headed by the parent's name, which opens their profile | Developer's requested layout; side menu built with Paper (no drawer library) | 2026-11-12 |
 | Child switcher is a compact dropdown pill ("Arjun · Class 5-A ▾"); one-child families see a plain label | Old chip row took a quarter of the screen; developer chose the dropdown | 2026-11-12 |
 
 ## Libraries added beyond the plan

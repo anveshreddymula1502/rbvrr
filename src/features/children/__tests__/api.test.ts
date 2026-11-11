@@ -4,9 +4,12 @@ import { mockQuery } from '@/test/mockQuery';
 import { fetchMyChildren, pickSelectedChild, type Child } from '../api';
 
 const row = (id: string, name: string, cls: string) => ({
+  relation: 'father',
   student: {
     id,
     full_name: name,
+    admission_no: `ADM-${id}`,
+    dob: '2016-04-12',
     roll_no: 1,
     class_id: `class-${cls}`,
     is_active: true,
@@ -30,6 +33,12 @@ test('fetchMyChildren returns the parent’s current children by name, with clas
     ['Arjun', 'Class 5-A'],
     ['Divya', 'Class 10-A'],
   ]);
+  expect(children[0]).toMatchObject({
+    admissionNo: 'ADM-s1',
+    dob: '2016-04-12',
+    rollNo: 1,
+    relation: 'father',
+  });
 });
 
 describe('pickSelectedChild', () => {
