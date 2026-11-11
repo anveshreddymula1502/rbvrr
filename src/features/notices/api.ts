@@ -12,7 +12,7 @@ export type Notice = {
   body: string;
   createdAt: string;
   attachmentPath: string | null;
-  audienceLabel: string; // "Whole school" or e.g. "Class 5-A"
+  audienceLabel: string; // "General" or e.g. "Class 5-A"
   author: string | null;
 };
 
@@ -38,9 +38,7 @@ function toNotice(row: Row): Notice {
     createdAt: row.created_at,
     attachmentPath: row.attachment_url,
     audienceLabel:
-      row.audience === 'all' || !row.class
-        ? 'Whole school'
-        : `${row.class.name}-${row.class.section}`,
+      row.audience === 'all' || !row.class ? 'General' : `${row.class.name}-${row.class.section}`,
     author: row.author?.full_name ?? null,
   };
 }

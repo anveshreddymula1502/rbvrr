@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import { Divider, Text, useTheme } from 'react-native-paper';
 
 type Props = {
-  overline: string; // small blue label above the title, e.g. "Whole school" or "Mathematics"
+  overline: string; // small blue label above the title, e.g. "General" or "Mathematics"
   title: string;
   details: string[]; // grey lines under the title, e.g. the date and who posted it
 };

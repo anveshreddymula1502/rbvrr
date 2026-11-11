@@ -7,7 +7,7 @@ import { Panel } from './Panel';
 type Props = {
   title: string;
   subtitle?: string;
-  meta?: string; // small grey line, e.g. "Whole school · 2 days ago"
+  meta?: string; // small grey line, e.g. "General · 2 days ago"
   left?: ReactNode; // e.g. <DateBadge />
   right?: ReactNode; // e.g. an attachment icon or unread dot
   onPress?: () => void;

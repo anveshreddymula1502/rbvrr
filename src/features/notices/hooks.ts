@@ -2,7 +2,15 @@ import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-quer
 import { useCallback } from 'react';
 
 import { fetchNotice, fetchNotices, NOTICES_PAGE_SIZE, type NoticeFilter } from './api';
-import { addReadId, loadReadIds, saveReadIds } from './readState';
+import {
+  addReadId,
+  EMPTY_READ_STATE,
+  isNoticeRead,
+  loadReadState,
+  markAllReadAt,
+  saveReadState,
+  type ReadState,
+} from './readState';
 
 export function useNotices(classId: string, filter: NoticeFilter) {
   return useInfiniteQuery({
@@ -23,22 +31,31 @@ const READ_KEY = ['read-notices'];
 
 export function useReadNotices() {
   const queryClient = useQueryClient();
-  const { data: readIds = [] } = useQuery({
+  const { data: state = EMPTY_READ_STATE, isPending } = useQuery({
     queryKey: READ_KEY,
-    queryFn: loadReadIds,
+    queryFn: loadReadState,
     staleTime: Infinity,
   });
 
-  const markRead = useCallback(
-    (id: string) => {
-      const current = queryClient.getQueryData<string[]>(READ_KEY) ?? [];
-      const next = addReadId(current, id);
+  const update = useCallback(
+    (change: (current: ReadState) => ReadState) => {
+      const current = queryClient.getQueryData<ReadState>(READ_KEY) ?? EMPTY_READ_STATE;
+      const next = change(current);
       if (next === current) return;
       queryClient.setQueryData(READ_KEY, next);
-      saveReadIds(next);
+      saveReadState(next);
     },
     [queryClient],
   );
 
-  return { isRead: (id: string) => readIds.includes(id), markRead };
+  const markRead = useCallback((id: string) => update((s) => addReadId(s, id)), [update]);
+  const markAllRead = useCallback(() => update((s) => markAllReadAt(s, new Date())), [update]);
+
+  return {
+    // Until the saved state loads we cannot tell read from unread.
+    loaded: !isPending,
+    isRead: (notice: { id: string; createdAt: string }) => isNoticeRead(state, notice),
+    markRead,
+    markAllRead,
+  };
 }

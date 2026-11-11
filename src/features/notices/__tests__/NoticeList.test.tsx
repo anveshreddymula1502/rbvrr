@@ -13,12 +13,10 @@ jest.mock(
   'react-native-safe-area-context',
   () => jest.requireActual('react-native-safe-area-context/jest/mock').default,
 );
-const arjun = { id: 's1', fullName: 'Arjun', rollNo: 1, classId: 'c5', className: 'Class 5-A' };
-const divya = { id: 's2', fullName: 'Divya', rollNo: 1, classId: 'c10', className: 'Class 10-A' };
-const mockSelect = jest.fn();
-jest.mock('@/features/children/components/ChildProvider', () => ({
-  useSelectedChild: () => ({ children: [arjun, divya], selected: arjun, select: mockSelect }),
-}));
+jest.mock('@/features/children/components/ChildProvider', () => {
+  const arjun = { id: 's1', fullName: 'Arjun', classId: 'c5', className: 'Class 5-A' };
+  return { useSelectedChild: () => ({ children: [arjun], selected: arjun }) };
+});
 jest.mock('../hooks', () => ({ useNotices: jest.fn(), useReadNotices: jest.fn() }));
 
 const notice = (id: string, title: string): Notice => ({
@@ -27,19 +25,31 @@ const notice = (id: string, title: string): Notice => ({
   body: 'Details',
   createdAt: new Date().toISOString(),
   attachmentPath: null,
-  audienceLabel: 'Whole school',
+  audienceLabel: 'General',
   author: null,
 });
 
-beforeEach(() => {
-  jest.clearAllMocks();
+const markAllRead = jest.fn();
+const fetchNextPage = jest.fn();
+
+function mockNotices(pages: Notice[][], readIds: string[], hasNextPage = false) {
   (useNotices as jest.Mock).mockReturnValue({
     isPending: false,
     isError: false,
-    data: { pages: [[notice('n1', 'Holiday tomorrow'), notice('n2', 'Sports day')]] },
+    isRefetching: false,
+    isFetchingNextPage: false,
+    hasNextPage,
+    fetchNextPage,
+    data: { pages },
   });
-  (useReadNotices as jest.Mock).mockReturnValue({ isRead: (id: string) => id === 'n2' });
-});
+  (useReadNotices as jest.Mock).mockReturnValue({
+    loaded: true,
+    isRead: (n: { id: string }) => readIds.includes(n.id),
+    markAllRead,
+  });
+}
+
+beforeEach(() => jest.clearAllMocks());
 
 async function renderList() {
   await render(
@@ -49,21 +59,57 @@ async function renderList() {
   );
 }
 
-test('shows notices with an unread dot only on unopened ones', async () => {
+const twoNotices = [[notice('n1', 'Holiday tomorrow'), notice('n2', 'Sports day')]];
+
+test('opens on Unread, showing only notices not opened yet', async () => {
+  mockNotices(twoNotices, ['n2']);
   await renderList();
+  expect(useNotices).toHaveBeenLastCalledWith('c5', 'all');
   expect(screen.getByText('Holiday tomorrow')).toBeTruthy();
+  expect(screen.queryByText('Sports day')).toBeNull();
+});
+
+test('All shows everything, with a dot only on unread notices', async () => {
+  mockNotices(twoNotices, ['n2']);
+  await renderList();
+  await fireEvent.press(screen.getByText('All'));
   expect(screen.getByText('Sports day')).toBeTruthy();
   expect(screen.getAllByLabelText('Unread')).toHaveLength(1);
 });
 
-test('the class filter chip is named after the child’s class and changes the query', async () => {
+test.each([
+  ['General', 'school'],
+  ['Class', 'class'],
+])('the %s filter asks for %s notices', async (label, filter) => {
+  mockNotices(twoNotices, []);
   await renderList();
-  expect(useNotices).toHaveBeenLastCalledWith('c5', 'all');
-  await fireEvent.press(screen.getByText('Class 5-A'));
-  expect(useNotices).toHaveBeenLastCalledWith('c5', 'class');
+  await fireEvent.press(screen.getByText(label));
+  expect(useNotices).toHaveBeenLastCalledWith('c5', filter);
+});
+
+test('Mark all as read marks every notice as read', async () => {
+  mockNotices(twoNotices, []);
+  await renderList();
+  await fireEvent.press(screen.getByText('Mark all as read'));
+  expect(markAllRead).toHaveBeenCalled();
+});
+
+test('with nothing unread, says so and offers all notices', async () => {
+  mockNotices(twoNotices, ['n1', 'n2']);
+  await renderList();
+  expect(screen.getByText("You're all caught up.")).toBeTruthy();
+  await fireEvent.press(screen.getByText('See all notices'));
+  expect(screen.getByText('Holiday tomorrow')).toBeTruthy();
+});
+
+test('keeps loading older pages while there are few unread notices', async () => {
+  mockNotices(twoNotices, ['n1', 'n2'], true);
+  await renderList();
+  expect(fetchNextPage).toHaveBeenCalled();
 });
 
 test('tapping a notice opens it', async () => {
+  mockNotices(twoNotices, []);
   await renderList();
   await fireEvent.press(screen.getByText('Holiday tomorrow'));
   expect(router.push).toHaveBeenCalledWith('/parent/notice/n1');

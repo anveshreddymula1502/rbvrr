@@ -40,7 +40,7 @@ test('maps rows into notices with a readable audience', async () => {
     audienceLabel: 'Class 5-A',
     author: 'K. Lakshmi',
   });
-  expect(b.audienceLabel).toBe('Whole school');
+  expect(b.audienceLabel).toBe('General');
   expect(b.author).toBeNull();
 });
 
