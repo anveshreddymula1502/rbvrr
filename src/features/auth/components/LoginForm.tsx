@@ -1,15 +1,15 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
 import { Controller, useForm } from 'react-hook-form';
-import { KeyboardAvoidingView, Platform, StyleSheet } from 'react-native';
-import { Button, HelperText, Text, TextInput, useTheme } from 'react-native-paper';
+import { StyleSheet, View } from 'react-native';
+import { Button, HelperText, Icon, Text, TextInput, useTheme } from 'react-native-paper';
 
 import { ContactOffice } from '@/features/school/components/ContactOffice';
-import { SchoolHeader } from '@/features/school/components/SchoolHeader';
 
 import { authErrorMessage, NotRegisteredError } from '../errors';
 import { useSendOtp } from '../hooks';
 import { digitsOnly, phoneFormSchema, type PhoneForm } from '../phone';
+import { AuthScreen } from './AuthScreen';
 
 export function LoginForm() {
   const { colors } = useTheme();
@@ -28,17 +28,14 @@ export function LoginForm() {
     })();
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      style={[styles.container, { backgroundColor: colors.background }]}
-    >
-      <SchoolHeader />
+    <AuthScreen>
       <Text variant="headlineSmall" style={styles.heading}>
-        Log in
+        Welcome
       </Text>
       <Text variant="bodyMedium" style={[styles.hint, { color: colors.onSurfaceVariant }]}>
-        Enter the mobile number registered with the school.
+        Log in with the mobile number registered with the school.
       </Text>
+
       <Controller
         control={control}
         name="phone"
@@ -60,6 +57,7 @@ export function LoginForm() {
             onBlur={onBlur}
             onSubmitEditing={onSubmit}
             error={!!errors.phone}
+            outlineStyle={styles.outline}
           />
         )}
       />
@@ -78,27 +76,25 @@ export function LoginForm() {
         onPress={onSubmit}
         loading={sendOtp.isPending}
         disabled={sendOtp.isPending}
-        style={styles.button}
         contentStyle={styles.buttonContent}
       >
         Send OTP
       </Button>
-    </KeyboardAvoidingView>
+
+      <View style={styles.note}>
+        <Icon source="message-text-lock-outline" size={16} color={colors.onSurfaceVariant} />
+        <Text variant="bodySmall" style={{ color: colors.onSurfaceVariant }}>
+          We will send a one-time code to this number by SMS.
+        </Text>
+      </View>
+    </AuthScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    padding: 24,
-    gap: 4,
-    width: '100%',
-    maxWidth: 420,
-    alignSelf: 'center',
-  },
-  heading: { fontWeight: '600' },
-  hint: { marginBottom: 12 },
-  button: { marginTop: 8 },
-  buttonContent: { height: 48 },
+  heading: { fontWeight: '700' },
+  hint: { marginBottom: 16 },
+  outline: { borderRadius: 12 },
+  buttonContent: { height: 52 },
+  note: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 16, alignSelf: 'center' },
 });

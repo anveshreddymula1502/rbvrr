@@ -7,7 +7,7 @@ export default function VerifyOtpScreen() {
   if (!phone) return <Redirect href="/login" />;
   return (
     <>
-      <Stack.Screen options={{ title: '', headerShadowVisible: false }} />
+      <Stack.Screen options={{ headerShown: false }} />
       <OtpForm mobile={phone} />
     </>
   );

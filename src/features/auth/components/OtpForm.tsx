@@ -1,18 +1,23 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
 import { Controller, useForm } from 'react-hook-form';
-import { KeyboardAvoidingView, Platform, StyleSheet } from 'react-native';
-import { Button, HelperText, Text, TextInput, useTheme } from 'react-native-paper';
+import { StyleSheet, View } from 'react-native';
+import { Button, HelperText, Text, useTheme } from 'react-native-paper';
 
 import { authErrorMessage } from '../errors';
 import { useCountdown, useSendOtp, useVerifyOtp } from '../hooks';
 import { otpFormSchema, type OtpForm as OtpFormValues } from '../phone';
+import { AuthScreen } from './AuthScreen';
+import { OtpBoxes } from './OtpBoxes';
 
 const RESEND_AFTER_SECONDS = 30;
 
 type Props = {
   mobile: string; // 10 digits
 };
+
+// 9000000021 -> "+91 90000 00021"
+const formatMobile = (mobile: string) => `+91 ${mobile.slice(0, 5)} ${mobile.slice(5)}`;
 
 export function OtpForm({ mobile }: Props) {
   const { colors } = useTheme();
@@ -33,42 +38,45 @@ export function OtpForm({ mobile }: Props) {
   };
 
   const error = verify.error ?? resend.error;
+  const message = errors.code?.message ?? (error ? authErrorMessage(error) : '');
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      style={[styles.container, { backgroundColor: colors.background }]}
-    >
+    <AuthScreen>
       <Text variant="headlineSmall" style={styles.heading}>
-        Enter the code
+        Verify your number
       </Text>
-      <Text variant="bodyMedium" style={[styles.hint, { color: colors.onSurfaceVariant }]}>
-        We sent a 6-digit code by SMS to +91 {mobile}.
-      </Text>
+      <View style={styles.sentTo}>
+        <Text variant="bodyMedium" style={{ color: colors.onSurfaceVariant }}>
+          Enter the 6-digit code sent to {formatMobile(mobile)}.
+        </Text>
+        <Text
+          variant="bodyMedium"
+          onPress={() => router.back()}
+          accessibilityRole="button"
+          style={[styles.link, { color: colors.primary }]}
+        >
+          Change number
+        </Text>
+      </View>
+
       <Controller
         control={control}
         name="code"
-        render={({ field: { onChange, onBlur, value } }) => (
-          <TextInput
-            mode="outlined"
-            label="Code"
-            accessibilityLabel="6-digit code"
-            keyboardType="number-pad"
-            autoComplete="sms-otp"
-            textContentType="oneTimeCode"
-            maxLength={6}
-            autoFocus
+        render={({ field: { onChange, value } }) => (
+          <OtpBoxes
             value={value}
-            onChangeText={onChange}
-            onBlur={onBlur}
-            onSubmitEditing={onSubmit}
-            error={!!errors.code}
-            style={styles.codeInput}
+            onChange={(code) => {
+              verify.reset();
+              onChange(code);
+            }}
+            // All 6 digits in: verify straight away.
+            onComplete={(code) => verify.mutate({ mobile, code })}
+            error={!!message}
           />
         )}
       />
-      <HelperText type="error" visible={!!errors.code || !!error}>
-        {errors.code?.message ?? (error ? authErrorMessage(error) : '')}
+      <HelperText type="error" visible={!!message}>
+        {message}
       </HelperText>
 
       <Button
@@ -76,39 +84,38 @@ export function OtpForm({ mobile }: Props) {
         onPress={onSubmit}
         loading={verify.isPending}
         disabled={verify.isPending}
-        style={styles.button}
         contentStyle={styles.buttonContent}
       >
         Verify and log in
       </Button>
-      <Button
-        mode="text"
-        onPress={onResend}
-        loading={resend.isPending}
-        disabled={countdown.secondsLeft > 0 || resend.isPending}
-      >
-        {countdown.secondsLeft > 0 ? `Resend code in ${countdown.secondsLeft}s` : 'Resend code'}
-      </Button>
-      <Button mode="text" onPress={() => router.back()}>
-        Change number
-      </Button>
-    </KeyboardAvoidingView>
+
+      <View style={styles.resend}>
+        <Text variant="bodyMedium" style={{ color: colors.onSurfaceVariant }}>
+          Didn&apos;t get the code?
+        </Text>
+        {countdown.secondsLeft > 0 ? (
+          <Text variant="bodyMedium" style={{ color: colors.onSurfaceVariant }}>
+            Resend in 0:{String(countdown.secondsLeft).padStart(2, '0')}
+          </Text>
+        ) : (
+          <Text
+            variant="bodyMedium"
+            onPress={resend.isPending ? undefined : onResend}
+            accessibilityRole="button"
+            style={[styles.link, { color: colors.primary }]}
+          >
+            {resend.isPending ? 'Sending…' : 'Resend code'}
+          </Text>
+        )}
+      </View>
+    </AuthScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    padding: 24,
-    gap: 4,
-    width: '100%',
-    maxWidth: 420,
-    alignSelf: 'center',
-  },
-  heading: { fontWeight: '600' },
-  hint: { marginBottom: 12 },
-  codeInput: { fontSize: 24, letterSpacing: 8 },
-  button: { marginTop: 8 },
-  buttonContent: { height: 48 },
+  heading: { fontWeight: '700' },
+  sentTo: { marginBottom: 20, gap: 2 },
+  link: { fontWeight: '600' },
+  buttonContent: { height: 52 },
+  resend: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginTop: 16 },
 });
