@@ -69,8 +69,20 @@ test('the menu marks the child being shown', async () => {
   (getItem as jest.Mock).mockResolvedValue(null);
   await renderSwitcher();
   await fireEvent.press(await screen.findByLabelText(/Change child$/));
-  const arjunItem = await screen.findByLabelText('Arjun, Class 5-A');
+  const arjunItem = await screen.findByLabelText(
+    'Arjun, Class 5-A, roll number 1, admission number RB2022001',
+  );
   expect(arjunItem.props.accessibilityState?.selected).toBe(true);
+});
+
+test('the menu lists each child with class, roll number and admission number', async () => {
+  mockChildren([arjun, divya]);
+  (getItem as jest.Mock).mockResolvedValue(null);
+  await renderSwitcher();
+  await fireEvent.press(await screen.findByLabelText(/Change child$/));
+  expect(screen.getByText('YOUR CHILDREN')).toBeTruthy();
+  expect(screen.getByText('Class 10-A · Roll no. 1')).toBeTruthy();
+  expect(screen.getByText('Admission no. RB2017004')).toBeTruthy();
 });
 
 test('reopens on the child picked last time', async () => {
@@ -84,18 +96,18 @@ test('a parent with one child sees the name and class, with nothing to switch', 
   mockChildren([arjun]);
   (getItem as jest.Mock).mockResolvedValue(null);
   await renderSwitcher();
-  expect(await screen.findByLabelText('Arjun, Class 5-A')).toBeTruthy();
-  expect(screen.getByText('Class 5-A')).toBeTruthy();
+  expect(await screen.findByLabelText('Arjun, Class 5-A · Roll 1')).toBeTruthy();
+  expect(screen.getByText('Class 5-A · Roll 1')).toBeTruthy();
   expect(screen.queryByLabelText(/Change child$/)).toBeNull();
 });
 
-test('the header shows the child’s initials, name and class', async () => {
+test('the header shows the child’s initials, name, class and roll number', async () => {
   mockChildren([arjun, divya]);
   (getItem as jest.Mock).mockResolvedValue(null);
   await renderSwitcher();
   expect(await screen.findByText('A')).toBeTruthy();
   expect(screen.getByText('Arjun')).toBeTruthy();
-  expect(screen.getByText('Class 5-A')).toBeTruthy();
+  expect(screen.getByText('Class 5-A · Roll 1')).toBeTruthy();
 });
 
 test('a parent with no linked children is told to contact the office', async () => {

@@ -11,8 +11,14 @@ export function initials(name: string): string {
     .toUpperCase();
 }
 
+type Props = {
+  name: string;
+  size?: number;
+  background?: string; // when it sits on a pale blue background of its own
+};
+
 // A pale blue circle with someone's initials (no photos yet).
-export function InitialsAvatar({ name, size = 40 }: { name: string; size?: number }) {
+export function InitialsAvatar({ name, size = 40, background }: Props) {
   const { colors } = useTheme();
   return (
     <View
@@ -22,7 +28,7 @@ export function InitialsAvatar({ name, size = 40 }: { name: string; size?: numbe
           width: size,
           height: size,
           borderRadius: size / 2,
-          backgroundColor: colors.primaryContainer,
+          backgroundColor: background ?? colors.primaryContainer,
         },
       ]}
       accessible={false}
