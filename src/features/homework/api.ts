@@ -39,14 +39,13 @@ function toHomework(row: Row): Homework {
   };
 }
 
-// A class's homework due on or after `fromDate` (yyyy-MM-dd), soonest first.
-export async function fetchHomework(classId: string, fromDate: string): Promise<Homework[]> {
+// A class's homework posted since `since` (an ISO timestamp), in the order it was given.
+export async function fetchHomework(classId: string, since: string): Promise<Homework[]> {
   const { data, error } = await supabase
     .from('homework')
     .select(SELECT)
     .eq('class_id', classId)
-    .gte('due_date', fromDate)
-    .order('due_date')
+    .gte('created_at', since)
     .order('created_at');
   if (error) throw error;
   return data.map(toHomework);

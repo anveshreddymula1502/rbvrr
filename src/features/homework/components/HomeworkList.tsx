@@ -1,6 +1,7 @@
+import { format } from 'date-fns';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { RefreshControl, SectionList, StyleSheet } from 'react-native';
+import { FlatList, RefreshControl, StyleSheet } from 'react-native';
 import { useTheme } from 'react-native-paper';
 
 import { EmptyState } from '@/components/EmptyState';
@@ -11,86 +12,74 @@ import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
 import { useSelectedChild } from '@/features/children/components/ChildProvider';
 import { ChildSwitcherBar } from '@/features/children/components/ChildSwitcherBar';
-import { today as getToday } from '@/lib/dates';
+import { parseDate, today as getToday } from '@/lib/dates';
 
-import { groupHomework, PAST_DAYS_SHOWN } from '../grouping';
+import { dayChipLabel, givenOn, recentDays } from '../grouping';
 import { useHomework } from '../hooks';
 import { HomeworkCard } from './HomeworkCard';
 
-const ALL_SUBJECTS = '';
-
-// The selected child's homework, grouped by when it is due, with a subject filter.
+// Like a school diary: pick a day from the last week and see the homework given that day.
 export function HomeworkList() {
   const { colors } = useTheme();
   const { selected } = useSelectedChild();
   const homework = useHomework(selected.classId);
-  const [subject, setSubject] = useState(ALL_SUBJECTS);
   const today = getToday();
+  const days = recentDays(today);
+  const [day, setDay] = useState(today);
+  // If the app stays open past midnight, fall back to the new today.
+  const activeDay = days.includes(day) ? day : today;
 
-  const subjects = useMemo(
-    () => [...new Set((homework.data ?? []).map((h) => h.subject))].sort(),
-    [homework.data],
+  const items = useMemo(
+    () => (homework.data ?? []).filter((h) => givenOn(h) === activeDay),
+    [homework.data, activeDay],
   );
-  // After switching child, the old subject may not exist in the new class.
-  const activeSubject = subjects.includes(subject) ? subject : ALL_SUBJECTS;
-
-  const sections = useMemo(() => {
-    const items = (homework.data ?? []).filter(
-      (h) => activeSubject === ALL_SUBJECTS || h.subject === activeSubject,
-    );
-    return groupHomework(items, today);
-  }, [homework.data, activeSubject, today]);
+  const dayText = activeDay === today ? 'today' : format(parseDate(activeDay), 'EEE, d MMM');
 
   return (
     <Screen scroll={false}>
       <ChildSwitcherBar />
+      <FilterChips
+        value={activeDay}
+        onChange={setDay}
+        options={days.map((d) => ({
+          value: d,
+          label: dayChipLabel(d, today),
+          accessibilityLabel: format(parseDate(d), 'EEEE, d MMMM'),
+        }))}
+      />
       {homework.isPending ? (
         <LoadingView />
       ) : homework.isError ? (
         <ErrorView message="Could not load homework." onRetry={() => homework.refetch()} />
       ) : (
-        <>
-          {subjects.length > 1 ? (
-            <FilterChips
-              options={[
-                { value: ALL_SUBJECTS, label: 'All subjects' },
-                ...subjects.map((s) => ({ value: s, label: s })),
-              ]}
-              value={activeSubject}
-              onChange={setSubject}
+        <FlatList
+          data={items}
+          keyExtractor={(h) => h.id}
+          contentContainerStyle={styles.list}
+          ListHeaderComponent={
+            items.length > 0 ? <SectionHeader title={`Given ${dayText}`} /> : undefined
+          }
+          renderItem={({ item }) => (
+            <HomeworkCard
+              homework={item}
+              today={today}
+              onPress={() => router.push(`/parent/homework/${item.id}`)}
             />
-          ) : null}
-          <SectionList
-            sections={sections}
-            keyExtractor={(h) => h.id}
-            contentContainerStyle={styles.list}
-            stickySectionHeadersEnabled={false}
-            renderSectionHeader={({ section }) => <SectionHeader title={section.title} />}
-            renderItem={({ item }) => (
-              <HomeworkCard
-                homework={item}
-                today={today}
-                onPress={() => router.push(`/parent/homework/${item.id}`)}
-              />
-            )}
-            ListEmptyComponent={
-              <EmptyState
-                icon="book-check-outline"
-                message={`No homework due, and none in the last ${PAST_DAYS_SHOWN} days.`}
-              />
-            }
-            refreshControl={
-              <RefreshControl
-                refreshing={homework.isRefetching}
-                onRefresh={() => {
-                  homework.refetch();
-                }}
-                colors={[colors.primary]}
-                tintColor={colors.primary}
-              />
-            }
-          />
-        </>
+          )}
+          ListEmptyComponent={
+            <EmptyState icon="book-check-outline" message={`No homework was given ${dayText}.`} />
+          }
+          refreshControl={
+            <RefreshControl
+              refreshing={homework.isRefetching}
+              onRefresh={() => {
+                homework.refetch();
+              }}
+              colors={[colors.primary]}
+              tintColor={colors.primary}
+            />
+          }
+        />
       )}
     </Screen>
   );

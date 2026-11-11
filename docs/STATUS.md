@@ -36,7 +36,7 @@ Updated at the end of every step. Day-by-day detail is in [CHANGELOG.md](CHANGEL
 | --- | --- | --- | --- |
 | 2.1 Parent home and child switcher | ✅ | `50970a5` | Bottom tabs; switcher remembers the last child |
 | 2.2 Notices | ✅ | `238ddac` | Filters, unread dots, 20 per page, attachments; child switcher on the screen |
-| 2.3 Homework | ✅ | `37e0102` | Grouped by due date, subject filter, attachments; child switcher on the screen |
+| 2.3 Homework | ✅ | `37e0102` | Redesigned as a diary: pick a day from the last week to see homework given that day; attachments; child switcher on the screen |
 | 2.4 Calendar and timetable | ✅ | `f3f81e8`, `ad1f998` | Own month grid (no library); timetable image fallback; child switcher on the timetable screen |
 
 ### Phase 3 – Teacher tools
@@ -89,7 +89,7 @@ Updated at the end of every step. Day-by-day detail is in [CHANGELOG.md](CHANGEL
 | Added `push_tokens` table, `marks.remarks` and `classes.timetable_image_url` in the first migration | Plan would otherwise need follow-up migrations for these | 2026-11-11 |
 | New `timetables` storage bucket (migration `20261112000001`) | The plan's timetable image had no bucket | 2026-11-12 |
 | Own month calendar instead of a library | Libraries were heavy or not updated since March 2026; the grid is also reused for attendance | 2026-11-12 |
-| Homework "This week" = due within 7 days; "Earlier" shows the last 30 days | Plan didn't define them; keeps the list short | 2026-11-11 |
+| Homework tab is a diary: date chips for today and the 6 days before; each shows the homework **given** that day (with its due date). No future dates, nothing older than a week. Replaces the plan's due-date groups and subject filter | Requested by the developer (2026-11-12); matches how parents check the school diary | 2026-11-12 |
 | Notice read/unread state is kept on each phone, not in the database | As the plan specified ("track read state locally") | 2026-11-11 |
 | Every child-specific screen (Home, Notices, Homework, Timetable) shows the child switcher | Parents shouldn't have to go back to Home to change child | 2026-11-12 |
 | Minimal visual redesign: white background, light grey cards with hairline borders (no shadows), grey section labels, blue only for actions; gold kept for the logo/splash only | The cream + grey + tinted cards + gold mix looked busy; developer chose "clean white" | 2026-11-12 |

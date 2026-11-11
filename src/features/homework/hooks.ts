@@ -3,13 +3,14 @@ import { useQuery } from '@tanstack/react-query';
 import { today } from '@/lib/dates';
 
 import { fetchHomework, fetchHomeworkItem } from './api';
-import { earliestShownDate } from './grouping';
+import { oldestShownMoment } from './grouping';
 
+// Homework given to the class over the last week.
 export function useHomework(classId: string) {
-  const fromDate = earliestShownDate(today());
+  const since = oldestShownMoment(today());
   return useQuery({
-    queryKey: ['homework', classId, fromDate],
-    queryFn: () => fetchHomework(classId, fromDate),
+    queryKey: ['homework', classId, since],
+    queryFn: () => fetchHomework(classId, since),
   });
 }
 

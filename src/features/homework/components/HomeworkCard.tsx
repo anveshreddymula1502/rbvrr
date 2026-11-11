@@ -1,6 +1,5 @@
 import { Icon, useTheme } from 'react-native-paper';
 
-import { DateBadge } from '@/components/DateBadge';
 import { ListCard } from '@/components/ListCard';
 
 import type { Homework } from '../api';
@@ -17,13 +16,13 @@ export function HomeworkCard({ homework, today, onPress }: Props) {
   return (
     <ListCard
       title={homework.title}
-      subtitle={homework.subject}
-      meta={dueLabel(homework.dueDate, today)}
-      left={<DateBadge date={homework.dueDate} />}
+      subtitle={`${homework.subject} · ${dueLabel(homework.dueDate, today)}`}
       right={
         homework.attachmentPath ? (
           <Icon source="paperclip" size={20} color={colors.onSurfaceVariant} />
-        ) : undefined
+        ) : (
+          <Icon source="chevron-right" size={20} color={colors.onSurfaceVariant} />
+        )
       }
       onPress={onPress}
     />

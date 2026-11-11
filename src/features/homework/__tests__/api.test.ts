@@ -14,16 +14,16 @@ const row = {
   author: { full_name: 'K. Lakshmi' },
 };
 
-test('fetchHomework returns the class’s homework from a date, soonest first', async () => {
+test('fetchHomework returns the class’s homework posted since a moment, oldest first', async () => {
   const q = mockQuery({ data: [row], error: null });
   (supabase.from as jest.Mock).mockReturnValue(q.query);
 
-  const items = await fetchHomework('c5', '2026-10-12');
+  const items = await fetchHomework('c5', '2026-11-05T00:00:00.000Z');
 
   expect(supabase.from).toHaveBeenCalledWith('homework');
   expect(q.calls).toContainEqual(['eq', ['class_id', 'c5']]);
-  expect(q.calls).toContainEqual(['gte', ['due_date', '2026-10-12']]);
-  expect(q.calls).toContainEqual(['order', ['due_date']]);
+  expect(q.calls).toContainEqual(['gte', ['created_at', '2026-11-05T00:00:00.000Z']]);
+  expect(q.calls).toContainEqual(['order', ['created_at']]);
   expect(items).toEqual([
     {
       id: 'h1',
@@ -47,7 +47,7 @@ test('errors are passed on so the screen can offer a retry', async () => {
   (supabase.from as jest.Mock).mockReturnValue(
     mockQuery({ data: null, error: new Error('offline') }).query,
   );
-  await expect(fetchHomework('c5', '2026-10-12')).rejects.toThrow('offline');
+  await expect(fetchHomework('c5', '2026-11-05T00:00:00.000Z')).rejects.toThrow('offline');
 });
 
 test('attachments come from the homework bucket', async () => {

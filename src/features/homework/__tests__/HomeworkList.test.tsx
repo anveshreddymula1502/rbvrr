@@ -26,7 +26,8 @@ jest.mock('@/lib/dates', () => ({
 }));
 jest.mock('../hooks', () => ({ useHomework: jest.fn() }));
 
-const hw = (id: string, subject: string, dueDate: string): Homework => ({
+// Given at 10 am local time on `givenDay` (November 2026).
+const hw = (id: string, subject: string, givenDay: number, dueDate: string): Homework => ({
   id,
   title: `${subject} homework`,
   details: '',
@@ -34,7 +35,7 @@ const hw = (id: string, subject: string, dueDate: string): Homework => ({
   subject,
   attachmentPath: null,
   author: null,
-  createdAt: '2026-11-01T00:00:00Z',
+  createdAt: new Date(2026, 10, givenDay, 10).toISOString(),
 });
 
 beforeEach(() => {
@@ -42,7 +43,11 @@ beforeEach(() => {
   (useHomework as jest.Mock).mockReturnValue({
     isPending: false,
     isError: false,
-    data: [hw('h1', 'Telugu', '2026-11-11'), hw('h2', 'Mathematics', '2026-11-12')],
+    data: [
+      hw('h1', 'Mathematics', 11, '2026-11-12'),
+      hw('h2', 'Telugu', 10, '2026-11-11'),
+      hw('h3', 'English', 9, '2026-11-23'),
+    ],
   });
 });
 
@@ -54,28 +59,40 @@ async function renderList() {
   );
 }
 
-test('shows homework under Today and Tomorrow', async () => {
+test('opens on today with only the homework given today', async () => {
   await renderList();
-  expect(screen.getByText('TODAY')).toBeTruthy();
-  expect(screen.getByText('TOMORROW')).toBeTruthy();
-  expect(screen.getByText('Telugu homework')).toBeTruthy();
-  expect(screen.getByText('Due tomorrow')).toBeTruthy();
+  expect(screen.getByText('GIVEN TODAY')).toBeTruthy();
+  expect(screen.getByText('Mathematics homework')).toBeTruthy();
+  expect(screen.getByText('Mathematics · Due tomorrow')).toBeTruthy();
+  expect(screen.queryByText('Telugu homework')).toBeNull();
 });
 
-test('filters by subject', async () => {
+test('date chips cover today and the six days before, nothing in the future', async () => {
   await renderList();
-  // The chip comes first; the card below also shows the subject name.
-  await fireEvent.press(screen.getAllByText('Mathematics')[0]);
-  expect(screen.queryByText('Telugu homework')).toBeNull();
-  expect(screen.getByText('Mathematics homework')).toBeTruthy();
-  await fireEvent.press(screen.getByText('All subjects'));
+  for (const label of ['Today', 'Yesterday', 'Mon 9', 'Sun 8', 'Sat 7', 'Fri 6', 'Thu 5']) {
+    expect(screen.getByText(label)).toBeTruthy();
+  }
+  expect(screen.queryByText('Thu 12')).toBeNull();
+  expect(screen.queryByText('Wed 4')).toBeNull();
+});
+
+test('picking a day shows the homework given that day', async () => {
+  await renderList();
+  await fireEvent.press(screen.getByText('Yesterday'));
   expect(screen.getByText('Telugu homework')).toBeTruthy();
+  expect(screen.queryByText('Mathematics homework')).toBeNull();
+});
+
+test('a day without homework says so', async () => {
+  await renderList();
+  await fireEvent.press(screen.getByLabelText('Sunday, 8 November'));
+  expect(screen.getByText('No homework was given Sun, 8 Nov.')).toBeTruthy();
 });
 
 test('tapping homework opens its details', async () => {
   await renderList();
   await fireEvent.press(screen.getByText('Mathematics homework'));
-  expect(router.push).toHaveBeenCalledWith('/parent/homework/h2');
+  expect(router.push).toHaveBeenCalledWith('/parent/homework/h1');
 });
 
 test('the child can be switched on the homework screen, even while loading', async () => {

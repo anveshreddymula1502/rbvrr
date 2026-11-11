@@ -1,47 +1,41 @@
-import { addDays, differenceInCalendarDays, format } from 'date-fns';
+import { addDays, differenceInCalendarDays, format, startOfDay } from 'date-fns';
 
 import { parseDate, toDateString } from '@/lib/dates';
 
 import type { Homework } from './api';
 
-export type HomeworkSection = { title: string; data: Homework[] };
+// The homework tab works like a school diary: pick one of the last few days and see what
+// the teachers gave that day. Nothing in the future, nothing older than a week.
+export const DAYS_SHOWN = 7;
 
-// Upcoming work first, in the order a parent plans their evening; past work last.
-const ORDER = ['Today', 'Tomorrow', 'This week', 'Later', 'Earlier'] as const;
-type Group = (typeof ORDER)[number];
-
-function groupOf(dueDate: string, today: string): Group {
-  const days = differenceInCalendarDays(parseDate(dueDate), parseDate(today));
-  if (days < 0) return 'Earlier';
-  if (days === 0) return 'Today';
-  if (days === 1) return 'Tomorrow';
-  if (days < 7) return 'This week';
-  return 'Later';
+// Today first, then the days before it (yyyy-MM-dd).
+export function recentDays(today: string): string[] {
+  return Array.from({ length: DAYS_SHOWN }, (_, i) => toDateString(addDays(parseDate(today), -i)));
 }
 
-// Splits homework into sections, leaving out empty ones. "Earlier" shows the most recent first.
-export function groupHomework(items: Homework[], today: string): HomeworkSection[] {
-  const groups = new Map<Group, Homework[]>(ORDER.map((g) => [g, []]));
-  for (const item of items) groups.get(groupOf(item.dueDate, today))!.push(item);
-  groups.get('Earlier')!.reverse();
-  return ORDER.filter((g) => groups.get(g)!.length > 0).map((g) => ({
-    title: g,
-    data: groups.get(g)!,
-  }));
+// The moment the oldest chip's day begins, on the phone's clock, for the database query.
+export function oldestShownMoment(today: string): string {
+  return startOfDay(addDays(parseDate(today), -(DAYS_SHOWN - 1))).toISOString();
+}
+
+// The phone-local day a piece of homework was posted.
+export function givenOn(homework: Homework): string {
+  return toDateString(new Date(homework.createdAt));
+}
+
+// "Today", "Yesterday", or "Mon 9".
+export function dayChipLabel(day: string, today: string): string {
+  const back = differenceInCalendarDays(parseDate(today), parseDate(day));
+  if (back === 0) return 'Today';
+  if (back === 1) return 'Yesterday';
+  return format(parseDate(day), 'EEE d');
 }
 
 // "Due today", "Due tomorrow", "Due Fri, 14 Nov" or "Was due Mon, 3 Nov".
 export function dueLabel(dueDate: string, today: string): string {
-  const group = groupOf(dueDate, today);
-  if (group === 'Today') return 'Due today';
-  if (group === 'Tomorrow') return 'Due tomorrow';
+  const days = differenceInCalendarDays(parseDate(dueDate), parseDate(today));
+  if (days === 0) return 'Due today';
+  if (days === 1) return 'Due tomorrow';
   const date = format(parseDate(dueDate), 'EEE, d MMM');
-  return group === 'Earlier' ? `Was due ${date}` : `Due ${date}`;
-}
-
-// How far back the list goes. Older homework is not shown.
-export const PAST_DAYS_SHOWN = 30;
-
-export function earliestShownDate(today: string): string {
-  return toDateString(addDays(parseDate(today), -PAST_DAYS_SHOWN));
+  return days < 0 ? `Was due ${date}` : `Due ${date}`;
 }
