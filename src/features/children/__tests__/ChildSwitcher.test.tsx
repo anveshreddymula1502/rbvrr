@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { PaperProvider } from 'react-native-paper';
 
 import { getItem, setItem } from '@/lib/storage';
+import { switchChild } from '@/test/switchChild';
 import { lightTheme } from '@/theme';
 
 import type { Child } from '../api';
@@ -41,8 +42,7 @@ async function renderSwitcher() {
   );
 }
 
-const isSelected = (label: string) =>
-  screen.getByLabelText(label).props.accessibilityState?.selected;
+const pill = () => screen.getByLabelText(/Change child$/);
 
 beforeEach(() => jest.clearAllMocks());
 
@@ -51,29 +51,35 @@ test('a parent with two children can switch, and the choice is remembered', asyn
   (getItem as jest.Mock).mockResolvedValue(null);
   await renderSwitcher();
 
-  expect(await screen.findByLabelText('Arjun, Class 5-A')).toBeTruthy();
-  expect(isSelected('Arjun, Class 5-A')).toBe(true);
+  expect(await screen.findByLabelText('Showing Arjun, Class 5-A. Change child')).toBeTruthy();
 
-  await fireEvent.press(screen.getByLabelText('Divya, Class 10-A'));
-  expect(isSelected('Divya, Class 10-A')).toBe(true);
+  await switchChild('Divya, Class 10-A');
+  expect(pill().props.accessibilityLabel).toBe('Showing Divya, Class 10-A. Change child');
   expect(setItem).toHaveBeenCalledWith('rbvrr.selectedChildId', 's2');
+});
+
+test('the menu marks the child being shown', async () => {
+  mockChildren([arjun, divya]);
+  (getItem as jest.Mock).mockResolvedValue(null);
+  await renderSwitcher();
+  await fireEvent.press(await screen.findByLabelText(/Change child$/));
+  const arjunItem = await screen.findByLabelText('Arjun, Class 5-A');
+  expect(arjunItem.props.accessibilityState?.selected).toBe(true);
 });
 
 test('reopens on the child picked last time', async () => {
   mockChildren([arjun, divya]);
   (getItem as jest.Mock).mockResolvedValue('s2');
   await renderSwitcher();
-  expect(await screen.findByLabelText('Divya, Class 10-A')).toBeTruthy();
-  expect(isSelected('Divya, Class 10-A')).toBe(true);
+  expect(await screen.findByLabelText('Showing Divya, Class 10-A. Change child')).toBeTruthy();
 });
 
-test('a parent with one child sees just that child, no switcher', async () => {
+test('a parent with one child sees a plain label, no switcher', async () => {
   mockChildren([arjun]);
   (getItem as jest.Mock).mockResolvedValue(null);
   await renderSwitcher();
-  expect(await screen.findByText('Arjun')).toBeTruthy();
-  expect(screen.getByText('Class 5-A')).toBeTruthy();
-  expect(screen.queryByText('Showing details for')).toBeNull();
+  expect(await screen.findByText('Arjun · Class 5-A')).toBeTruthy();
+  expect(screen.queryByLabelText(/Change child$/)).toBeNull();
 });
 
 test('a parent with no linked children is told to contact the office', async () => {

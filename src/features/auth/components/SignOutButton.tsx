@@ -1,15 +1,17 @@
-import { Button, HelperText } from 'react-native-paper';
+import { Button, HelperText, useTheme } from 'react-native-paper';
 
 import { authErrorMessage } from '../errors';
 import { useSignOut } from '../hooks';
 
 export function SignOutButton() {
+  const { colors } = useTheme();
   const signOut = useSignOut();
   return (
     <>
       <Button
-        mode="outlined"
+        mode="text"
         icon="logout"
+        textColor={colors.error}
         onPress={() => signOut.mutate()}
         loading={signOut.isPending}
         disabled={signOut.isPending}

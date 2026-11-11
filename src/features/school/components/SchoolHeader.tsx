@@ -1,5 +1,5 @@
 import { Image, StyleSheet, View } from 'react-native';
-import { Text } from 'react-native-paper';
+import { Text, useTheme } from 'react-native-paper';
 
 import { schoolLogo } from '@/theme';
 
@@ -7,6 +7,7 @@ import { useSchool } from '../hooks';
 
 // School seal, name and town, shown at the top of the login screen.
 export function SchoolHeader() {
+  const { colors } = useTheme();
   const { data: school } = useSchool();
   return (
     <View style={styles.container}>
@@ -16,11 +17,11 @@ export function SchoolHeader() {
         accessibilityRole="image"
         accessibilityLabel="School logo"
       />
-      <Text variant="titleLarge" style={styles.center}>
+      <Text variant="titleMedium" style={[styles.center, styles.name]}>
         {school?.name ?? ' '}
       </Text>
       {school?.address ? (
-        <Text variant="bodyMedium" style={styles.center}>
+        <Text variant="bodySmall" style={[styles.center, { color: colors.onSurfaceVariant }]}>
           {school.address}
         </Text>
       ) : null}
@@ -29,7 +30,8 @@ export function SchoolHeader() {
 }
 
 const styles = StyleSheet.create({
-  container: { gap: 8, marginBottom: 32, alignItems: 'center' },
-  logo: { width: 140, height: 140 },
+  container: { gap: 4, marginBottom: 40, alignItems: 'center' },
+  logo: { width: 96, height: 96, marginBottom: 12 },
   center: { textAlign: 'center' },
+  name: { fontWeight: '600' },
 });

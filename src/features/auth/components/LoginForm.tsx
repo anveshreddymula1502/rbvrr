@@ -33,7 +33,12 @@ export function LoginForm() {
       style={[styles.container, { backgroundColor: colors.background }]}
     >
       <SchoolHeader />
-      <Text variant="titleMedium">Log in with your mobile number</Text>
+      <Text variant="headlineSmall" style={styles.heading}>
+        Log in
+      </Text>
+      <Text variant="bodyMedium" style={[styles.hint, { color: colors.onSurfaceVariant }]}>
+        Enter the mobile number registered with the school.
+      </Text>
       <Controller
         control={control}
         name="phone"
@@ -74,6 +79,7 @@ export function LoginForm() {
         loading={sendOtp.isPending}
         disabled={sendOtp.isPending}
         style={styles.button}
+        contentStyle={styles.buttonContent}
       >
         Send OTP
       </Button>
@@ -82,6 +88,17 @@ export function LoginForm() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', padding: 24, gap: 8 },
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    padding: 24,
+    gap: 4,
+    width: '100%',
+    maxWidth: 420,
+    alignSelf: 'center',
+  },
+  heading: { fontWeight: '600' },
+  hint: { marginBottom: 12 },
   button: { marginTop: 8 },
+  buttonContent: { height: 48 },
 });

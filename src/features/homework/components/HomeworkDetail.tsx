@@ -1,7 +1,9 @@
 import { format } from 'date-fns';
-import { Text, useTheme } from 'react-native-paper';
+import { StyleSheet } from 'react-native';
+import { Text } from 'react-native-paper';
 
 import { AttachmentLink } from '@/components/AttachmentLink';
+import { DetailHeader } from '@/components/DetailHeader';
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorView } from '@/components/ErrorView';
 import { LoadingView } from '@/components/LoadingView';
@@ -13,7 +15,6 @@ import { dueLabel } from '../grouping';
 import { useHomeworkItem } from '../hooks';
 
 export function HomeworkDetail({ id }: { id: string }) {
-  const { colors } = useTheme();
   const homework = useHomeworkItem(id);
 
   if (homework.isPending) return <LoadingView />;
@@ -25,31 +26,30 @@ export function HomeworkDetail({ id }: { id: string }) {
   }
 
   const { title, subject, dueDate, details, author, createdAt, attachmentPath } = homework.data;
-  const posted = [author, format(new Date(createdAt), 'd MMM yyyy')].filter(Boolean).join(' · ');
+  const posted = format(new Date(createdAt), 'd MMM yyyy');
 
   return (
     <Screen refreshing={homework.isRefetching} onRefresh={() => homework.refetch()}>
-      <Text variant="headlineSmall" accessibilityRole="header">
-        {title}
-      </Text>
-      <Text variant="titleMedium" style={{ color: colors.primary }}>
-        {subject} · {dueLabel(dueDate, today())}
-      </Text>
-      <Text variant="bodyMedium" style={{ color: colors.onSurfaceVariant }}>
-        Posted by {posted}
-      </Text>
+      <DetailHeader
+        overline={subject}
+        title={title}
+        details={[
+          dueLabel(dueDate, today()),
+          author ? `Posted by ${author} · ${posted}` : `Posted ${posted}`,
+        ]}
+      />
       {details ? (
-        <Text variant="bodyLarge" selectable>
+        <Text variant="bodyLarge" selectable style={styles.body}>
           {details}
         </Text>
       ) : null}
       {attachmentPath ? (
-        <AttachmentLink
-          path={attachmentPath}
-          getUrl={getHomeworkAttachmentUrl}
-          label="Open attachment"
-        />
+        <AttachmentLink path={attachmentPath} getUrl={getHomeworkAttachmentUrl} />
       ) : null}
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  body: { lineHeight: 26 },
+});

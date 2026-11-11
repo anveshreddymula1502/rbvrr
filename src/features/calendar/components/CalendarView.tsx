@@ -1,10 +1,11 @@
 import { format } from 'date-fns';
 import { useMemo, useState } from 'react';
-import { Card, useTheme } from 'react-native-paper';
+import { useTheme } from 'react-native-paper';
 
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorView } from '@/components/ErrorView';
 import { MonthCalendar } from '@/components/MonthCalendar';
+import { Panel } from '@/components/Panel';
 import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
 import { parseDate, today as getToday } from '@/lib/dates';
@@ -42,20 +43,18 @@ export function CalendarView() {
 
   return (
     <Screen refreshing={monthEvents.isRefetching || upcoming.isRefetching} onRefresh={refetch}>
-      <Card mode="contained">
-        <Card.Content>
-          <MonthCalendar
-            month={month}
-            onMonthChange={setMonth}
-            selectedDate={selectedDate}
-            onSelectDate={setSelectedDate}
-            today={today}
-            dots={dots}
-            describeDay={(date) => byDay[date]?.map((e) => e.title).join(', ')}
-          />
-          <EventLegend />
-        </Card.Content>
-      </Card>
+      <Panel>
+        <MonthCalendar
+          month={month}
+          onMonthChange={setMonth}
+          selectedDate={selectedDate}
+          onSelectDate={setSelectedDate}
+          today={today}
+          dots={dots}
+          describeDay={(date) => byDay[date]?.map((e) => e.title).join(', ')}
+        />
+        <EventLegend />
+      </Panel>
 
       {monthEvents.isError || upcoming.isError ? (
         <ErrorView message="Could not load the school calendar." onRetry={refetch} />

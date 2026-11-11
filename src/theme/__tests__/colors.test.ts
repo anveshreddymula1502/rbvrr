@@ -20,6 +20,7 @@ const textPairs = [
   ['onSecondaryContainer', 'secondaryContainer'],
   ['onBackground', 'background'],
   ['onSurfaceVariant', 'background'],
+  ['onSurfaceVariant', 'surfaceVariant'],
   ['primary', 'background'],
   ['secondary', 'background'],
   ['error', 'background'],
@@ -34,8 +35,17 @@ describe.each([
   });
 });
 
-test('light theme uses the school blue, gold and cream', () => {
+test('light theme is white with the school blue for actions', () => {
   expect(lightColors.primary).toBe(brand.blue);
-  expect(lightColors.secondaryContainer).toBe(brand.gold);
-  expect(lightColors.background).toBe(brand.cream);
+  expect(lightColors.background).toBe('#FFFFFF');
+});
+
+describe.each([
+  ['light', lightColors],
+  ['dark', darkColors],
+])('%s theme cards', (_name, colors) => {
+  test('card text is readable on the card background', () => {
+    expect(contrast(colors.onSurface, colors.elevation.level1)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(colors.onSurfaceVariant, colors.elevation.level1)).toBeGreaterThanOrEqual(4.5);
+  });
 });

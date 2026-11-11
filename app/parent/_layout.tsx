@@ -1,13 +1,16 @@
 import { Stack } from 'expo-router';
+import { useTheme } from 'react-native-paper';
 
 import { RoleGate } from '@/features/auth/components/RoleGate';
 import { ChildProvider } from '@/features/children/components/ChildProvider';
+import { headerOptions } from '@/theme/navigation';
 
 export default function ParentLayout() {
+  const { colors } = useTheme();
   return (
     <RoleGate home="/parent">
       <ChildProvider>
-        <Stack>
+        <Stack screenOptions={headerOptions(colors)}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="notice/[id]" options={{ title: 'Notice' }} />
           <Stack.Screen name="homework/[id]" options={{ title: 'Homework' }} />

@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
-import { SegmentedButtons, Text, useTheme } from 'react-native-paper';
+import { StyleSheet, View } from 'react-native';
+import { Text, useTheme } from 'react-native-paper';
 
 import { EmptyState } from '@/components/EmptyState';
+import { FilterChips } from '@/components/FilterChips';
 import { ListCard } from '@/components/ListCard';
 
 import type { Period } from '../api';
@@ -17,18 +18,16 @@ export function WeekPeriods({ periods }: { periods: Period[] }) {
 
   return (
     <>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-        <SegmentedButtons
-          value={String(day)}
-          onValueChange={(value) => setDay(Number(value))}
-          buttons={SCHOOL_DAYS.map((d) => ({
-            value: String(d.value),
-            label: d.short,
-            accessibilityLabel: d.long,
-            style: styles.dayButton,
-          }))}
-        />
-      </ScrollView>
+      <FilterChips
+        inset={false}
+        value={String(day)}
+        onChange={(value) => setDay(Number(value))}
+        options={SCHOOL_DAYS.map((d) => ({
+          value: String(d.value),
+          label: d.short,
+          accessibilityLabel: d.long,
+        }))}
+      />
       {dayPeriods.length === 0 ? (
         <EmptyState icon="coffee-outline" message={`No classes on ${dayName}.`} />
       ) : (
@@ -56,6 +55,5 @@ export function WeekPeriods({ periods }: { periods: Period[] }) {
 }
 
 const styles = StyleSheet.create({
-  dayButton: { minWidth: 56 },
   time: { width: 72, alignItems: 'center' },
 });

@@ -12,5 +12,5 @@ export function ChildSwitcherBar() {
 }
 
 const styles = StyleSheet.create({
-  bar: { paddingHorizontal: 16, paddingTop: 16, gap: 8 },
+  bar: { paddingHorizontal: 16, paddingTop: 12 },
 });

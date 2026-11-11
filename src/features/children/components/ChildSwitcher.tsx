@@ -1,66 +1,72 @@
-import { ScrollView, StyleSheet } from 'react-native';
-import { Avatar, Card, Chip, Text } from 'react-native-paper';
+import { useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Icon, Menu, Text, useTheme } from 'react-native-paper';
 
-import type { Child } from '../api';
 import { useSelectedChild } from './ChildProvider';
 
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .map((part) => part[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
-}
-
-function ChildAvatar({ child, size }: { child: Child; size: number }) {
-  return <Avatar.Text size={size} label={initials(child.fullName)} />;
-}
-
-// Top of the parent home: the selected child, with a chip per child when there are several.
+// Whose details the screen shows. With several children it is a small pill that opens a
+// menu; with one child it is just a quiet label.
 export function ChildSwitcher() {
+  const { colors } = useTheme();
   const { children, selected, select } = useSelectedChild();
+  const [open, setOpen] = useState(false);
+  const label = `${selected.fullName} · ${selected.className}`;
 
   if (children.length === 1) {
     return (
-      <Card mode="contained">
-        <Card.Title
-          title={selected.fullName}
-          titleVariant="titleMedium"
-          subtitle={selected.className}
-          left={() => <ChildAvatar child={selected} size={40} />}
-        />
-      </Card>
+      <Text variant="labelLarge" style={{ color: colors.onSurfaceVariant }}>
+        {label}
+      </Text>
     );
   }
 
   return (
-    <>
-      <Text variant="labelLarge">Showing details for</Text>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.row}
+    <View style={styles.row}>
+      <Menu
+        visible={open}
+        onDismiss={() => setOpen(false)}
+        anchorPosition="bottom"
+        contentStyle={{ backgroundColor: colors.background }}
+        anchor={
+          <Pressable
+            onPress={() => setOpen(true)}
+            accessibilityRole="button"
+            accessibilityLabel={`Showing ${selected.fullName}, ${selected.className}. Change child`}
+            style={[styles.pill, { borderColor: colors.outlineVariant }]}
+          >
+            <Text variant="labelLarge">{label}</Text>
+            <Icon source="chevron-down" size={18} color={colors.onSurfaceVariant} />
+          </Pressable>
+        }
       >
         {children.map((child) => (
-          <Chip
+          <Menu.Item
             key={child.id}
-            mode={child.id === selected.id ? 'flat' : 'outlined'}
-            selected={child.id === selected.id}
-            showSelectedCheck={false}
-            avatar={<ChildAvatar child={child} size={24} />}
-            onPress={() => select(child.id)}
+            title={`${child.fullName} · ${child.className}`}
+            trailingIcon={child.id === selected.id ? 'check' : undefined}
             accessibilityLabel={`${child.fullName}, ${child.className}`}
             accessibilityState={{ selected: child.id === selected.id }}
-          >
-            {child.fullName} · {child.className}
-          </Chip>
+            onPress={() => {
+              select(child.id);
+              setOpen(false);
+            }}
+          />
         ))}
-      </ScrollView>
-    </>
+      </Menu>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { gap: 8 },
+  row: { flexDirection: 'row' },
+  pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingVertical: 6,
+    paddingLeft: 14,
+    paddingRight: 10,
+    borderRadius: 20,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
 });

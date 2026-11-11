@@ -3,7 +3,7 @@
 Where the build stands against [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 Updated at the end of every step. Day-by-day detail is in [CHANGELOG.md](CHANGELOG.md).
 
-**Last updated:** 2026-11-12 · **Current phase:** 3 – Teacher tools · **Next step:** 3.1
+**Last updated:** 2026-11-12 · **Current phase:** 3 – Teacher tools · **Next step:** 3.1 (after the visual redesign)
 
 ## Progress
 
@@ -92,6 +92,8 @@ Updated at the end of every step. Day-by-day detail is in [CHANGELOG.md](CHANGEL
 | Homework "This week" = due within 7 days; "Earlier" shows the last 30 days | Plan didn't define them; keeps the list short | 2026-11-11 |
 | Notice read/unread state is kept on each phone, not in the database | As the plan specified ("track read state locally") | 2026-11-11 |
 | Every child-specific screen (Home, Notices, Homework, Timetable) shows the child switcher | Parents shouldn't have to go back to Home to change child | 2026-11-12 |
+| Minimal visual redesign: white background, light grey cards with hairline borders (no shadows), grey section labels, blue only for actions; gold kept for the logo/splash only | The cream + grey + tinted cards + gold mix looked busy; developer chose "clean white" | 2026-11-12 |
+| Child switcher is a compact dropdown pill ("Arjun · Class 5-A ▾"); one-child families see a plain label | Old chip row took a quarter of the screen; developer chose the dropdown | 2026-11-12 |
 
 ## Libraries added beyond the plan
 

@@ -1,8 +1,10 @@
 import { format } from 'date-fns';
 import { useEffect } from 'react';
-import { Text, useTheme } from 'react-native-paper';
+import { StyleSheet } from 'react-native';
+import { Text } from 'react-native-paper';
 
 import { AttachmentLink } from '@/components/AttachmentLink';
+import { DetailHeader } from '@/components/DetailHeader';
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorView } from '@/components/ErrorView';
 import { LoadingView } from '@/components/LoadingView';
@@ -12,7 +14,6 @@ import { getNoticeAttachmentUrl } from '../api';
 import { useNotice, useReadNotices } from '../hooks';
 
 export function NoticeDetail({ id }: { id: string }) {
-  const { colors } = useTheme();
   const notice = useNotice(id);
   const { markRead } = useReadNotices();
   const found = !!notice.data;
@@ -30,28 +31,25 @@ export function NoticeDetail({ id }: { id: string }) {
   }
 
   const { title, body, createdAt, audienceLabel, author, attachmentPath } = notice.data;
-  const meta = [audienceLabel, format(new Date(createdAt), 'd MMM yyyy, h:mm a'), author]
-    .filter(Boolean)
-    .join(' · ');
+  const posted = format(new Date(createdAt), 'EEE, d MMM yyyy · h:mm a');
 
   return (
     <Screen refreshing={notice.isRefetching} onRefresh={() => notice.refetch()}>
-      <Text variant="headlineSmall" accessibilityRole="header">
-        {title}
-      </Text>
-      <Text variant="bodyMedium" style={{ color: colors.onSurfaceVariant }}>
-        {meta}
-      </Text>
-      <Text variant="bodyLarge" selectable>
+      <DetailHeader
+        overline={audienceLabel}
+        title={title}
+        details={author ? [posted, `Posted by ${author}`] : [posted]}
+      />
+      <Text variant="bodyLarge" selectable style={styles.body}>
         {body}
       </Text>
       {attachmentPath ? (
-        <AttachmentLink
-          path={attachmentPath}
-          getUrl={getNoticeAttachmentUrl}
-          label="Open attachment"
-        />
+        <AttachmentLink path={attachmentPath} getUrl={getNoticeAttachmentUrl} />
       ) : null}
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  body: { lineHeight: 26 },
+});

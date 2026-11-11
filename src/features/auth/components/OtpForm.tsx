@@ -39,7 +39,12 @@ export function OtpForm({ mobile }: Props) {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={[styles.container, { backgroundColor: colors.background }]}
     >
-      <Text variant="titleMedium">Enter the 6-digit code sent to +91 {mobile}</Text>
+      <Text variant="headlineSmall" style={styles.heading}>
+        Enter the code
+      </Text>
+      <Text variant="bodyMedium" style={[styles.hint, { color: colors.onSurfaceVariant }]}>
+        We sent a 6-digit code by SMS to +91 {mobile}.
+      </Text>
       <Controller
         control={control}
         name="code"
@@ -71,6 +76,8 @@ export function OtpForm({ mobile }: Props) {
         onPress={onSubmit}
         loading={verify.isPending}
         disabled={verify.isPending}
+        style={styles.button}
+        contentStyle={styles.buttonContent}
       >
         Verify and log in
       </Button>
@@ -90,6 +97,18 @@ export function OtpForm({ mobile }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', padding: 24, gap: 8 },
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    padding: 24,
+    gap: 4,
+    width: '100%',
+    maxWidth: 420,
+    alignSelf: 'center',
+  },
+  heading: { fontWeight: '600' },
+  hint: { marginBottom: 12 },
   codeInput: { fontSize: 24, letterSpacing: 8 },
+  button: { marginTop: 8 },
+  buttonContent: { height: 48 },
 });

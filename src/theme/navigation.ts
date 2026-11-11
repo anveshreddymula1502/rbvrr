@@ -12,7 +12,7 @@ function navigationTheme(base: typeof DefaultTheme, theme: MD3Theme): typeof Def
       ...base.colors,
       primary: colors.primary,
       background: colors.background,
-      card: colors.elevation.level2,
+      card: colors.background, // headers and tab bar match the page
       text: colors.onSurface,
       border: colors.outlineVariant,
       notification: colors.error,
@@ -22,3 +22,13 @@ function navigationTheme(base: typeof DefaultTheme, theme: MD3Theme): typeof Def
 
 export const lightNavigationTheme = navigationTheme(DefaultTheme, lightTheme);
 export const darkNavigationTheme = navigationTheme(DarkTheme, darkTheme);
+
+// Flat headers: same white as the page, no shadow, semibold title.
+export function headerOptions(colors: MD3Theme['colors']) {
+  return {
+    headerStyle: { backgroundColor: colors.background },
+    headerShadowVisible: false,
+    headerTitleStyle: { fontWeight: '600' as const },
+    headerTintColor: colors.onSurface,
+  };
+}

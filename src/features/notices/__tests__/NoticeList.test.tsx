@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { PaperProvider } from 'react-native-paper';
 
+import { switchChild } from '@/test/switchChild';
 import { lightTheme } from '@/theme';
 
 import type { Notice } from '../api';
@@ -71,6 +72,6 @@ test('tapping a notice opens it', async () => {
 
 test('the child can be switched on the notices screen', async () => {
   await renderList();
-  await fireEvent.press(screen.getByLabelText('Divya, Class 10-A'));
+  await switchChild('Divya, Class 10-A');
   expect(mockSelect).toHaveBeenCalledWith('s2');
 });

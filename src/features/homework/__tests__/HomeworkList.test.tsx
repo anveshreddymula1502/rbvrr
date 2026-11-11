@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { PaperProvider } from 'react-native-paper';
 
+import { switchChild } from '@/test/switchChild';
 import { lightTheme } from '@/theme';
 
 import type { Homework } from '../api';
@@ -55,8 +56,8 @@ async function renderList() {
 
 test('shows homework under Today and Tomorrow', async () => {
   await renderList();
-  expect(screen.getByText('Today')).toBeTruthy();
-  expect(screen.getByText('Tomorrow')).toBeTruthy();
+  expect(screen.getByText('TODAY')).toBeTruthy();
+  expect(screen.getByText('TOMORROW')).toBeTruthy();
   expect(screen.getByText('Telugu homework')).toBeTruthy();
   expect(screen.getByText('Due tomorrow')).toBeTruthy();
 });
@@ -80,6 +81,6 @@ test('tapping homework opens its details', async () => {
 test('the child can be switched on the homework screen, even while loading', async () => {
   (useHomework as jest.Mock).mockReturnValue({ isPending: true, isError: false });
   await renderList();
-  await fireEvent.press(screen.getByLabelText('Divya, Class 10-A'));
+  await switchChild('Divya, Class 10-A');
   expect(mockSelect).toHaveBeenCalledWith('s2');
 });
