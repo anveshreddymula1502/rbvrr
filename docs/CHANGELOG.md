@@ -4,3 +4,4 @@
 - 2026-11-11: Database schema (14 tables + push_tokens), Row Level Security rules, private storage buckets, demo seed data, RLS tests and docs/security.md.
 - 2026-11-11: Phone OTP login (registered numbers only), role-based routing (parent, teacher, admin on web), not-registered and profile screens with sign out.
 - 2026-11-11: School theme from the logo colours (light and dark), logo on the login screen, app icons from the logo, shared components (Screen, EmptyState, ListCard, SectionHeader, AttachmentLink, DateBadge) and a dev components page.
+- 2026-11-11: Splash screen with the school logo (expo-splash-screen); stays up until the saved login is checked.
