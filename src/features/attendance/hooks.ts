@@ -7,6 +7,7 @@ import { today } from '@/lib/dates';
 import {
   fetchClassAttendance,
   fetchRoster,
+  fetchStudentAttendance,
   saveAttendance,
   AlreadyMarkedError,
   type AttendanceRecord,
@@ -32,6 +33,14 @@ export function useClassAttendance(classId: string | null) {
     queryKey: ['class-attendance', classId, from, to],
     queryFn: () => fetchClassAttendance(classId!, from, to),
     enabled: !!classId,
+  });
+}
+
+// A child's attendance for the school year so far (parent view).
+export function useStudentAttendance(studentId: string, from: string, to: string) {
+  return useQuery({
+    queryKey: ['student-attendance', studentId, from, to],
+    queryFn: () => fetchStudentAttendance(studentId, from, to),
   });
 }
 

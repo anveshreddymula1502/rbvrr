@@ -1,5 +1,5 @@
-import { Placeholder } from '@/components/Placeholder';
+import { ParentAttendanceView } from '@/features/attendance/components/ParentAttendanceView';
 
 export default function AttendanceScreen() {
-  return <Placeholder title="Attendance" />;
+  return <ParentAttendanceView />;
 }

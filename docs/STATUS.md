@@ -3,7 +3,7 @@
 Where the build stands against [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 Updated at the end of every step. Day-by-day detail is in [CHANGELOG.md](CHANGELOG.md).
 
-**Last updated:** 2026-11-12 · **Current phase:** 3 – Teacher tools · **Next step:** 3.2
+**Last updated:** 2026-11-12 · **Current phase:** 3 – Teacher tools · **Next step:** 3.3
 
 ## Pick up here
 
@@ -28,11 +28,13 @@ Updated at the end of every step. Day-by-day detail is in [CHANGELOG.md](CHANGEL
 - Teacher Home "My classes": each class shows its class teacher and the teacher's subjects; tap
   opens a class sheet (students, attendance today → register, "Post homework" per subject and
   "Add notice", disabled until 3.3). Teacher profile lists "What I teach".
+- Parent Attendance (3.2, ☰ menu or tap Home's attendance card): this month's and this school
+  year's % (from 1 June), month calendar green/red/yellow/grey (holidays from events), day
+  details on tap, list of absences in the month; child switcher in the header.
 - Alumni: **planned only** in [alumni-plan.md](alumni-plan.md).
 
 **Next, in this order:**
-1. **3.2** Parent attendance calendar (reuse `MonthCalendar`; holidays from events).
-2. **3.3–3.4** Teacher posting homework/notices (wire the class sheet's disabled buttons to
+1. **3.3–3.4** Teacher posting homework/notices (wire the class sheet's disabled buttons to
    open the form with class and subject chosen) (homework is shown by the day it was *given*;
    Home's "Homework posted today" will then count up), marks and results.
 3. **4.1** Admin panel — also unlocks fee entry, UPI claim review, alumni approvals.
@@ -61,7 +63,7 @@ icon and white splash only show in an EAS build, not in Expo Go.
 | 0. Groundwork (school approval, logo, data) | Partly done: logo received; written approval and real class/student data not yet |
 | 1. Foundation | ✅ Done |
 | 2. Parent features | ✅ Done |
-| 3. Teacher tools | 🔄 3.1 done |
+| 3. Teacher tools | 🔄 3.1, 3.2 done |
 | 4. Admin panel + push | ⬜ Not started |
 | 5. Pilot and release | ⬜ Not started |
 | 6. Phase 2 features | 🔄 Fees (parent side) done early, at the developer's request |
@@ -93,7 +95,7 @@ icon and white splash only show in an EAS build, not in Expo Go.
 | Step | | Commit | Notes |
 | --- | --- | --- | --- |
 | 3.1 Teacher home and attendance marking | ✅ | `71ef538` | Teacher tabs + ☰ menu; Home tasks; register for the last 7 days with a class switcher (all classes taught), P / A buttons, confirm, saved days locked. Migrations `20261112000004` (any teacher of a class marks it) and `20261112000005` (teachers cannot change a saved day). Homework/Notices/Marks tabs are placeholders |
-| 3.2 Parent attendance view | ⬜ | | Reuse `MonthCalendar` |
+| 3.2 Parent attendance view | ✅ | see CHANGELOG | Month and school-year %, coloured month calendar, absences list; demo data has a school year of attendance |
 | 3.3 Post homework and notices | ⬜ | | |
 | 3.4 Marks entry and results | ⬜ | | |
 
@@ -157,6 +159,9 @@ icon and white splash only show in an EAS build, not in Expo Go.
 | Any teacher of a class (class teacher or subject teacher) can mark its attendance, not only the class teacher (migration `20261112000004`) | Developer's request: teachers switch between all their classes while marking | 2026-11-12 |
 | Teachers mark only Present (P) or Absent (A); there is no Leave button. Leave saved earlier still shows as "On leave" | Developer's request: two clear buttons per student | 2026-11-12 |
 | Attendance is locked once saved: teachers cannot change it (migration `20261112000005` removes their update rule; the app shows a saved day read-only). Corrections only by the office/admin. If two teachers mark the same day, the first save wins and the second sees it | Developer's request | 2026-11-12 |
+| Attendance % = present ÷ (present + absent); leave, holidays and unmarked days are left out | Leave and missing records should not lower a child's % | 2026-11-12 |
+| The school year starts on 1 June (fixed in `src/features/attendance/history.ts`); the year comes from `school.academic_year` | Developer's choice; the school admin will be able to edit the start date later (admin panel) | 2026-11-12 |
+| Present is green on the parent calendar (blue on the teacher's P button) | Developer's choice; parents expect green | 2026-11-12 |
 | Unsaved attendance is kept while switching tabs and after a failed save, but not if the app is closed | Keeps it simple; the register is quick to redo | 2026-11-12 |
 | 15 more demo students each in Class 5-A and 10-A (no parent logins) | A 3-student class was too small to judge the register; developer's choice | 2026-11-12 |
 

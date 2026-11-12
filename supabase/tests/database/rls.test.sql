@@ -4,6 +4,12 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select plan(42);
 
+-- Attendance tests use the most recent Sunday: in the past, and never marked in the demo
+-- data, so they do not clash with attendance saved while trying the app.
+create function pg_temp.last_sunday() returns date language sql as $$
+  select public.today_ist() - extract(isodow from public.today_ist())::int; -- Mon 1 ... Sun 7
+$$;
+
 create function pg_temp.login_as(p_user uuid) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', p_user, 'role', 'authenticated')::text, true);
 $$;
@@ -115,30 +121,30 @@ select is((select count(*)::int from public.profiles), 1, 'teacher cannot read o
 select is((select count(*)::int from public.fee_payments), 0, 'teachers cannot see fee payments');
 select lives_ok(
   $$ insert into public.attendance (student_id, date, status, marked_by)
-     values ('5d000000-0000-0000-0000-000000000001', public.today_ist(), 'present', auth.uid()) $$,
+     values ('5d000000-0000-0000-0000-000000000001', pg_temp.last_sunday(), 'present', auth.uid()) $$,
   'class teacher can mark attendance for their class'
 );
 -- Once saved, a day is locked for teachers; only the office can change it.
 select throws_ok(
   $$ insert into public.attendance (student_id, date, status, marked_by)
-     values ('5d000000-0000-0000-0000-000000000001', public.today_ist(), 'absent', auth.uid()) $$,
+     values ('5d000000-0000-0000-0000-000000000001', pg_temp.last_sunday(), 'absent', auth.uid()) $$,
   '23505', null, 'saving a day again is refused'
 );
 update public.attendance set status = 'absent'
-  where student_id = '5d000000-0000-0000-0000-000000000001' and date = public.today_ist();
+  where student_id = '5d000000-0000-0000-0000-000000000001' and date = pg_temp.last_sunday();
 select is(
   (select status::text from public.attendance
-   where student_id = '5d000000-0000-0000-0000-000000000001' and date = public.today_ist()),
+   where student_id = '5d000000-0000-0000-0000-000000000001' and date = pg_temp.last_sunday()),
   'present', 'teacher cannot change attendance once saved'
 );
 select lives_ok(
   $$ insert into public.attendance (student_id, date, status, marked_by)
-     values ('5d000000-0000-0000-0000-000000000002', public.today_ist(), 'present', auth.uid()) $$,
+     values ('5d000000-0000-0000-0000-000000000002', pg_temp.last_sunday(), 'present', auth.uid()) $$,
   'subject teacher can mark attendance for a class they teach'
 );
 select throws_ok(
   $$ insert into public.attendance (student_id, date, status, marked_by)
-     values ('5d000000-0000-0000-0000-000000000004', public.today_ist(), 'present', auth.uid()) $$,
+     values ('5d000000-0000-0000-0000-000000000004', pg_temp.last_sunday(), 'present', auth.uid()) $$,
   '42501', null, 'teacher cannot mark attendance for a class they do not teach'
 );
 select throws_ok(

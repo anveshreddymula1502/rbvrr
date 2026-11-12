@@ -1,7 +1,13 @@
 import { supabase } from '@/lib/supabase';
 import { mockQuery } from '@/test/mockQuery';
 
-import { AlreadyMarkedError, fetchClassAttendance, fetchRoster, saveAttendance } from '../api';
+import {
+  AlreadyMarkedError,
+  fetchClassAttendance,
+  fetchRoster,
+  fetchStudentAttendance,
+  saveAttendance,
+} from '../api';
 
 test('fetchRoster lists current students by roll number', async () => {
   const q = mockQuery({
@@ -71,4 +77,17 @@ test('a failed save is passed on so the screen can keep the changes', async () =
   await expect(
     saveAttendance([{ studentId: 's1', date: '2026-11-12', status: 'absent' }], 't1'),
   ).rejects.toThrow('offline');
+});
+
+test('fetchStudentAttendance gets one child over a date range, oldest first', async () => {
+  const q = mockQuery({ data: [{ date: '2026-06-01', status: 'present' }], error: null });
+  (supabase.from as jest.Mock).mockReturnValue(q.query);
+
+  await expect(fetchStudentAttendance('s1', '2026-06-01', '2026-11-12')).resolves.toEqual([
+    { date: '2026-06-01', status: 'present' },
+  ]);
+  expect(q.calls).toContainEqual(['eq', ['student_id', 's1']]);
+  expect(q.calls).toContainEqual(['gte', ['date', '2026-06-01']]);
+  expect(q.calls).toContainEqual(['lte', ['date', '2026-11-12']]);
+  expect(q.calls).toContainEqual(['order', ['date']]);
 });

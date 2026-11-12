@@ -72,3 +72,23 @@ export async function saveAttendance(records: AttendanceRecord[], teacherId: str
   if (error?.code === '23505') throw new AlreadyMarkedError();
   if (error) throw error;
 }
+
+export type DayRecord = { date: string; status: AttendanceStatus };
+
+// One student's attendance between two days (inclusive), oldest first. Parents only
+// get rows for their own children (database rules).
+export async function fetchStudentAttendance(
+  studentId: string,
+  from: string,
+  to: string,
+): Promise<DayRecord[]> {
+  const { data, error } = await supabase
+    .from('attendance')
+    .select('date, status')
+    .eq('student_id', studentId)
+    .gte('date', from)
+    .lte('date', to)
+    .order('date');
+  if (error) throw error;
+  return data;
+}

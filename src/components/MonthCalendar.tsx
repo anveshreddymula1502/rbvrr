@@ -25,6 +25,11 @@ type Props = {
   dots?: Record<string, string[]>;
   // Extra words for screen readers, e.g. "2 events".
   describeDay?: (date: string) => string | undefined;
+  // A filled background for some days, e.g. attendance status.
+  dayColors?: Record<string, { fill: string; text: string }>;
+  // Months before or after these cannot be reached with the arrows.
+  minMonth?: Date;
+  maxMonth?: Date;
 };
 
 // A plain month grid. Days of other months are left blank.
@@ -36,6 +41,9 @@ export function MonthCalendar({
   today,
   dots = {},
   describeDay,
+  dayColors = {},
+  minMonth,
+  maxMonth,
 }: Props) {
   const { colors } = useTheme();
   const first = startOfWeek(startOfMonth(month), WEEK);
@@ -50,6 +58,7 @@ export function MonthCalendar({
         <IconButton
           icon="chevron-left"
           onPress={() => onMonthChange(addMonths(month, -1))}
+          disabled={minMonth !== undefined && isSameMonth(month, minMonth)}
           accessibilityLabel="Previous month"
         />
         <Text variant="titleMedium" accessibilityRole="header">
@@ -58,6 +67,7 @@ export function MonthCalendar({
         <IconButton
           icon="chevron-right"
           onPress={() => onMonthChange(addMonths(month, 1))}
+          disabled={maxMonth !== undefined && isSameMonth(month, maxMonth)}
           accessibilityLabel="Next month"
         />
       </View>
@@ -82,6 +92,7 @@ export function MonthCalendar({
             const selected = date === selectedDate;
             const dayDots = dots[date] ?? [];
             const extra = describeDay?.(date);
+            const colored = dayColors[date];
             return (
               <Pressable
                 key={date}
@@ -94,11 +105,23 @@ export function MonthCalendar({
                 <View
                   style={[
                     styles.day,
-                    selected && { backgroundColor: colors.primary },
+                    colored && { backgroundColor: colored.fill },
+                    // A coloured day keeps its colour when selected and gets a ring instead.
+                    selected && !colored && { backgroundColor: colors.primary },
+                    selected && colored && { borderColor: colors.primary, borderWidth: 2 },
                     !selected && date === today && { borderColor: colors.primary, borderWidth: 1 },
                   ]}
                 >
-                  <Text style={{ color: selected ? colors.onPrimary : colors.onSurface }}>
+                  <Text
+                    style={{
+                      color: colored
+                        ? colored.text
+                        : selected
+                          ? colors.onPrimary
+                          : colors.onSurface,
+                      fontWeight: colored ? '600' : '400',
+                    }}
+                  >
                     {format(d, 'd')}
                   </Text>
                 </View>

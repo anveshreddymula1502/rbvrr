@@ -55,3 +55,12 @@ export const lightColors: Colors = {
   onSurfaceDisabled: 'rgba(22, 24, 29, 0.38)',
   backdrop: 'rgba(22, 24, 29, 0.4)',
 };
+
+// Attendance calendar: a soft fill for the day and a darker colour for its number,
+// chosen so the number stays readable (contrast above 4.5:1 on its fill).
+export const attendanceColors = {
+  present: { fill: '#D9F2E1', text: '#17652F' }, // green
+  absent: { fill: lightColors.errorContainer, text: lightColors.error }, // red
+  leave: { fill: '#FFF1C2', text: '#6E5200' }, // yellow
+  holiday: { fill: lightColors.surfaceVariant, text: lightColors.onSurfaceVariant }, // grey
+};

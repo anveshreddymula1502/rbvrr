@@ -52,3 +52,21 @@ test('days with events are described for screen readers', async () => {
   });
   expect(screen.getByLabelText("14 November 2026, Children's Day")).toBeTruthy();
 });
+
+test('arrows stop at the first and last month allowed', async () => {
+  await renderCalendar({ minMonth: new Date(2026, 5, 1), maxMonth: new Date(2026, 10, 1) });
+  expect(screen.getByLabelText('Next month').props.accessibilityState.disabled).toBe(true);
+  expect(screen.getByLabelText('Previous month').props.accessibilityState.disabled).toBe(false);
+});
+
+test('coloured days get their fill, and keep it when selected', async () => {
+  await renderCalendar({
+    dayColors: {
+      '2026-11-10': { fill: '#D9F2E1', text: '#17652F' },
+      '2026-11-11': { fill: '#FDECEA', text: '#B3261E' },
+    },
+  });
+  expect(screen.getByText('10')).toHaveStyle({ color: '#17652F' });
+  // 11 is selected and absent: still red, with a ring instead of the blue fill.
+  expect(screen.getByText('11')).toHaveStyle({ color: '#B3261E' });
+});

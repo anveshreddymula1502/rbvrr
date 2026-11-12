@@ -2,7 +2,7 @@ import { MD3LightTheme, type MD3Theme } from 'react-native-paper';
 
 import { lightColors } from './colors';
 
-export { brand } from './colors';
+export { attendanceColors, brand } from './colors';
 
 export const lightTheme: MD3Theme = { ...MD3LightTheme, colors: lightColors };
 

@@ -173,20 +173,36 @@ from (values
 ) as g (title, days_ago)
 where h.title = g.title;
 
--- Last five days of attendance for Class 5-A, Rahul absent two days ago.
+-- Attendance for Class 5-A and 10-A on every school day from 1 June (start of the school
+-- year) to yesterday: not Sundays, not the holidays below. Today is left unmarked for
+-- the teacher demo. A few absences (Rahul two days ago, others spread over the year)
+-- and one old Leave for Arjun.
 insert into public.attendance (student_id, date, status, marked_by)
 select s.id, d::date,
-  case when s.id = '5d000000-0000-0000-0000-000000000005' and d::date = current_date - 2
-    then 'absent' else 'present' end::public.attendance_status,
-  '00000000-0000-0000-0000-000000000011'
-from public.students s, generate_series(current_date - 5, current_date - 1, interval '1 day') as d
-where s.class_id = 'c0000000-0000-0000-0000-000000000008';
+  case
+    when s.id = '5d000000-0000-0000-0000-000000000005' and d::date = current_date - 2 then 'absent'
+    when s.id = '5d000000-0000-0000-0000-000000000001' and d::date = current_date - 30 then 'leave'
+    when (extract(doy from d)::int + s.roll_no * 7) % 19 = 0 then 'absent'
+    else 'present'
+  end::public.attendance_status,
+  c.class_teacher_id
+from public.students s
+join public.classes c on c.id = s.class_id
+cross join generate_series(
+  make_date(extract(year from current_date - interval '5 months')::int, 6, 1),
+  current_date - 1, interval '1 day') as d
+where s.class_id in ('c0000000-0000-0000-0000-000000000008', 'c0000000-0000-0000-0000-000000000013')
+  and extract(isodow from d) <> 7
+  and not (d::date between current_date - 40 and current_date - 36)  -- Dussehra holidays
+  and not (d::date between current_date - 14 and current_date - 12); -- Diwali holidays
 
 insert into public.events (title, description, start_date, end_date, type) values
   ('Parent-teacher meeting', 'Meet class teachers between 10 am and 1 pm.', current_date + 7, current_date + 7, 'ptm'),
   ('Children''s Day celebrations', 'Cultural programme in the school ground.', current_date + 3, current_date + 3, 'event'),
   ('Half-yearly exams', 'Timetable will be shared in a notice.', current_date + 20, current_date + 28, 'exam'),
-  ('Sankranti holidays', 'School closed.', current_date + 60, current_date + 64, 'holiday');
+  ('Sankranti holidays', 'School closed.', current_date + 60, current_date + 64, 'holiday'),
+  ('Dussehra holidays', 'School closed.', current_date - 40, current_date - 36, 'holiday'),
+  ('Diwali holidays', 'School closed.', current_date - 14, current_date - 12, 'holiday');
 
 insert into public.timetables (class_id, day_of_week, period, subject_id, start_time, end_time) values
   ('c0000000-0000-0000-0000-000000000008', 1, 1, '5b000000-0000-0000-0000-000000000501', '09:00', '09:45'),
