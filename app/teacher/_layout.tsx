@@ -8,7 +8,10 @@ export default function TeacherLayout() {
   const { colors } = useTheme();
   return (
     <RoleGate home="/teacher">
-      <Stack screenOptions={headerOptions(colors)} />
+      <Stack screenOptions={headerOptions(colors)}>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="profile" options={{ title: 'My profile' }} />
+      </Stack>
     </RoleGate>
   );
 }

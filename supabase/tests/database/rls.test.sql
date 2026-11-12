@@ -2,7 +2,7 @@
 -- Uses the demo data from supabase/seed.sql and pretends to be each user in turn.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(39);
+select plan(41);
 
 create function pg_temp.login_as(p_user uuid) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', p_user, 'role', 'authenticated')::text, true);
@@ -110,13 +110,25 @@ select is(
 -- ---------------------------------------------------------------------------
 select pg_temp.login_as('00000000-0000-0000-0000-000000000011');
 
-select is((select count(*)::int from public.students), 6, 'teacher sees students of classes they teach');
+select is((select count(*)::int from public.students), 36, 'teacher sees students of classes they teach');
 select is((select count(*)::int from public.profiles), 1, 'teacher cannot read other people''s phone numbers');
 select is((select count(*)::int from public.fee_payments), 0, 'teachers cannot see fee payments');
 select lives_ok(
   $$ insert into public.attendance (student_id, date, status, marked_by)
      values ('5d000000-0000-0000-0000-000000000001', public.today_ist(), 'present', auth.uid()) $$,
   'class teacher can mark attendance for their class'
+);
+-- The app saves a whole class at once and saves again to correct a day.
+select lives_ok(
+  $$ insert into public.attendance (student_id, date, status, marked_by)
+     values ('5d000000-0000-0000-0000-000000000001', public.today_ist(), 'absent', auth.uid())
+     on conflict (student_id, date) do update set status = excluded.status, marked_by = excluded.marked_by $$,
+  'class teacher can save the same day again'
+);
+select is(
+  (select status::text from public.attendance
+   where student_id = '5d000000-0000-0000-0000-000000000001' and date = public.today_ist()),
+  'absent', 'saving again changes the day instead of adding a second row'
 );
 select throws_ok(
   $$ insert into public.attendance (student_id, date, status, marked_by)
@@ -160,7 +172,7 @@ select is(
 -- ---------------------------------------------------------------------------
 set local role authenticated;
 select pg_temp.login_as('00000000-0000-0000-0000-000000000001');
-select is((select count(*)::int from public.students), 8, 'admin sees every student');
+select is((select count(*)::int from public.students), 38, 'admin sees every student');
 select lives_ok(
   $$ select public.confirm_fee_claim((select id from public.fee_payment_claims where utr = '612345678901')) $$,
   'admin can confirm a pending claim'

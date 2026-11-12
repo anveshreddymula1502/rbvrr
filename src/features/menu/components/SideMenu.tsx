@@ -28,26 +28,18 @@ import { useMyProfile, useSignOut } from '@/features/auth/hooks';
 import { useSchool } from '@/features/school/hooks';
 import { schoolLogo } from '@/theme';
 
-// Every parent feature, in the same order as the tab bar, then the extra screens.
-export const PARENT_MENU: { title: string; icon: string; href: string }[] = [
-  { title: 'Home', icon: 'home-outline', href: '/parent' },
-  { title: 'Calendar', icon: 'calendar-blank-outline', href: '/parent/calendar' },
-  { title: 'Fees', icon: 'wallet-outline', href: '/parent/fees' },
-  { title: 'Homework', icon: 'book-open-outline', href: '/parent/homework' },
-  { title: 'Notices', icon: 'bell-outline', href: '/parent/notices' },
-  { title: 'Attendance', icon: 'calendar-check-outline', href: '/parent/attendance' },
-  { title: 'Timetable', icon: 'timetable', href: '/parent/timetable' },
-  { title: 'Results', icon: 'chart-box-outline', href: '/parent/results' },
-];
+import type { MenuItem } from '../items';
 
 type Props = {
+  items: MenuItem[];
+  profileHref: string;
   visible: boolean;
   onDismiss: () => void;
 };
 
 // The ☰ menu: a navigation drawer that slides in from the left, leaving part of the
-// page visible. School logo, the parent (tap for profile), every feature, sign out.
-export function SideMenu({ visible, onDismiss }: Props) {
+// page visible. School logo, the user (tap for profile), every feature, sign out.
+export function SideMenu({ items, profileHref, visible, onDismiss }: Props) {
   const { colors } = useTheme();
   const { top, bottom } = useSafeAreaInsets();
   const { width: screenWidth } = useWindowDimensions();
@@ -112,7 +104,7 @@ export function SideMenu({ visible, onDismiss }: Props) {
           </View>
 
           <Pressable
-            onPress={() => go('/parent/profile')}
+            onPress={() => go(profileHref)}
             accessibilityRole="button"
             accessibilityLabel={`${profile?.full_name ?? 'Your'} profile`}
             style={({ pressed }) => [
@@ -136,7 +128,7 @@ export function SideMenu({ visible, onDismiss }: Props) {
           </Pressable>
 
           <ScrollView style={styles.grow} contentContainerStyle={styles.items}>
-            {PARENT_MENU.map((item) => (
+            {items.map((item) => (
               <Drawer.Item
                 key={item.href}
                 label={item.title}

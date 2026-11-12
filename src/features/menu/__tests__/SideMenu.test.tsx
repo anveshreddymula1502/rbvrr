@@ -5,6 +5,7 @@ import { PaperProvider } from 'react-native-paper';
 import { lightTheme } from '@/theme';
 
 import { SideMenu } from '../components/SideMenu';
+import { PARENT_MENU } from '../items';
 
 jest.mock('expo-router', () => ({
   router: { navigate: jest.fn() },
@@ -24,7 +25,12 @@ const onDismiss = jest.fn();
 async function renderMenu(visible = true) {
   await render(
     <PaperProvider theme={lightTheme}>
-      <SideMenu visible={visible} onDismiss={onDismiss} />
+      <SideMenu
+        items={PARENT_MENU}
+        profileHref="/parent/profile"
+        visible={visible}
+        onDismiss={onDismiss}
+      />
     </PaperProvider>,
   );
 }

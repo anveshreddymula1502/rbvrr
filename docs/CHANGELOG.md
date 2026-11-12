@@ -38,3 +38,5 @@
 - 2026-11-12: Added docs/alumni-plan.md (alumni view, onboarding, mixed families) for later.
 - 2026-11-12: Home attendance and fees cards get the same icon boxes as the other Home cards (calendar by status; wallet, red when overdue).
 - 2026-11-12: End of day: docs/STATUS.md 'Pick up here' section (what is done, next steps, phone checks, how to restart).
+- 2026-11-12: Teacher area (step 3.1): tabs Home, Attendance, Homework/Notices/Marks (coming soon) and the ☰ side menu. Home shows today's attendance task per own class, homework posted today and every class taught. Attendance register for class teachers: last 7 days, everyone Present by default, tap for Absent, long-press for Leave, All present, counts, confirm before saving, re-saving corrects the day, changes kept if saving fails, asks before discarding unsaved changes.
+- 2026-11-12: Demo data: 15 more students each in Class 5-A and 10-A (roll numbers 4 to 18). RLS test for re-saving a day. Shared tab bar options (src/theme/tabs.tsx); side menu lists moved to src/features/menu/items.ts.
