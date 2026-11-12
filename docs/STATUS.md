@@ -3,12 +3,12 @@
 Where the build stands against [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 Updated at the end of every step. Day-by-day detail is in [CHANGELOG.md](CHANGELOG.md).
 
-**Last updated:** 2026-11-12 · **Current phase:** 3 – Teacher tools · **Next step:** 3.3
+**Last updated:** 2026-11-12 · **Current phase:** 3 – Teacher tools · **Next step:** 3.4
 
 ## Pick up here
 
-**Where we stopped (2026-11-12):** the **parent app is complete and polished** (pushed), and
-**step 3.1 teacher home + attendance marking is done** (commit `71ef538`, not pushed yet).
+**Where we stopped (2026-11-12):** the **parent app is complete and polished**, and teacher
+steps **3.1–3.3 are done** (3.3 homework and notices: commit `6f6ba00`, not pushed yet).
 
 - Login + OTP (blue school band, 6 code boxes, auto-verify), always-light white theme, logo with
   white centre, white splash.
@@ -20,7 +20,7 @@ Updated at the end of every step. Day-by-day detail is in [CHANGELOG.md](CHANGEL
 - Fees (step 6.1, parent side): per-term statement, receipts, UPI "Pay now" (choose amount →
   review → UPI app → UTR → office confirms; see [fees.md](fees.md)).
 - Homework as a week-strip diary; Notices with Unread (default) / All / General / Class.
-- Teacher (3.1): tabs Home · Attendance · Homework · Notices · Marks (last three "coming soon"),
+- Teacher (3.1): tabs Home · Attendance · Homework · Notices · Marks (Marks "coming soon"),
   ☰ menu. Home: "Mark attendance for Class 5-A" until saved, then the totals; homework posted
   today; classes taught. Attendance register: "Marking attendance for Class 5-A" with Change
   (every class the teacher teaches), last 7 days, P / A buttons per student (Present by
@@ -28,8 +28,12 @@ Updated at the end of every step. Day-by-day detail is in [CHANGELOG.md](CHANGEL
 - Teacher Home (redesigned): greeting + date in the header; "TODAY" checklist with a progress
   bar (attendance per own class, leave requests to review; homework posted shown as info);
   "MY CLASSES" as two-column tiles (role, students, today's attendance, quick actions:
-  attendance; homework/notice disabled until 3.3); tapping a tile opens the class sheet.
+  attendance, homework, notice); tapping a tile opens the class sheet.
   Teacher profile lists "What I teach".
+- Teacher homework and notices (3.3): Homework tab by day given, form with class + subject,
+  due date, one attachment (file/camera/photo, 5 MB), edit and delete; Notices tab
+  (All / Posted by me), notices to a class the teacher teaches; tiles and the class sheet open
+  the forms with the class already chosen.
 - Parent Attendance (3.2, ☰ menu or tap Home's attendance card): this month's and this school
   year's % (from 1 June), month calendar green/red/yellow/grey (holidays from events), day
   details on tap, list of absences in the month; child switcher in the header.
@@ -40,11 +44,9 @@ Updated at the end of every step. Day-by-day detail is in [CHANGELOG.md](CHANGEL
 - Alumni: **planned only** in [alumni-plan.md](alumni-plan.md).
 
 **Next, in this order:**
-1. **3.3–3.4** Teacher posting homework/notices (wire the class sheet's disabled buttons to
-   open the form with class and subject chosen) (homework is shown by the day it was *given*;
-   Home's "Homework posted today" will then count up), marks and results.
-3. **4.1** Admin panel — also unlocks fee entry, UPI claim review, alumni approvals.
-4. Alumni (Phases A–D of [alumni-plan.md](alumni-plan.md)) whenever the developer asks.
+1. **3.4** Marks entry and results (the Marks tab is still a placeholder).
+2. **4.1** Admin panel — also unlocks fee entry, UPI claim review, alumni approvals.
+3. Alumni (Phases A–D of [alumni-plan.md](alumni-plan.md)) whenever the developer asks.
 
 **Still to check on a real phone** (cannot be tested in a browser): the login keyboard (header
 shrinks, field stays visible), dragging the sheets down to close, "Pay with UPI app" opening a
@@ -102,7 +104,7 @@ icon and white splash only show in an EAS build, not in Expo Go.
 | --- | --- | --- | --- |
 | 3.1 Teacher home and attendance marking | ✅ | `71ef538` | Teacher tabs + ☰ menu; Home tasks; register for the last 7 days with a class switcher (all classes taught), P / A buttons, confirm, saved days locked. Migrations `20261112000004` (any teacher of a class marks it) and `20261112000005` (teachers cannot change a saved day). Homework/Notices/Marks tabs are placeholders |
 | 3.2 Parent attendance view | ✅ | `d7c773b` | Month and school-year %, coloured month calendar, absences list; demo data has a school year of attendance |
-| 3.3 Post homework and notices | ⬜ | | |
+| 3.3 Post homework and notices | ✅ | `6f6ba00` | Homework and Notices tabs with post / edit / delete; one attachment (file, camera or photo, 5 MB); notices only to classes the teacher teaches (school-wide stays with the office); forms open from class tiles and the class sheet; checked on a phone |
 | 3.4 Marks entry and results | ⬜ | | |
 
 ### Phase 4 – Admin panel and push notifications
