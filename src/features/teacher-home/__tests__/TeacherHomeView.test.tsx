@@ -75,34 +75,81 @@ async function renderHome() {
   );
 }
 
-test('shows attendance still to mark, homework posted today and every class', async () => {
+test('today checklist: attendance to mark, leave, homework, with progress', async () => {
+  (fetchClassLeaves as jest.Mock).mockResolvedValue([
+    { id: 'l1', status: 'pending' },
+    { id: 'l2', status: 'approved' },
+  ]);
   await renderHome();
-  expect(await screen.findByText('Mark attendance for Class 5-A')).toBeTruthy();
-  expect(await screen.findByText('2 homework items')).toBeTruthy();
-  expect(screen.getByText('Class teacher: You · You teach Mathematics, Telugu')).toBeTruthy();
-  expect(screen.getByText('Class teacher: P. Ramesh · You teach Mathematics')).toBeTruthy();
-  // Only the class teacher's own class has an attendance task.
-  expect(screen.queryByText(/attendance for Class 10-A/)).toBeNull();
+  expect(await screen.findByLabelText('To do: Mark attendance · Class 5-A')).toBeTruthy();
+  expect(await screen.findByLabelText('To do: 1 leave request to review')).toBeTruthy();
+  expect(await screen.findByLabelText('Done: Homework posted · 2 items')).toBeTruthy();
+  expect(screen.getByText('0 of 2 done')).toBeTruthy();
+  // Leave is asked for only the classes this teacher is class teacher of.
+  expect(fetchClassLeaves).toHaveBeenCalledWith(['c5'], '2026-11-12');
 });
 
-test('tapping the task opens the register on that class and today', async () => {
+test('checklist rows open the register and the leave requests', async () => {
+  (fetchClassLeaves as jest.Mock).mockResolvedValue([{ id: 'l1', status: 'pending' }]);
   await renderHome();
-  await fireEvent.press(await screen.findByText('Mark attendance for Class 5-A'));
+  await fireEvent.press(await screen.findByLabelText('To do: Mark attendance · Class 5-A'));
   expect(router.navigate).toHaveBeenCalledWith({
     pathname: '/teacher/attendance',
     params: expect.objectContaining({ classId: 'c5', date: '2026-11-12' }),
   });
+  await fireEvent.press(await screen.findByLabelText('To do: 1 leave request to review'));
+  expect(router.navigate).toHaveBeenCalledWith('/teacher/leave');
 });
 
-test('once marked, the task shows today’s totals', async () => {
+test('marked attendance and no waiting leave tick off: all done', async () => {
   (fetchClassAttendance as jest.Mock).mockResolvedValue([
     { studentId: 's1', date: '2026-11-12', status: 'present' },
     { studentId: 's2', date: '2026-11-12', status: 'absent' },
-    { studentId: 's1', date: '2026-11-11', status: 'absent' },
   ]);
   await renderHome();
-  expect(await screen.findByText('Class 5-A attendance marked')).toBeTruthy();
-  expect(screen.getByText('1 present, 1 absent')).toBeTruthy();
+  expect(
+    await screen.findByLabelText('Done: Attendance marked · Class 5-A, 1 present, 1 absent'),
+  ).toBeTruthy();
+  expect(await screen.findByLabelText('Done: No leave requests waiting')).toBeTruthy();
+  expect(await screen.findByText('All done')).toBeTruthy();
+});
+
+test('class tiles show role, size and today’s attendance', async () => {
+  (fetchClassAttendance as jest.Mock).mockImplementation(async (classId: string) =>
+    classId === 'c10'
+      ? [
+          { studentId: 's1', date: '2026-11-12', status: 'present' },
+          { studentId: 's2', date: '2026-11-12', status: 'absent' },
+        ]
+      : [],
+  );
+  await renderHome();
+  expect(await screen.findByText('Class teacher')).toBeTruthy();
+  expect(screen.getByText('Mathematics')).toBeTruthy();
+  expect((await screen.findAllByText('2 students')).length).toBe(2);
+  expect(await screen.findByText('Not marked')).toBeTruthy();
+  expect(await screen.findByText('Marked · 1/2')).toBeTruthy();
+});
+
+test('tile actions: attendance opens the register; homework and notice are coming soon', async () => {
+  await renderHome();
+  await fireEvent.press(await screen.findByLabelText('Attendance, Class 10-A'));
+  expect(router.navigate).toHaveBeenCalledWith({
+    pathname: '/teacher/attendance',
+    params: expect.objectContaining({ classId: 'c10' }),
+  });
+  expect(
+    screen.getByLabelText('Post homework, Class 10-A, coming soon').props.accessibilityState
+      .disabled,
+  ).toBe(true);
+});
+
+test('tapping a tile opens the class sheet', async () => {
+  await renderHome();
+  await fireEvent.press(await screen.findByLabelText(/^Class 10-A, Mathematics, attendance/));
+  expect(await screen.findByText('Class teacher: P. Ramesh · 2 students')).toBeTruthy();
+  expect(screen.getByText('Mark attendance for Class 10-A')).toBeTruthy();
+  expect(screen.getByText('Post Mathematics homework')).toBeTruthy();
 });
 
 test('a teacher with no classes is told the office assigns them', async () => {
@@ -115,58 +162,4 @@ test('an error offers a retry', async () => {
   (fetchTeachingClasses as jest.Mock).mockRejectedValue(new Error('offline'));
   await renderHome();
   expect(await screen.findByText('Could not load your classes.')).toBeTruthy();
-});
-
-test('tapping a class opens its actions', async () => {
-  await renderHome();
-  await fireEvent.press(
-    await screen.findByLabelText('Class 10-A, Class teacher: P. Ramesh · You teach Mathematics'),
-  );
-  expect(await screen.findByText('Class teacher: P. Ramesh · 2 students')).toBeTruthy();
-  // Not marked yet in 10-A: the sheet offers to mark it (as well as Home's 5-A task).
-  expect(screen.getByText('Mark attendance for Class 10-A')).toBeTruthy();
-  expect(screen.getByText('Post Mathematics homework')).toBeTruthy();
-  expect(screen.getByText('Add notice for Class 10-A')).toBeTruthy();
-
-  await fireEvent.press(screen.getByText('Mark attendance for Class 10-A'));
-  expect(router.navigate).toHaveBeenCalledWith({
-    pathname: '/teacher/attendance',
-    params: expect.objectContaining({ classId: 'c10', date: '2026-11-12' }),
-  });
-});
-
-test('a class with attendance saved today says so in its sheet', async () => {
-  (fetchClassAttendance as jest.Mock).mockImplementation(async (classId: string) =>
-    classId === 'c10'
-      ? [
-          { studentId: 's1', date: '2026-11-12', status: 'present' },
-          { studentId: 's2', date: '2026-11-12', status: 'absent' },
-        ]
-      : [],
-  );
-  await renderHome();
-  await fireEvent.press(
-    await screen.findByLabelText('Class 10-A, Class teacher: P. Ramesh · You teach Mathematics'),
-  );
-  expect(await screen.findByText('Class 10-A attendance marked')).toBeTruthy();
-  expect(screen.getByText('1 present, 1 absent')).toBeTruthy();
-});
-
-test('pending leave requests for the class teacher show as a task', async () => {
-  (fetchClassLeaves as jest.Mock).mockResolvedValue([
-    { id: 'l1', status: 'pending' },
-    { id: 'l2', status: 'pending' },
-    { id: 'l3', status: 'approved' },
-  ]);
-  await renderHome();
-  await fireEvent.press(await screen.findByText('2 leave requests to review'));
-  expect(router.navigate).toHaveBeenCalledWith('/teacher/leave');
-  // Asked only for the classes this teacher is class teacher of.
-  expect(fetchClassLeaves).toHaveBeenCalledWith(['c5'], '2026-11-12');
-});
-
-test('no task when nothing is waiting', async () => {
-  await renderHome();
-  await screen.findByText('Mark attendance for Class 5-A');
-  expect(screen.queryByText(/leave request/)).toBeNull();
 });

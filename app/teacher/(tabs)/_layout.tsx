@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SideMenu } from '@/features/menu/components/SideMenu';
 import { TEACHER_MENU } from '@/features/menu/items';
+import { TeacherGreeting } from '@/features/teacher-home/components/TeacherGreeting';
 import { headerOptions } from '@/theme/navigation';
 import { tabBarOptions, tabIcon } from '@/theme/tabs';
 
@@ -33,7 +34,12 @@ export default function TeacherTabsLayout() {
       >
         <Tabs.Screen
           name="index"
-          options={{ title: 'Home', tabBarIcon: tabIcon('home-outline', 'home') }}
+          options={{
+            title: 'Home',
+            // A greeting with today's date instead of the word "Home".
+            headerTitle: () => <TeacherGreeting />,
+            tabBarIcon: tabIcon('home-outline', 'home'),
+          }}
         />
         <Tabs.Screen
           name="attendance"

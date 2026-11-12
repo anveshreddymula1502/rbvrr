@@ -25,9 +25,11 @@ Updated at the end of every step. Day-by-day detail is in [CHANGELOG.md](CHANGEL
   today; classes taught. Attendance register: "Marking attendance for Class 5-A" with Change
   (every class the teacher teaches), last 7 days, P / A buttons per student (Present by
   default), All present, confirm sheet; once saved the day is locked (office corrects it).
-- Teacher Home "My classes": each class shows its class teacher and the teacher's subjects; tap
-  opens a class sheet (students, attendance today → register, "Post homework" per subject and
-  "Add notice", disabled until 3.3). Teacher profile lists "What I teach".
+- Teacher Home (redesigned): greeting + date in the header; "TODAY" checklist with a progress
+  bar (attendance per own class, leave requests to review; homework posted shown as info);
+  "MY CLASSES" as two-column tiles (role, students, today's attendance, quick actions:
+  attendance; homework/notice disabled until 3.3); tapping a tile opens the class sheet.
+  Teacher profile lists "What I teach".
 - Parent Attendance (3.2, ☰ menu or tap Home's attendance card): this month's and this school
   year's % (from 1 June), month calendar green/red/yellow/grey (holidays from events), day
   details on tap, list of absences in the month; child switcher in the header.
@@ -170,6 +172,7 @@ icon and white splash only show in an EAS build, not in Expo Go.
 | Approved leave is Absent (counts against the %), not the old Leave status | Developer's choice | 2026-11-12 |
 | Only the class teacher (or admin) decides leave and cancels a leave day, one day at a time; cancelling turns a saved Absent into Present (the one change to a saved day allowed from the app) | Developer's choice: disputes like "came to school despite leave" | 2026-11-12 |
 | Leave decisions have no push notification yet; parents see the result in the app | Push notifications come in step 4.3 | 2026-11-12 |
+| Teacher Home = greeting, "today" checklist that ticks off, class tiles with quick actions | Developer chose this of three directions (checklist / class-first cards / stats) | 2026-11-12 |
 | Unsaved attendance is kept while switching tabs and after a failed save, but not if the app is closed | Keeps it simple; the register is quick to redo | 2026-11-12 |
 | 15 more demo students each in Class 5-A and 10-A (no parent logins) | A 3-student class was too small to judge the register; developer's choice | 2026-11-12 |
 

@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import { useSession } from '@/features/auth/components/AuthProvider';
@@ -33,6 +33,29 @@ export function useClassAttendance(classId: string | null) {
     queryKey: ['class-attendance', classId, from, to],
     queryFn: () => fetchClassAttendance(classId!, from, to),
     enabled: !!classId,
+  });
+}
+
+// Today's saved attendance for several classes at once (teacher Home checklist), from
+// the same cache as useClassAttendance. classId -> the statuses saved today ([] = not
+// marked), or undefined while loading or after an error.
+export function useTodayAttendance(classIds: string[]) {
+  const days = markableDays(today());
+  const from = days[0];
+  const to = days[days.length - 1];
+  return useQueries({
+    queries: classIds.map((classId) => ({
+      queryKey: ['class-attendance', classId, from, to],
+      queryFn: () => fetchClassAttendance(classId, from, to),
+    })),
+    combine: (results) => {
+      const byClass: Record<string, AttendanceStatus[] | undefined> = {};
+      classIds.forEach((id, i) => {
+        const data = results[i].data;
+        byClass[id] = data ? data.filter((r) => r.date === to).map((r) => r.status) : undefined;
+      });
+      return byClass;
+    },
   });
 }
 
