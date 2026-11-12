@@ -3,12 +3,12 @@
 Where the build stands against [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 Updated at the end of every step. Day-by-day detail is in [CHANGELOG.md](CHANGELOG.md).
 
-**Last updated:** 2026-11-12 (end of day) · **Current phase:** 3 – Teacher tools · **Next step:** 3.1
+**Last updated:** 2026-11-12 · **Current phase:** 3 – Teacher tools · **Next step:** 3.2
 
 ## Pick up here
 
-**Where we stopped (2026-11-12):** the **parent app is complete and polished**, all pushed to
-GitHub (`main`, last commit `1dd8288`).
+**Where we stopped (2026-11-12):** the **parent app is complete and polished** (pushed), and
+**step 3.1 teacher home + attendance marking is done** (commit `71ef538`, not pushed yet).
 
 - Login + OTP (blue school band, 6 code boxes, auto-verify), always-light white theme, logo with
   white centre, white splash.
@@ -20,19 +20,23 @@ GitHub (`main`, last commit `1dd8288`).
 - Fees (step 6.1, parent side): per-term statement, receipts, UPI "Pay now" (choose amount →
   review → UPI app → UTR → office confirms; see [fees.md](fees.md)).
 - Homework as a week-strip diary; Notices with Unread (default) / All / General / Class.
+- Teacher (3.1): tabs Home · Attendance · Homework · Notices · Marks (last three "coming soon"),
+  ☰ menu. Home: "Mark attendance for Class 5-A" until saved, then the totals; homework posted
+  today; classes taught. Attendance register: last 7 days, Present by default, tap = Absent,
+  long-press = Leave, All present, confirm sheet, re-save corrects the day.
 - Alumni: **planned only** in [alumni-plan.md](alumni-plan.md).
 
 **Next, in this order:**
-1. **3.1** Teacher home and attendance marking (build in the same visual style: `Panel`,
-   `HomeRows`, `BottomSheet`, header switcher pattern, `headerOptions()`).
-2. **3.2–3.4** Parent attendance calendar (reuse `WeekStrip`/`MonthCalendar`), teacher posting
-   homework/notices (homework is shown by the day it was *given*), marks and results.
+1. **3.2** Parent attendance calendar (reuse `MonthCalendar`; holidays from events).
+2. **3.3–3.4** Teacher posting homework/notices (homework is shown by the day it was *given*;
+   Home's "Homework posted today" will then count up), marks and results.
 3. **4.1** Admin panel — also unlocks fee entry, UPI claim review, alumni approvals.
 4. Alumni (Phases A–D of [alumni-plan.md](alumni-plan.md)) whenever the developer asks.
 
 **Still to check on a real phone** (cannot be tested in a browser): the login keyboard (header
 shrinks, field stays visible), dragging the sheets down to close, "Pay with UPI app" opening a
-UPI app (the demo UPI ID is fake, so payment itself fails), the ☰ drawer slide-in. The new app
+UPI app (the demo UPI ID is fake, so payment itself fails), the ☰ drawer slide-in, long-press
+for Leave in the teacher's attendance list. The new app
 icon and white splash only show in an EAS build, not in Expo Go.
 
 **Restarting development:**
@@ -42,7 +46,8 @@ icon and white splash only show in an EAS build, not in Expo Go.
 3. Check `.env.local` still has this PC's Wi-Fi IP (`ipconfig`), then `npx expo start`; on the
    phone, Expo Go → `exp://<that IP>:8081`.
 4. Demo logins (code `123456`): parent `9000000021` (Arjun 5-A + Divya 10-A), admin `9000000001`
-   (web only), teachers `9000000011`, `9000000012`. See the README.
+   (web only), teachers `9000000011` (class teacher 5-A), `9000000012` (class teacher 10-A).
+   5-A and 10-A have 18 students each. See the README.
 
 ## Progress
 
@@ -51,7 +56,7 @@ icon and white splash only show in an EAS build, not in Expo Go.
 | 0. Groundwork (school approval, logo, data) | Partly done: logo received; written approval and real class/student data not yet |
 | 1. Foundation | ✅ Done |
 | 2. Parent features | ✅ Done |
-| 3. Teacher tools | ⬜ Not started |
+| 3. Teacher tools | 🔄 3.1 done |
 | 4. Admin panel + push | ⬜ Not started |
 | 5. Pilot and release | ⬜ Not started |
 | 6. Phase 2 features | 🔄 Fees (parent side) done early, at the developer's request |
@@ -82,7 +87,7 @@ icon and white splash only show in an EAS build, not in Expo Go.
 
 | Step | | Commit | Notes |
 | --- | --- | --- | --- |
-| 3.1 Teacher home and attendance marking | ⬜ | | |
+| 3.1 Teacher home and attendance marking | ✅ | `71ef538` | Teacher tabs + ☰ menu; Home tasks; register for the last 7 days, Present by default, tap Absent, long-press Leave, confirm, upsert. Homework/Notices/Marks tabs are placeholders |
 | 3.2 Parent attendance view | ⬜ | | Reuse `MonthCalendar` |
 | 3.3 Post homework and notices | ⬜ | | |
 | 3.4 Marks entry and results | ⬜ | | |
@@ -142,6 +147,10 @@ icon and white splash only show in an EAS build, not in Expo Go.
 | The app is always light (white) and ignores the phone's dark mode; the dark colour set was removed | Developer's request; keeps one consistent look with the logo | 2026-11-12 |
 | The logo's cream inner field was turned white (blue and gold unchanged) and all icons regenerated; the original is `assets/logo-original.png` | Matches the white app | 2026-11-12 |
 | Switching child opens a small menu; one-child families see their child's name and class without ▾ | Old chip row took a quarter of the screen; developer chose the dropdown | 2026-11-12 |
+
+| Teachers mark or correct attendance for today and the 6 days before only; older corrections go through the office (admin panel) | Same week window as the homework diary; developer's choice | 2026-11-12 |
+| Unsaved attendance is kept while switching tabs and after a failed save, but not if the app is closed | Keeps it simple; the register is quick to redo | 2026-11-12 |
+| 15 more demo students each in Class 5-A and 10-A (no parent logins) | A 3-student class was too small to judge the register; developer's choice | 2026-11-12 |
 
 ## Libraries added beyond the plan
 
