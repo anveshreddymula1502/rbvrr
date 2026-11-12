@@ -49,17 +49,26 @@ export async function fetchClassAttendance(
   return data.map((a) => ({ studentId: a.student_id, date: a.date, status: a.status }));
 }
 
-// Saves a whole class for one day. Saving the same day again changes those rows
-// (one row per student per day), so a teacher can correct a mistake.
+// Thrown when the day was already saved (for example by another teacher of the class).
+export class AlreadyMarkedError extends Error {
+  constructor() {
+    super('Attendance for this day has already been saved.');
+    this.name = 'AlreadyMarkedError';
+  }
+}
+
+// Saves a whole class for one day. A saved day is locked: the database refuses a second
+// save (one row per student per day, and teachers may not update rows). Only the office
+// can correct it.
 export async function saveAttendance(records: AttendanceRecord[], teacherId: string) {
-  const { error } = await supabase.from('attendance').upsert(
+  const { error } = await supabase.from('attendance').insert(
     records.map((r) => ({
       student_id: r.studentId,
       date: r.date,
       status: r.status,
       marked_by: teacherId,
     })),
-    { onConflict: 'student_id,date' },
   );
+  if (error?.code === '23505') throw new AlreadyMarkedError();
   if (error) throw error;
 }

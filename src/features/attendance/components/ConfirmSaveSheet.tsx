@@ -47,6 +47,9 @@ export function ConfirmSaveSheet({
           {onLeave.join(', ')}
         </Text>
       ) : null}
+      <Text variant="bodySmall" style={{ color: colors.onSurfaceVariant }}>
+        Once saved, this attendance cannot be changed.
+      </Text>
       <View style={styles.buttons}>
         <Button mode="outlined" onPress={onDismiss} style={styles.grow}>
           Cancel

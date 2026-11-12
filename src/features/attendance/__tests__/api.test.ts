@@ -1,7 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import { mockQuery } from '@/test/mockQuery';
 
-import { fetchClassAttendance, fetchRoster, saveAttendance } from '../api';
+import { AlreadyMarkedError, fetchClassAttendance, fetchRoster, saveAttendance } from '../api';
 
 test('fetchRoster lists current students by roll number', async () => {
   const q = mockQuery({
@@ -31,29 +31,37 @@ test('fetchClassAttendance filters by class and date range', async () => {
   expect(q.calls).toContainEqual(['lte', ['date', '2026-11-12']]);
 });
 
-test('saveAttendance upserts one row per student and day, marked by the teacher', async () => {
+test('saveAttendance inserts one row per student for the day, marked by the teacher', async () => {
   const q = mockQuery({ data: null, error: null });
   (supabase.from as jest.Mock).mockReturnValue(q.query);
 
   await saveAttendance(
     [
       { studentId: 's1', date: '2026-11-12', status: 'present' },
-      { studentId: 's2', date: '2026-11-12', status: 'leave' },
+      { studentId: 's2', date: '2026-11-12', status: 'absent' },
     ],
     't1',
   );
 
   expect(supabase.from).toHaveBeenCalledWith('attendance');
   expect(q.calls).toContainEqual([
-    'upsert',
+    'insert',
     [
       [
         { student_id: 's1', date: '2026-11-12', status: 'present', marked_by: 't1' },
-        { student_id: 's2', date: '2026-11-12', status: 'leave', marked_by: 't1' },
+        { student_id: 's2', date: '2026-11-12', status: 'absent', marked_by: 't1' },
       ],
-      { onConflict: 'student_id,date' },
     ],
   ]);
+});
+
+test('a day that is already saved cannot be saved again', async () => {
+  (supabase.from as jest.Mock).mockReturnValue(
+    mockQuery({ data: null, error: { code: '23505', message: 'duplicate key' } }).query,
+  );
+  await expect(
+    saveAttendance([{ studentId: 's1', date: '2026-11-12', status: 'absent' }], 't1'),
+  ).rejects.toBeInstanceOf(AlreadyMarkedError);
 });
 
 test('a failed save is passed on so the screen can keep the changes', async () => {

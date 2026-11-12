@@ -36,6 +36,8 @@ export function RosterRow({ student, status, disabled, onMark }: Props) {
       </View>
       {options.map((option) => {
         const chosen = status === option.value;
+        // When locked, the choice that was not made fades out.
+        const idle = disabled && !chosen ? colors.outlineVariant : null;
         return (
           <Pressable
             key={option.value}
@@ -47,13 +49,16 @@ export function RosterRow({ student, status, disabled, onMark }: Props) {
             hitSlop={4}
             style={[
               styles.button,
-              { borderColor: chosen ? option.color : colors.outline },
+              { borderColor: chosen ? option.color : (idle ?? colors.outline) },
               chosen && { backgroundColor: option.color },
             ]}
           >
             <Text
               variant="titleMedium"
-              style={[styles.letter, { color: chosen ? option.on : colors.onSurfaceVariant }]}
+              style={[
+                styles.letter,
+                { color: chosen ? option.on : (idle ?? colors.onSurfaceVariant) },
+              ]}
             >
               {option.letter}
             </Text>

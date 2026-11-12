@@ -118,17 +118,18 @@ select lives_ok(
      values ('5d000000-0000-0000-0000-000000000001', public.today_ist(), 'present', auth.uid()) $$,
   'class teacher can mark attendance for their class'
 );
--- The app saves a whole class at once and saves again to correct a day.
-select lives_ok(
+-- Once saved, a day is locked for teachers; only the office can change it.
+select throws_ok(
   $$ insert into public.attendance (student_id, date, status, marked_by)
-     values ('5d000000-0000-0000-0000-000000000001', public.today_ist(), 'absent', auth.uid())
-     on conflict (student_id, date) do update set status = excluded.status, marked_by = excluded.marked_by $$,
-  'class teacher can save the same day again'
+     values ('5d000000-0000-0000-0000-000000000001', public.today_ist(), 'absent', auth.uid()) $$,
+  '23505', null, 'saving a day again is refused'
 );
+update public.attendance set status = 'absent'
+  where student_id = '5d000000-0000-0000-0000-000000000001' and date = public.today_ist();
 select is(
   (select status::text from public.attendance
    where student_id = '5d000000-0000-0000-0000-000000000001' and date = public.today_ist()),
-  'absent', 'saving again changes the day instead of adding a second row'
+  'present', 'teacher cannot change attendance once saved'
 );
 select lives_ok(
   $$ insert into public.attendance (student_id, date, status, marked_by)

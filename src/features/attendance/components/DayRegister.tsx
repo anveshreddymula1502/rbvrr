@@ -8,7 +8,7 @@ import { ErrorView } from '@/components/ErrorView';
 import { LoadingView } from '@/components/LoadingView';
 import { parseDate } from '@/lib/dates';
 
-import type { ClassInfo } from '../api';
+import { AlreadyMarkedError, type ClassInfo } from '../api';
 import { useAttendanceDraft, useClassAttendance, useRoster, useSaveAttendance } from '../hooks';
 import { countStatuses, savedOn } from '../marking';
 import { AttendanceSummaryBar } from './AttendanceSummaryBar';
@@ -23,6 +23,7 @@ type Props = {
 
 // The register for one class on one day. Unsaved changes live here, so they stay on
 // screen if saving fails; the parent remounts this for another class or day.
+// Once the day is saved it is locked: shown read-only, corrections only by the office.
 export function DayRegister({ classInfo, date, onChangesChange }: Props) {
   const roster = useRoster(classInfo.id);
   const attendance = useClassAttendance(classInfo.id);
@@ -31,8 +32,10 @@ export function DayRegister({ classInfo, date, onChangesChange }: Props) {
   const students = useMemo(() => roster.data ?? [], [roster.data]);
   const draft = useAttendanceDraft(students, saved);
   const [confirming, setConfirming] = useState(false);
+  const locked = Object.keys(saved).length > 0;
+  const hasChanges = !locked && draft.hasChanges;
 
-  useEffect(() => onChangesChange(draft.hasChanges), [draft.hasChanges, onChangesChange]);
+  useEffect(() => onChangesChange(hasChanges), [hasChanges, onChangesChange]);
 
   if (roster.isPending || attendance.isPending) return <LoadingView />;
   if (roster.isError || attendance.isError) {
@@ -50,9 +53,9 @@ export function DayRegister({ classInfo, date, onChangesChange }: Props) {
     return <EmptyState icon="account-group-outline" message="No students in this class yet." />;
   }
 
-  const statuses = students.map((s) => ({ student: s, status: draft.statusOf(s.id) }));
+  const statusOf = (id: string) => (locked ? (saved[id] ?? 'present') : draft.statusOf(id));
+  const statuses = students.map((s) => ({ student: s, status: statusOf(s.id) }));
   const counts = countStatuses(statuses.map((s) => s.status));
-  const isMarked = Object.keys(saved).length > 0;
   const namesWith = (status: string) =>
     statuses.filter((s) => s.status === status).map((s) => s.student.fullName);
 
@@ -76,19 +79,18 @@ export function DayRegister({ classInfo, date, onChangesChange }: Props) {
         renderItem={({ item }) => (
           <RosterRow
             student={item}
-            status={draft.statusOf(item.id)}
-            disabled={save.isPending}
+            status={statusOf(item.id)}
+            disabled={locked || save.isPending}
             onMark={draft.mark}
           />
         )}
       />
       <AttendanceSummaryBar
         counts={counts}
-        state={draft.hasChanges ? 'changed' : isMarked ? 'saved' : 'not-marked'}
+        state={locked ? 'locked' : hasChanges ? 'changed' : 'not-marked'}
         saving={save.isPending}
-        failed={save.isError}
-        // A day not marked yet can be saved as it is (everyone present).
-        canSave={draft.hasChanges || !isMarked}
+        failed={save.isError && !locked}
+        savedByOther={save.error instanceof AlreadyMarkedError}
         onMarkAllPresent={draft.markAllPresent}
         onSave={() => setConfirming(true)}
       />

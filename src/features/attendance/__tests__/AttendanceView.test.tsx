@@ -5,7 +5,13 @@ import { PaperProvider } from 'react-native-paper';
 import { fetchTeachingClasses } from '@/features/teacher-home/api';
 import { lightTheme } from '@/theme';
 
-import { fetchClassAttendance, fetchRoster, saveAttendance, type AttendanceRecord } from '../api';
+import {
+  AlreadyMarkedError,
+  fetchClassAttendance,
+  fetchRoster,
+  saveAttendance,
+  type AttendanceRecord,
+} from '../api';
 import { AttendanceView } from '../components/AttendanceView';
 
 jest.mock('expo-router', () => ({ useLocalSearchParams: () => ({}) }));
@@ -22,6 +28,7 @@ jest.mock('@/lib/dates', () => ({
 }));
 jest.mock('@/features/teacher-home/api', () => ({ fetchTeachingClasses: jest.fn() }));
 jest.mock('../api', () => ({
+  ...jest.requireActual('../api'),
   fetchRoster: jest.fn(),
   fetchClassAttendance: jest.fn(),
   saveAttendance: jest.fn(),
@@ -86,7 +93,7 @@ test('shows the class being marked; a new day starts with everyone present', asy
   expect(isChosen('Present', 'Arjun')).toBe(true);
   expect(isChosen('Absent', 'Arjun')).toBe(false);
   expect(screen.getByText('3 present, 0 absent')).toBeTruthy();
-  expect(screen.getByText('Not marked yet')).toBeTruthy();
+  expect(screen.getByText('Not saved yet')).toBeTruthy();
 });
 
 test('P and A mark each student; All present resets', async () => {
@@ -95,11 +102,9 @@ test('P and A mark each student; All present resets', async () => {
   expect(isChosen('Absent', 'Kiran')).toBe(true);
   expect(isChosen('Present', 'Kiran')).toBe(false);
   expect(screen.getByText('2 present, 1 absent')).toBeTruthy();
-  expect(screen.getByText('Unsaved changes')).toBeTruthy();
 
   await fireEvent.press(button('Present', 'Kiran'));
   expect(screen.getByText('3 present, 0 absent')).toBeTruthy();
-  expect(screen.queryByText('Unsaved changes')).toBeNull();
 
   await fireEvent.press(button('Absent', 'Rahul'));
   await fireEvent.press(screen.getByText('All present'));
@@ -112,6 +117,7 @@ test('save asks for confirmation, then saves the whole class for the day', async
   await fireEvent.press(saveButtons()[0]);
   expect(screen.getByText('Save attendance?')).toBeTruthy();
   expect(screen.getByText('Absent: Kiran')).toBeTruthy();
+  expect(screen.getByText('Once saved, this attendance cannot be changed.')).toBeTruthy();
 
   await fireEvent.press(saveButtons().at(-1)!);
   await waitFor(() => expect(saveAttendance).toHaveBeenCalled());
@@ -137,13 +143,50 @@ test('a failed save keeps the changes and offers to try again', async () => {
   expect(screen.getByText('Try again')).toBeTruthy();
 });
 
-test('a marked day shows what was saved, including an earlier leave', async () => {
+test('a saved day is locked: shown read-only with no save', async () => {
   await renderView();
   await fireEvent.press(screen.getByLabelText(/^Wednesday, 11 November/));
   expect(isChosen('Absent', 'Rahul')).toBe(true);
   expect(screen.getByText('On leave')).toBeTruthy();
-  expect(isChosen('Present', 'Kiran')).toBe(false);
   expect(screen.getByText('Saved')).toBeTruthy();
+  expect(screen.getByText(/cannot be changed/)).toBeTruthy();
+  expect(button('Present', 'Rahul').props.accessibilityState.disabled).toBe(true);
+  expect(screen.queryByText('Save')).toBeNull();
+  expect(screen.queryByText('All present')).toBeNull();
+});
+
+test('after saving, the day locks', async () => {
+  await renderView();
+  await fireEvent.press(button('Absent', 'Kiran'));
+  (fetchClassAttendance as jest.Mock).mockResolvedValue([
+    ...saved,
+    { studentId: 's1', date: '2026-11-12', status: 'present' },
+    { studentId: 's2', date: '2026-11-12', status: 'absent' },
+    { studentId: 's3', date: '2026-11-12', status: 'present' },
+  ]);
+  await fireEvent.press(saveButtons()[0]);
+  await fireEvent.press(saveButtons().at(-1)!);
+
+  expect(await screen.findByText('Saved')).toBeTruthy();
+  expect(isChosen('Absent', 'Kiran')).toBe(true);
+  expect(button('Present', 'Kiran').props.accessibilityState.disabled).toBe(true);
+});
+
+test('if another teacher saved first, their attendance is shown', async () => {
+  (saveAttendance as jest.Mock).mockRejectedValue(new AlreadyMarkedError());
+  await renderView();
+  await fireEvent.press(button('Absent', 'Kiran'));
+  (fetchClassAttendance as jest.Mock).mockResolvedValue([
+    { studentId: 's1', date: '2026-11-12', status: 'present' },
+    { studentId: 's2', date: '2026-11-12', status: 'present' },
+    { studentId: 's3', date: '2026-11-12', status: 'absent' },
+  ]);
+  await fireEvent.press(saveButtons()[0]);
+  await fireEvent.press(saveButtons().at(-1)!);
+
+  expect(await screen.findByText(/Another teacher saved this day first/)).toBeTruthy();
+  expect(isChosen('Absent', 'Rahul')).toBe(true);
+  expect(isChosen('Present', 'Kiran')).toBe(true);
 });
 
 test('switching class shows that class; with unsaved changes it asks first', async () => {

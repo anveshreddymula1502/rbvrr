@@ -8,6 +8,7 @@ import {
   fetchClassAttendance,
   fetchRoster,
   saveAttendance,
+  AlreadyMarkedError,
   type AttendanceRecord,
   type AttendanceStatus,
   type RosterStudent,
@@ -41,6 +42,12 @@ export function useSaveAttendance(classId: string) {
     mutationFn: (records: AttendanceRecord[]) => saveAttendance(records, session!.user.id),
     // Waits for the fresh week (dots, Home task), so the list never flashes the old day.
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['class-attendance', classId] }),
+    // Someone else saved the day first: show what they saved.
+    onError: (error) => {
+      if (error instanceof AlreadyMarkedError) {
+        return queryClient.invalidateQueries({ queryKey: ['class-attendance', classId] });
+      }
+    },
   });
 }
 

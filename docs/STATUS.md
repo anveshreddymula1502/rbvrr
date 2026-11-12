@@ -24,7 +24,7 @@ Updated at the end of every step. Day-by-day detail is in [CHANGELOG.md](CHANGEL
   ☰ menu. Home: "Mark attendance for Class 5-A" until saved, then the totals; homework posted
   today; classes taught. Attendance register: "Marking attendance for Class 5-A" with Change
   (every class the teacher teaches), last 7 days, P / A buttons per student (Present by
-  default), All present, confirm sheet, re-save corrects the day.
+  default), All present, confirm sheet; once saved the day is locked (office corrects it).
 - Alumni: **planned only** in [alumni-plan.md](alumni-plan.md).
 
 **Next, in this order:**
@@ -88,7 +88,7 @@ icon and white splash only show in an EAS build, not in Expo Go.
 
 | Step | | Commit | Notes |
 | --- | --- | --- | --- |
-| 3.1 Teacher home and attendance marking | ✅ | `71ef538` | Teacher tabs + ☰ menu; Home tasks; register for the last 7 days with a class switcher (all classes taught), P / A buttons, confirm, upsert. Migration `20261112000004` lets any teacher of a class mark it. Homework/Notices/Marks tabs are placeholders |
+| 3.1 Teacher home and attendance marking | ✅ | `71ef538` | Teacher tabs + ☰ menu; Home tasks; register for the last 7 days with a class switcher (all classes taught), P / A buttons, confirm, saved days locked. Migrations `20261112000004` (any teacher of a class marks it) and `20261112000005` (teachers cannot change a saved day). Homework/Notices/Marks tabs are placeholders |
 | 3.2 Parent attendance view | ⬜ | | Reuse `MonthCalendar` |
 | 3.3 Post homework and notices | ⬜ | | |
 | 3.4 Marks entry and results | ⬜ | | |
@@ -149,9 +149,10 @@ icon and white splash only show in an EAS build, not in Expo Go.
 | The logo's cream inner field was turned white (blue and gold unchanged) and all icons regenerated; the original is `assets/logo-original.png` | Matches the white app | 2026-11-12 |
 | Switching child opens a small menu; one-child families see their child's name and class without ▾ | Old chip row took a quarter of the screen; developer chose the dropdown | 2026-11-12 |
 
-| Teachers mark or correct attendance for today and the 6 days before only; older corrections go through the office (admin panel) | Same week window as the homework diary; developer's choice | 2026-11-12 |
-| Any teacher of a class (class teacher or subject teacher) can mark and correct its attendance, not only the class teacher (migration `20261112000004`) | Developer's request: teachers switch between all their classes while marking | 2026-11-12 |
+| Teachers mark attendance for today and the 6 days before only | Same week window as the homework diary; developer's choice | 2026-11-12 |
+| Any teacher of a class (class teacher or subject teacher) can mark its attendance, not only the class teacher (migration `20261112000004`) | Developer's request: teachers switch between all their classes while marking | 2026-11-12 |
 | Teachers mark only Present (P) or Absent (A); there is no Leave button. Leave saved earlier still shows as "On leave" | Developer's request: two clear buttons per student | 2026-11-12 |
+| Attendance is locked once saved: teachers cannot change it (migration `20261112000005` removes their update rule; the app shows a saved day read-only). Corrections only by the office/admin. If two teachers mark the same day, the first save wins and the second sees it | Developer's request | 2026-11-12 |
 | Unsaved attendance is kept while switching tabs and after a failed save, but not if the app is closed | Keeps it simple; the register is quick to redo | 2026-11-12 |
 | 15 more demo students each in Class 5-A and 10-A (no parent logins) | A 3-student class was too small to judge the register; developer's choice | 2026-11-12 |
 
