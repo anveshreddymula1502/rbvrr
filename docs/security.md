@@ -30,7 +30,7 @@ The rules live in `supabase/migrations/20261111000002_security_policies.sql` (ta
 | Notices for the whole school | Members | Admin |
 | Notices for one class | Teachers of that class; parents with a child in that class; admin | Admin. Teachers can post to classes they teach and edit or delete only their own notices |
 | Homework | Teachers of the class; parents with a child in the class; admin | The teacher of that subject; admin |
-| Attendance | The child's parents; teachers of the child's class; admin | The **class teacher** only (not subject teachers), never for a future date (India time); admin |
+| Attendance | The child's parents; teachers of the child's class; admin | Any teacher of the class (class teacher or subject teacher), never for a future date (India time); admin |
 | Marks | Teachers of the child's class; the child's parents **only after the exam's results are published**; admin | The teacher of that subject, only for students in that class and exams of that class; admin |
 | Report cards | Same as marks | Admin |
 | Push tokens (phone notification ids) | Only your own | Only your own |

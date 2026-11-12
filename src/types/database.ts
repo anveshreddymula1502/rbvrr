@@ -550,6 +550,9 @@ isOneToOne: false
             "can_enter_marks":
 { Args: { "p_exam_id": string,"p_student_id": string,"p_subject_id": string }; Returns: boolean
                            },
+"can_review_fee_claims":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
 "confirm_fee_claim":
 { Args: { "p_claim_id": string }; Returns: undefined
                            },

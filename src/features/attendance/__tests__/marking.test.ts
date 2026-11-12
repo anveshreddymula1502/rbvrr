@@ -1,11 +1,4 @@
-import {
-  countStatuses,
-  countsText,
-  markableDays,
-  markedDayCounts,
-  nextOnTap,
-  savedOn,
-} from '../marking';
+import { countStatuses, countsText, markableDays, markedDayCounts, savedOn } from '../marking';
 
 test('teachers can mark today and the 6 days before, oldest first', () => {
   expect(markableDays('2026-11-12')).toEqual([
@@ -17,12 +10,6 @@ test('teachers can mark today and the 6 days before, oldest first', () => {
     '2026-11-11',
     '2026-11-12',
   ]);
-});
-
-test('a tap switches present and absent; leave goes back to present', () => {
-  expect(nextOnTap('present')).toBe('absent');
-  expect(nextOnTap('absent')).toBe('present');
-  expect(nextOnTap('leave')).toBe('present');
 });
 
 test('counts and their text (leave only when someone is on leave)', () => {

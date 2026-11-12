@@ -78,8 +78,7 @@ export function DayRegister({ classInfo, date, onChangesChange }: Props) {
             student={item}
             status={draft.statusOf(item.id)}
             disabled={save.isPending}
-            onTap={draft.tap}
-            onLongPress={draft.markLeave}
+            onMark={draft.mark}
           />
         )}
       />

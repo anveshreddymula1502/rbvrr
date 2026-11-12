@@ -20,17 +20,6 @@ export type AttendanceRecord = {
   status: AttendanceStatus;
 };
 
-// Classes this teacher is class teacher of: the only ones they may mark attendance for.
-export async function fetchClassTeacherClasses(teacherId: string): Promise<ClassInfo[]> {
-  const { data, error } = await supabase
-    .from('classes')
-    .select('id, name, section')
-    .eq('class_teacher_id', teacherId)
-    .order('grade');
-  if (error) throw error;
-  return data.map((c) => ({ id: c.id, name: `${c.name}-${c.section}` }));
-}
-
 // The class's current students by roll number (students without one go last).
 export async function fetchRoster(classId: string): Promise<RosterStudent[]> {
   const { data, error } = await supabase

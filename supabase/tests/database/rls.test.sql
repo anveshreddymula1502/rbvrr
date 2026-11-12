@@ -2,7 +2,7 @@
 -- Uses the demo data from supabase/seed.sql and pretends to be each user in turn.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(41);
+select plan(42);
 
 create function pg_temp.login_as(p_user uuid) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', p_user, 'role', 'authenticated')::text, true);
@@ -130,10 +130,15 @@ select is(
    where student_id = '5d000000-0000-0000-0000-000000000001' and date = public.today_ist()),
   'absent', 'saving again changes the day instead of adding a second row'
 );
-select throws_ok(
+select lives_ok(
   $$ insert into public.attendance (student_id, date, status, marked_by)
      values ('5d000000-0000-0000-0000-000000000002', public.today_ist(), 'present', auth.uid()) $$,
-  '42501', null, 'subject teacher cannot mark attendance for a class they are not class teacher of'
+  'subject teacher can mark attendance for a class they teach'
+);
+select throws_ok(
+  $$ insert into public.attendance (student_id, date, status, marked_by)
+     values ('5d000000-0000-0000-0000-000000000004', public.today_ist(), 'present', auth.uid()) $$,
+  '42501', null, 'teacher cannot mark attendance for a class they do not teach'
 );
 select throws_ok(
   $$ insert into public.attendance (student_id, date, status, marked_by)

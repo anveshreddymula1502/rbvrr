@@ -22,8 +22,9 @@ Updated at the end of every step. Day-by-day detail is in [CHANGELOG.md](CHANGEL
 - Homework as a week-strip diary; Notices with Unread (default) / All / General / Class.
 - Teacher (3.1): tabs Home · Attendance · Homework · Notices · Marks (last three "coming soon"),
   ☰ menu. Home: "Mark attendance for Class 5-A" until saved, then the totals; homework posted
-  today; classes taught. Attendance register: last 7 days, Present by default, tap = Absent,
-  long-press = Leave, All present, confirm sheet, re-save corrects the day.
+  today; classes taught. Attendance register: "Marking attendance for Class 5-A" with Change
+  (every class the teacher teaches), last 7 days, P / A buttons per student (Present by
+  default), All present, confirm sheet, re-save corrects the day.
 - Alumni: **planned only** in [alumni-plan.md](alumni-plan.md).
 
 **Next, in this order:**
@@ -35,8 +36,8 @@ Updated at the end of every step. Day-by-day detail is in [CHANGELOG.md](CHANGEL
 
 **Still to check on a real phone** (cannot be tested in a browser): the login keyboard (header
 shrinks, field stays visible), dragging the sheets down to close, "Pay with UPI app" opening a
-UPI app (the demo UPI ID is fake, so payment itself fails), the ☰ drawer slide-in, long-press
-for Leave in the teacher's attendance list. The new app
+UPI app (the demo UPI ID is fake, so payment itself fails), the ☰ drawer slide-in, the P / A
+buttons and the class menu on the teacher's Attendance page. The new app
 icon and white splash only show in an EAS build, not in Expo Go.
 
 **Restarting development:**
@@ -87,7 +88,7 @@ icon and white splash only show in an EAS build, not in Expo Go.
 
 | Step | | Commit | Notes |
 | --- | --- | --- | --- |
-| 3.1 Teacher home and attendance marking | ✅ | `71ef538` | Teacher tabs + ☰ menu; Home tasks; register for the last 7 days, Present by default, tap Absent, long-press Leave, confirm, upsert. Homework/Notices/Marks tabs are placeholders |
+| 3.1 Teacher home and attendance marking | ✅ | `71ef538` | Teacher tabs + ☰ menu; Home tasks; register for the last 7 days with a class switcher (all classes taught), P / A buttons, confirm, upsert. Migration `20261112000004` lets any teacher of a class mark it. Homework/Notices/Marks tabs are placeholders |
 | 3.2 Parent attendance view | ⬜ | | Reuse `MonthCalendar` |
 | 3.3 Post homework and notices | ⬜ | | |
 | 3.4 Marks entry and results | ⬜ | | |
@@ -149,6 +150,8 @@ icon and white splash only show in an EAS build, not in Expo Go.
 | Switching child opens a small menu; one-child families see their child's name and class without ▾ | Old chip row took a quarter of the screen; developer chose the dropdown | 2026-11-12 |
 
 | Teachers mark or correct attendance for today and the 6 days before only; older corrections go through the office (admin panel) | Same week window as the homework diary; developer's choice | 2026-11-12 |
+| Any teacher of a class (class teacher or subject teacher) can mark and correct its attendance, not only the class teacher (migration `20261112000004`) | Developer's request: teachers switch between all their classes while marking | 2026-11-12 |
+| Teachers mark only Present (P) or Absent (A); there is no Leave button. Leave saved earlier still shows as "On leave" | Developer's request: two clear buttons per student | 2026-11-12 |
 | Unsaved attendance is kept while switching tabs and after a failed save, but not if the app is closed | Keeps it simple; the register is quick to redo | 2026-11-12 |
 | 15 more demo students each in Class 5-A and 10-A (no parent logins) | A 3-student class was too small to judge the register; developer's choice | 2026-11-12 |
 

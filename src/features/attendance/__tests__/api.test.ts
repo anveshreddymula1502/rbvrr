@@ -1,21 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import { mockQuery } from '@/test/mockQuery';
 
-import {
-  fetchClassAttendance,
-  fetchClassTeacherClasses,
-  fetchRoster,
-  saveAttendance,
-} from '../api';
-
-test('fetchClassTeacherClasses returns only classes the teacher is class teacher of', async () => {
-  const q = mockQuery({ data: [{ id: 'c5', name: 'Class 5', section: 'A' }], error: null });
-  (supabase.from as jest.Mock).mockReturnValue(q.query);
-
-  await expect(fetchClassTeacherClasses('t1')).resolves.toEqual([{ id: 'c5', name: 'Class 5-A' }]);
-  expect(supabase.from).toHaveBeenCalledWith('classes');
-  expect(q.calls).toContainEqual(['eq', ['class_teacher_id', 't1']]);
-});
+import { fetchClassAttendance, fetchRoster, saveAttendance } from '../api';
 
 test('fetchRoster lists current students by roll number', async () => {
   const q = mockQuery({

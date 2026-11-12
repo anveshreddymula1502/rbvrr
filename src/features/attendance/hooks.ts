@@ -6,24 +6,13 @@ import { today } from '@/lib/dates';
 
 import {
   fetchClassAttendance,
-  fetchClassTeacherClasses,
   fetchRoster,
   saveAttendance,
   type AttendanceRecord,
   type AttendanceStatus,
   type RosterStudent,
 } from './api';
-import { markableDays, nextOnTap } from './marking';
-
-export function useClassTeacherClasses() {
-  const { session } = useSession();
-  const teacherId = session?.user.id;
-  return useQuery({
-    queryKey: ['class-teacher-classes', teacherId],
-    queryFn: () => fetchClassTeacherClasses(teacherId!),
-    enabled: !!teacherId,
-  });
-}
+import { markableDays } from './marking';
 
 export function useRoster(classId: string | null) {
   return useQuery({
@@ -81,8 +70,7 @@ export function useAttendanceDraft(
   return {
     statusOf,
     hasChanges: Object.keys(changes).length > 0,
-    tap: (id: string) => change([id], nextOnTap),
-    markLeave: (id: string) => change([id], () => 'leave'),
+    mark: (id: string, status: AttendanceStatus) => change([id], () => status),
     markAllPresent: () =>
       change(
         roster.map((s) => s.id),

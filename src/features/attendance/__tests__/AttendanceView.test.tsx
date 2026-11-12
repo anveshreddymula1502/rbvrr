@@ -2,15 +2,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { PaperProvider } from 'react-native-paper';
 
+import { fetchTeachingClasses } from '@/features/teacher-home/api';
 import { lightTheme } from '@/theme';
 
-import {
-  fetchClassAttendance,
-  fetchClassTeacherClasses,
-  fetchRoster,
-  saveAttendance,
-  type AttendanceRecord,
-} from '../api';
+import { fetchClassAttendance, fetchRoster, saveAttendance, type AttendanceRecord } from '../api';
 import { AttendanceView } from '../components/AttendanceView';
 
 jest.mock('expo-router', () => ({ useLocalSearchParams: () => ({}) }));
@@ -25,30 +20,37 @@ jest.mock('@/lib/dates', () => ({
   ...jest.requireActual('@/lib/dates'),
   today: () => '2026-11-12',
 }));
+jest.mock('@/features/teacher-home/api', () => ({ fetchTeachingClasses: jest.fn() }));
 jest.mock('../api', () => ({
-  fetchClassTeacherClasses: jest.fn(),
   fetchRoster: jest.fn(),
   fetchClassAttendance: jest.fn(),
   saveAttendance: jest.fn(),
 }));
 
-const roster = [
-  { id: 's1', fullName: 'Arjun', rollNo: 1 },
-  { id: 's2', fullName: 'Kiran', rollNo: 2 },
-  { id: 's3', fullName: 'Rahul', rollNo: 3 },
-];
-// Yesterday is marked (Rahul absent); today is not.
+const class5 = { id: 'c5', name: 'Class 5-A', isClassTeacher: true, subjects: ['Mathematics'] };
+const class10 = { id: 'c10', name: 'Class 10-A', isClassTeacher: false, subjects: ['Mathematics'] };
+const rosters: Record<string, { id: string; fullName: string; rollNo: number }[]> = {
+  c5: [
+    { id: 's1', fullName: 'Arjun', rollNo: 1 },
+    { id: 's2', fullName: 'Kiran', rollNo: 2 },
+    { id: 's3', fullName: 'Rahul', rollNo: 3 },
+  ],
+  c10: [{ id: 's4', fullName: 'Divya', rollNo: 1 }],
+};
+// In 5-A yesterday is marked (Rahul absent, Kiran on leave); today is not.
 const saved: AttendanceRecord[] = [
   { studentId: 's1', date: '2026-11-11', status: 'present' },
-  { studentId: 's2', date: '2026-11-11', status: 'present' },
+  { studentId: 's2', date: '2026-11-11', status: 'leave' },
   { studentId: 's3', date: '2026-11-11', status: 'absent' },
 ];
 
 beforeEach(() => {
   jest.clearAllMocks();
-  (fetchClassTeacherClasses as jest.Mock).mockResolvedValue([{ id: 'c5', name: 'Class 5-A' }]);
-  (fetchRoster as jest.Mock).mockResolvedValue(roster);
-  (fetchClassAttendance as jest.Mock).mockResolvedValue(saved);
+  (fetchTeachingClasses as jest.Mock).mockResolvedValue([class5, class10]);
+  (fetchRoster as jest.Mock).mockImplementation(async (classId: string) => rosters[classId]);
+  (fetchClassAttendance as jest.Mock).mockImplementation(async (classId: string) =>
+    classId === 'c5' ? saved : [],
+  );
   (saveAttendance as jest.Mock).mockResolvedValue(undefined);
 });
 
@@ -70,34 +72,43 @@ async function renderView(waitForStudents = true) {
   if (waitForStudents) await screen.findByText('Arjun');
 }
 
-const row = (roll: number, name: string, status: string) =>
-  screen.getByLabelText(`Roll ${roll}, ${name}, ${status}`);
+const button = (word: 'Present' | 'Absent', name: string) =>
+  screen.getByLabelText(`${word}, ${name}`);
+const isChosen = (word: 'Present' | 'Absent', name: string) =>
+  button(word, name).props.accessibilityState.checked;
 // The bar's Save, or the confirm sheet's Save once it is open (shown last).
 const saveButtons = () => screen.getAllByText('Save');
 
-test('a day not marked yet starts with everyone present and can be saved as it is', async () => {
+test('shows the class being marked; a new day starts with everyone present', async () => {
   await renderView();
-  expect(row(1, 'Arjun', 'Present')).toBeTruthy();
-  expect(row(3, 'Rahul', 'Present')).toBeTruthy();
+  expect(screen.getByText('Marking attendance for')).toBeTruthy();
+  expect(screen.getByText('Class 5-A')).toBeTruthy();
+  expect(isChosen('Present', 'Arjun')).toBe(true);
+  expect(isChosen('Absent', 'Arjun')).toBe(false);
   expect(screen.getByText('3 present, 0 absent')).toBeTruthy();
   expect(screen.getByText('Not marked yet')).toBeTruthy();
 });
 
-test('tap marks absent, long-press marks leave, all present resets', async () => {
+test('P and A mark each student; All present resets', async () => {
   await renderView();
-  await fireEvent.press(row(2, 'Kiran', 'Present'));
-  expect(row(2, 'Kiran', 'Absent')).toBeTruthy();
-  await fireEvent(row(3, 'Rahul', 'Present'), 'longPress');
-  expect(screen.getByText('1 present, 1 absent, 1 on leave')).toBeTruthy();
+  await fireEvent.press(button('Absent', 'Kiran'));
+  expect(isChosen('Absent', 'Kiran')).toBe(true);
+  expect(isChosen('Present', 'Kiran')).toBe(false);
+  expect(screen.getByText('2 present, 1 absent')).toBeTruthy();
   expect(screen.getByText('Unsaved changes')).toBeTruthy();
 
+  await fireEvent.press(button('Present', 'Kiran'));
+  expect(screen.getByText('3 present, 0 absent')).toBeTruthy();
+  expect(screen.queryByText('Unsaved changes')).toBeNull();
+
+  await fireEvent.press(button('Absent', 'Rahul'));
   await fireEvent.press(screen.getByText('All present'));
   expect(screen.getByText('3 present, 0 absent')).toBeTruthy();
 });
 
 test('save asks for confirmation, then saves the whole class for the day', async () => {
   await renderView();
-  await fireEvent.press(row(2, 'Kiran', 'Present'));
+  await fireEvent.press(button('Absent', 'Kiran'));
   await fireEvent.press(saveButtons()[0]);
   expect(screen.getByText('Save attendance?')).toBeTruthy();
   expect(screen.getByText('Absent: Kiran')).toBeTruthy();
@@ -117,30 +128,41 @@ test('save asks for confirmation, then saves the whole class for the day', async
 test('a failed save keeps the changes and offers to try again', async () => {
   (saveAttendance as jest.Mock).mockRejectedValue(new Error('offline'));
   await renderView();
-  await fireEvent.press(row(2, 'Kiran', 'Present'));
+  await fireEvent.press(button('Absent', 'Kiran'));
   await fireEvent.press(saveButtons()[0]);
   await fireEvent.press(saveButtons().at(-1)!);
 
   expect(await screen.findByText(/Could not save/)).toBeTruthy();
-  expect(row(2, 'Kiran', 'Absent')).toBeTruthy();
+  expect(isChosen('Absent', 'Kiran')).toBe(true);
   expect(screen.getByText('Try again')).toBeTruthy();
 });
 
-test('a marked day shows what was saved; switching day with changes asks first', async () => {
+test('a marked day shows what was saved, including an earlier leave', async () => {
   await renderView();
   await fireEvent.press(screen.getByLabelText(/^Wednesday, 11 November/));
-  expect(row(3, 'Rahul', 'Absent')).toBeTruthy();
+  expect(isChosen('Absent', 'Rahul')).toBe(true);
+  expect(screen.getByText('On leave')).toBeTruthy();
+  expect(isChosen('Present', 'Kiran')).toBe(false);
   expect(screen.getByText('Saved')).toBeTruthy();
-
-  await fireEvent.press(row(3, 'Rahul', 'Absent'));
-  await fireEvent.press(screen.getByLabelText(/^Today/));
-  expect(screen.getByText('Discard changes?')).toBeTruthy();
-  await fireEvent.press(screen.getByText('Keep editing'));
-  expect(row(3, 'Rahul', 'Present')).toBeTruthy();
 });
 
-test('teachers who are not a class teacher are told who marks attendance', async () => {
-  (fetchClassTeacherClasses as jest.Mock).mockResolvedValue([]);
+test('switching class shows that class; with unsaved changes it asks first', async () => {
+  await renderView();
+  await fireEvent.press(screen.getByLabelText('Marking attendance for Class 5-A. Change class'));
+  await fireEvent.press(screen.getByLabelText('Class 10-A'));
+  expect(await screen.findByText('Divya')).toBeTruthy();
+  expect(screen.queryByText('Arjun')).toBeNull();
+
+  await fireEvent.press(button('Absent', 'Divya'));
+  await fireEvent.press(screen.getByLabelText('Marking attendance for Class 10-A. Change class'));
+  await fireEvent.press(screen.getByLabelText('Class 5-A'));
+  expect(screen.getByText('Discard changes?')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Keep editing'));
+  expect(isChosen('Absent', 'Divya')).toBe(true);
+});
+
+test('a teacher with no classes is told the office assigns them', async () => {
+  (fetchTeachingClasses as jest.Mock).mockResolvedValue([]);
   await renderView(false);
-  expect(await screen.findByText(/marked by class teachers/)).toBeTruthy();
+  expect(await screen.findByText(/No classes are assigned to you yet/)).toBeTruthy();
 });

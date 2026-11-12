@@ -15,11 +15,6 @@ export function markableDays(today: string): string[] {
   );
 }
 
-// Tap: Present ↔ Absent; a student on leave goes back to Present.
-export function nextOnTap(status: AttendanceStatus): AttendanceStatus {
-  return status === 'present' ? 'absent' : 'present';
-}
-
 export type Counts = Record<AttendanceStatus, number>;
 
 export function countStatuses(statuses: AttendanceStatus[]): Counts {

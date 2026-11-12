@@ -4,21 +4,22 @@ import { StyleSheet, View } from 'react-native';
 
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorView } from '@/components/ErrorView';
-import { FilterChips } from '@/components/FilterChips';
 import { LoadingView } from '@/components/LoadingView';
 import { Screen } from '@/components/Screen';
 import { WeekStrip } from '@/components/WeekStrip';
+import { useTeachingClasses } from '@/features/teacher-home/hooks';
 import { today as getToday } from '@/lib/dates';
 
-import { useClassAttendance, useClassTeacherClasses } from '../hooks';
+import { useClassAttendance } from '../hooks';
 import { markableDays, markedDayCounts } from '../marking';
+import { ClassPicker } from './ClassPicker';
 import { DayRegister } from './DayRegister';
 import { DiscardDialog } from './DiscardDialog';
 
-// The class teacher's register: choose the class (if more than one) and a day from the
-// last week, then mark. Home opens it on a class and day with ?classId=…&date=…&opened=….
+// The register for any class the teacher teaches: the class being marked (switchable)
+// and a day from the last week, then P / A per student. Home opens it on a class and day with ?classId=…&date=…&opened=….
 export function AttendanceView() {
-  const classes = useClassTeacherClasses();
+  const classes = useTeachingClasses();
   const params = useLocalSearchParams<{ classId?: string; date?: string; opened?: string }>();
   const today = getToday();
   const days = markableDays(today);
@@ -61,20 +62,20 @@ export function AttendanceView() {
     return (
       <EmptyState
         icon="account-group-outline"
-        message="Attendance is marked by class teachers. You are not class teacher of any class yet."
+        message="No classes are assigned to you yet. The school office assigns classes and subjects."
       />
     );
   }
 
   return (
     <Screen scroll={false}>
-      {list.length > 1 ? (
-        <FilterChips
-          options={list.map((c) => ({ value: c.id, label: c.name }))}
-          value={current.id}
-          onChange={(id) => switchTo(id, activeDate)}
+      <View style={styles.picker}>
+        <ClassPicker
+          classes={list}
+          selected={current}
+          onSelect={(id) => switchTo(id, activeDate)}
         />
-      ) : null}
+      </View>
       <View style={styles.strip}>
         <WeekStrip
           days={days}
@@ -104,5 +105,6 @@ export function AttendanceView() {
 }
 
 const styles = StyleSheet.create({
-  strip: { paddingHorizontal: 8, paddingTop: 12, paddingBottom: 4 },
+  picker: { paddingHorizontal: 16, paddingTop: 12 },
+  strip: { paddingHorizontal: 8, paddingTop: 8, paddingBottom: 4 },
 });
