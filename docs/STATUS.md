@@ -95,7 +95,7 @@ icon and white splash only show in an EAS build, not in Expo Go.
 | Step | | Commit | Notes |
 | --- | --- | --- | --- |
 | 3.1 Teacher home and attendance marking | ✅ | `71ef538` | Teacher tabs + ☰ menu; Home tasks; register for the last 7 days with a class switcher (all classes taught), P / A buttons, confirm, saved days locked. Migrations `20261112000004` (any teacher of a class marks it) and `20261112000005` (teachers cannot change a saved day). Homework/Notices/Marks tabs are placeholders |
-| 3.2 Parent attendance view | ✅ | see CHANGELOG | Month and school-year %, coloured month calendar, absences list; demo data has a school year of attendance |
+| 3.2 Parent attendance view | ✅ | `d7c773b` | Month and school-year %, coloured month calendar, absences list; demo data has a school year of attendance |
 | 3.3 Post homework and notices | ⬜ | | |
 | 3.4 Marks entry and results | ⬜ | | |
 
