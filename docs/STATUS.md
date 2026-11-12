@@ -125,7 +125,7 @@ icon and white splash only show in an EAS build, not in Expo Go.
 | --- | --- | --- | --- |
 | 6.1 Fees | 🔄 | `57dccef` | Parent side done: dues by term, status, payments, in-app receipts. Admin entry (set fees, record payments, defaulters, CSV) and PDF receipts wait for the admin panel (4.1) |
 | 6.2 Gallery | ⬜ | | |
-| 6.3 Leave requests | ✅ | see CHANGELOG | Done early at the developer's request. Push notification on decision waits for 4.3 |
+| 6.3 Leave requests | ✅ | `c19b827` | Done early at the developer's request. Push notification on decision waits for 4.3 |
 | 6.4 Parent–teacher messages | ⬜ | | |
 | 6.5 Alumni corner | ⬜ | | Planned in [alumni-plan.md](alumni-plan.md): alumni as a membership (not a login type), request-access + year-end enrolment, directory with privacy, parents keep read-only history of passed-out children. Not started |
 | 6.6 Transport info | ⬜ | | |
