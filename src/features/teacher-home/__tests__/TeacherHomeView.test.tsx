@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { PaperProvider } from 'react-native-paper';
 
-import { fetchClassAttendance } from '@/features/attendance/api';
+import { fetchClassAttendance, fetchRoster } from '@/features/attendance/api';
 import { lightTheme } from '@/theme';
 
 import { countHomeworkPostedSince, fetchTeachingClasses } from '../api';
@@ -25,13 +25,32 @@ jest.mock('../api', () => ({
   fetchTeachingClasses: jest.fn(),
   countHomeworkPostedSince: jest.fn(),
 }));
-jest.mock('@/features/attendance/api', () => ({ fetchClassAttendance: jest.fn() }));
+jest.mock('@/features/attendance/api', () => ({
+  fetchClassAttendance: jest.fn(),
+  fetchRoster: jest.fn(),
+}));
 
 beforeEach(() => {
   jest.clearAllMocks();
   (fetchTeachingClasses as jest.Mock).mockResolvedValue([
-    { id: 'c5', name: 'Class 5-A', isClassTeacher: true, subjects: ['Mathematics', 'Telugu'] },
-    { id: 'c10', name: 'Class 10-A', isClassTeacher: false, subjects: ['Mathematics'] },
+    {
+      id: 'c5',
+      name: 'Class 5-A',
+      isClassTeacher: true,
+      classTeacher: 'K. Lakshmi',
+      subjects: ['Mathematics', 'Telugu'],
+    },
+    {
+      id: 'c10',
+      name: 'Class 10-A',
+      isClassTeacher: false,
+      classTeacher: 'P. Ramesh',
+      subjects: ['Mathematics'],
+    },
+  ]);
+  (fetchRoster as jest.Mock).mockResolvedValue([
+    { id: 's1', fullName: 'Divya', rollNo: 1 },
+    { id: 's2', fullName: 'Sneha', rollNo: 2 },
   ]);
   (countHomeworkPostedSince as jest.Mock).mockResolvedValue(2);
   (fetchClassAttendance as jest.Mock).mockResolvedValue([]);
@@ -39,7 +58,10 @@ beforeEach(() => {
 
 async function renderHome() {
   const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false, gcTime: Infinity } },
+    defaultOptions: {
+      queries: { retry: false, gcTime: Infinity },
+      mutations: { gcTime: Infinity },
+    },
   });
   await render(
     <QueryClientProvider client={queryClient}>
@@ -54,8 +76,8 @@ test('shows attendance still to mark, homework posted today and every class', as
   await renderHome();
   expect(await screen.findByText('Mark attendance for Class 5-A')).toBeTruthy();
   expect(await screen.findByText('2 homework items')).toBeTruthy();
-  expect(screen.getByText('Class teacher · Mathematics, Telugu')).toBeTruthy();
-  expect(screen.getByText('Mathematics')).toBeTruthy();
+  expect(screen.getByText('Class teacher: You · You teach Mathematics, Telugu')).toBeTruthy();
+  expect(screen.getByText('Class teacher: P. Ramesh · You teach Mathematics')).toBeTruthy();
   // Only the class teacher's own class has an attendance task.
   expect(screen.queryByText(/attendance for Class 10-A/)).toBeNull();
 });
@@ -90,4 +112,39 @@ test('an error offers a retry', async () => {
   (fetchTeachingClasses as jest.Mock).mockRejectedValue(new Error('offline'));
   await renderHome();
   expect(await screen.findByText('Could not load your classes.')).toBeTruthy();
+});
+
+test('tapping a class opens its actions', async () => {
+  await renderHome();
+  await fireEvent.press(
+    await screen.findByLabelText('Class 10-A, Class teacher: P. Ramesh · You teach Mathematics'),
+  );
+  expect(await screen.findByText('Class teacher: P. Ramesh · 2 students')).toBeTruthy();
+  // Not marked yet in 10-A: the sheet offers to mark it (as well as Home's 5-A task).
+  expect(screen.getByText('Mark attendance for Class 10-A')).toBeTruthy();
+  expect(screen.getByText('Post Mathematics homework')).toBeTruthy();
+  expect(screen.getByText('Add notice for Class 10-A')).toBeTruthy();
+
+  await fireEvent.press(screen.getByText('Mark attendance for Class 10-A'));
+  expect(router.navigate).toHaveBeenCalledWith({
+    pathname: '/teacher/attendance',
+    params: expect.objectContaining({ classId: 'c10', date: '2026-11-12' }),
+  });
+});
+
+test('a class with attendance saved today says so in its sheet', async () => {
+  (fetchClassAttendance as jest.Mock).mockImplementation(async (classId: string) =>
+    classId === 'c10'
+      ? [
+          { studentId: 's1', date: '2026-11-12', status: 'present' },
+          { studentId: 's2', date: '2026-11-12', status: 'absent' },
+        ]
+      : [],
+  );
+  await renderHome();
+  await fireEvent.press(
+    await screen.findByLabelText('Class 10-A, Class teacher: P. Ramesh · You teach Mathematics'),
+  );
+  expect(await screen.findByText('Class 10-A attendance marked')).toBeTruthy();
+  expect(screen.getByText('1 present, 1 absent')).toBeTruthy();
 });

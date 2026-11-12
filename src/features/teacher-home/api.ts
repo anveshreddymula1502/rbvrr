@@ -3,19 +3,28 @@ import { supabase } from '@/lib/supabase';
 export type TeachingClass = {
   id: string;
   name: string; // e.g. "Class 5-A"
-  isClassTeacher: boolean;
+  isClassTeacher: boolean; // the logged-in teacher is its class teacher
+  classTeacher: string | null; // the class teacher's name, if one is set
   subjects: string[]; // the subjects this teacher teaches there
 };
 
-type ClassRow = { id: string; name: string; section: string; grade: number };
+type ClassRow = {
+  id: string;
+  name: string;
+  section: string;
+  grade: number;
+  class_teacher: { full_name: string | null } | null;
+};
+
+const CLASS_FIELDS = 'id, name, section, grade, class_teacher:staff_names(full_name)';
 
 // Every class the teacher is class teacher of or teaches a subject in, youngest first.
 export async function fetchTeachingClasses(teacherId: string): Promise<TeachingClass[]> {
   const [own, taught] = await Promise.all([
-    supabase.from('classes').select('id, name, section, grade').eq('class_teacher_id', teacherId),
+    supabase.from('classes').select(CLASS_FIELDS).eq('class_teacher_id', teacherId),
     supabase
       .from('subjects')
-      .select('name, class:classes!inner(id, name, section, grade)')
+      .select(`name, class:classes!inner(${CLASS_FIELDS})`)
       .eq('teacher_id', teacherId),
   ]);
   if (own.error) throw own.error;
@@ -29,6 +38,7 @@ export async function fetchTeachingClasses(teacherId: string): Promise<TeachingC
         name: `${c.name}-${c.section}`,
         grade: c.grade,
         isClassTeacher: false,
+        classTeacher: c.class_teacher?.full_name ?? null,
         subjects: [],
       });
     }

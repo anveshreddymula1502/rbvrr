@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorView } from '@/components/ErrorView';
@@ -6,16 +7,20 @@ import { LoadingView } from '@/components/LoadingView';
 import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
 
+import type { TeachingClass } from '../api';
+import { classDetails } from '../classText';
 import { useHomeworkPostedToday, useTeachingClasses } from '../hooks';
 import { AttendanceTask } from './AttendanceTask';
+import { ClassSheet } from './ClassSheet';
 import { TaskCard } from './TaskCard';
 
 // The teacher's Home: today's tasks first (attendance for their own class, homework
-// posted today), then every class they teach.
+// posted today), then every class they teach; tapping a class opens its actions.
 export function TeacherHomeView() {
   const queryClient = useQueryClient();
   const classes = useTeachingClasses();
   const homework = useHomeworkPostedToday();
+  const [openClass, setOpenClass] = useState<TeachingClass | null>(null);
 
   if (classes.isPending) return <LoadingView />;
   if (classes.isError) {
@@ -64,11 +69,11 @@ export function TeacherHomeView() {
           key={c.id}
           icon="google-classroom"
           title={c.name}
-          detail={[c.isClassTeacher ? 'Class teacher' : null, c.subjects.join(', ') || null]
-            .filter(Boolean)
-            .join(' · ')}
+          detail={classDetails(c)}
+          onPress={() => setOpenClass(c)}
         />
       ))}
+      <ClassSheet classInfo={openClass} onDismiss={() => setOpenClass(null)} />
     </Screen>
   );
 }

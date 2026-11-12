@@ -1,26 +1,25 @@
-import { router } from 'expo-router';
-
 import { useClassAttendance } from '@/features/attendance/hooks';
 import { countStatuses, countsText, savedOn } from '@/features/attendance/marking';
 import { today } from '@/lib/dates';
 
 import type { TeachingClass } from '../api';
+import { openRegister } from '../openRegister';
 import { TaskCard } from './TaskCard';
 
-function openRegister(classId: string, date: string) {
-  router.navigate({
-    pathname: '/teacher/attendance',
-    // `opened` makes every tap count, even for the same class and day.
-    params: { classId, date, opened: String(Date.now()) },
-  });
-}
+type Props = {
+  classInfo: TeachingClass;
+  onOpen?: () => void; // e.g. close the sheet this sits in
+};
 
-// Today's attendance for a class the teacher is class teacher of: still to do, or done
-// with the totals. Opens the register on that class and today.
-export function AttendanceTask({ classInfo }: { classInfo: TeachingClass }) {
+// Today's attendance for a class: still to do, or done with the totals.
+// Opens the register on that class and today.
+export function AttendanceTask({ classInfo, onOpen }: Props) {
   const attendance = useClassAttendance(classInfo.id);
   const day = today();
-  const open = () => openRegister(classInfo.id, day);
+  const open = () => {
+    onOpen?.();
+    openRegister(classInfo.id, day);
+  };
 
   if (attendance.isPending) {
     return (

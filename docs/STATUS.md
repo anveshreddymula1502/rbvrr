@@ -25,11 +25,15 @@ Updated at the end of every step. Day-by-day detail is in [CHANGELOG.md](CHANGEL
   today; classes taught. Attendance register: "Marking attendance for Class 5-A" with Change
   (every class the teacher teaches), last 7 days, P / A buttons per student (Present by
   default), All present, confirm sheet; once saved the day is locked (office corrects it).
+- Teacher Home "My classes": each class shows its class teacher and the teacher's subjects; tap
+  opens a class sheet (students, attendance today → register, "Post homework" per subject and
+  "Add notice", disabled until 3.3). Teacher profile lists "What I teach".
 - Alumni: **planned only** in [alumni-plan.md](alumni-plan.md).
 
 **Next, in this order:**
 1. **3.2** Parent attendance calendar (reuse `MonthCalendar`; holidays from events).
-2. **3.3–3.4** Teacher posting homework/notices (homework is shown by the day it was *given*;
+2. **3.3–3.4** Teacher posting homework/notices (wire the class sheet's disabled buttons to
+   open the form with class and subject chosen) (homework is shown by the day it was *given*;
    Home's "Homework posted today" will then count up), marks and results.
 3. **4.1** Admin panel — also unlocks fee entry, UPI claim review, alumni approvals.
 4. Alumni (Phases A–D of [alumni-plan.md](alumni-plan.md)) whenever the developer asks.
