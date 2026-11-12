@@ -10,7 +10,7 @@ import { lightTheme } from '@/theme';
 import { countHomeworkPostedSince, fetchTeachingClasses } from '../api';
 import { TeacherHomeView } from '../components/TeacherHomeView';
 
-jest.mock('expo-router', () => ({ router: { navigate: jest.fn() } }));
+jest.mock('expo-router', () => ({ router: { navigate: jest.fn(), push: jest.fn() } }));
 jest.mock(
   'react-native-safe-area-context',
   () => jest.requireActual('react-native-safe-area-context/jest/mock').default,
@@ -131,17 +131,33 @@ test('class tiles show role, size and today’s attendance', async () => {
   expect(await screen.findByText('Marked · 1/2')).toBeTruthy();
 });
 
-test('tile actions: attendance opens the register; homework and notice are coming soon', async () => {
+test('tile actions open the register and the homework and notice forms for that class', async () => {
   await renderHome();
   await fireEvent.press(await screen.findByLabelText('Attendance, Class 10-A'));
   expect(router.navigate).toHaveBeenCalledWith({
     pathname: '/teacher/attendance',
     params: expect.objectContaining({ classId: 'c10' }),
   });
-  expect(
-    screen.getByLabelText('Post homework, Class 10-A, coming soon').props.accessibilityState
-      .disabled,
-  ).toBe(true);
+  await fireEvent.press(screen.getByLabelText('Post homework, Class 10-A'));
+  expect(router.push).toHaveBeenCalledWith({
+    pathname: '/teacher/homework-form',
+    params: { classId: 'c10' },
+  });
+  await fireEvent.press(screen.getByLabelText('Add notice, Class 5-A'));
+  expect(router.push).toHaveBeenCalledWith({
+    pathname: '/teacher/notice-form',
+    params: { classId: 'c5' },
+  });
+});
+
+test('the class sheet posts homework for one subject', async () => {
+  await renderHome();
+  await fireEvent.press(await screen.findByLabelText(/^Class 5-A, class teacher, attendance/));
+  await fireEvent.press(await screen.findByText('Post Telugu homework'));
+  expect(router.push).toHaveBeenCalledWith({
+    pathname: '/teacher/homework-form',
+    params: { classId: 'c5', subjectName: 'Telugu' },
+  });
 });
 
 test('tapping a tile opens the class sheet', async () => {

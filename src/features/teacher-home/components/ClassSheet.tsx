@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { Button, Text, useTheme } from 'react-native-paper';
 
@@ -36,6 +36,10 @@ function ClassActions({
   const { colors } = useTheme();
   const roster = useRoster(classInfo.id);
   const students = roster.data?.length;
+  const go = (href: Href) => {
+    onDismiss();
+    router.push(href);
+  };
 
   return (
     <>
@@ -64,15 +68,28 @@ function ClassActions({
         />
       ) : null}
 
-      {/* Posting homework and notices comes in plan step 3.3; the buttons then open the
-          form with this class (and subject) already chosen. */}
-      <SectionHeader title="Post · coming soon" />
+      {/* Each opens the form with this class (and subject) already chosen. */}
+      <SectionHeader title="Post" />
       {classInfo.subjects.map((subject) => (
-        <Button key={subject} mode="outlined" icon="book-open-variant" disabled>
+        <Button
+          key={subject}
+          mode="outlined"
+          icon="book-open-variant"
+          onPress={() =>
+            go({
+              pathname: '/teacher/homework-form',
+              params: { classId: classInfo.id, subjectName: subject },
+            })
+          }
+        >
           Post {subject} homework
         </Button>
       ))}
-      <Button mode="outlined" icon="bell-outline" disabled>
+      <Button
+        mode="outlined"
+        icon="bell-outline"
+        onPress={() => go({ pathname: '/teacher/notice-form', params: { classId: classInfo.id } })}
+      >
         Add notice for {classInfo.name}
       </Button>
     </>

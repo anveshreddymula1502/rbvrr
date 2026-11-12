@@ -2,7 +2,7 @@
 -- Uses the demo data from supabase/seed.sql and pretends to be each user in turn.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(56);
+select plan(62);
 
 -- Attendance tests use the most recent Sunday: in the past, and never marked in the demo
 -- data, so they do not clash with attendance saved while trying the app.
@@ -17,6 +17,9 @@ $$;
 -- Leave requests used below, created directly (as the database owner):
 --   L1 Kiran (5-A) pending, L2 Divya (10-A) pending,
 --   L3 Rahul (5-A) approved for the week up to last Sunday.
+-- Existing requests (demo data, or ones made while trying the app) are cleared first so
+-- they cannot overlap these; everything here is rolled back at the end.
+delete from public.leave_requests;
 insert into public.leave_requests (id, student_id, from_date, to_date, reason, status, requested_by) values
   ('1e000000-0000-0000-0000-000000000001', '5d000000-0000-0000-0000-000000000003',
    public.today_ist() + 5, public.today_ist() + 6, 'Family function', 'pending', '00000000-0000-0000-0000-000000000022'),
@@ -217,6 +220,41 @@ select throws_ok(
      values ('e0000000-0000-0000-0000-000000000003', '5d000000-0000-0000-0000-000000000002',
              '5b000000-0000-0000-0000-000000001001', 20, 25, auth.uid()) $$,
   '42501', null, 'teacher cannot enter marks for a subject they do not teach'
+);
+
+-- Posting (step 3.3): homework only for subjects they teach; notices only for their own
+-- classes, and only their own notices can be removed; attachments only in their classes.
+select lives_ok(
+  $$ insert into public.homework (class_id, subject_id, title, due_date, created_by)
+     values ('c0000000-0000-0000-0000-000000000008', '5b000000-0000-0000-0000-000000000502',
+             'Test homework', public.today_ist() + 1, auth.uid()) $$,
+  'subject teacher can post homework for their subject'
+);
+select throws_ok(
+  $$ insert into public.homework (class_id, subject_id, title, due_date, created_by)
+     values ('c0000000-0000-0000-0000-000000000008', '5b000000-0000-0000-0000-000000000501',
+             'Test homework', public.today_ist() + 1, auth.uid()) $$,
+  '42501', null, 'teacher cannot post homework for a subject someone else teaches'
+);
+select lives_ok(
+  $$ insert into public.notices (title, audience, class_id, created_by)
+     values ('Test notice', 'class', 'c0000000-0000-0000-0000-000000000008', auth.uid()) $$,
+  'teacher can post a notice to a class they teach'
+);
+delete from public.notices where title = 'Class 10-A: Extra classes for board exams';
+select is(
+  (select count(*)::int from public.notices where title = 'Class 10-A: Extra classes for board exams'),
+  1, 'teacher cannot delete another teacher''s notice'
+);
+select lives_ok(
+  $$ insert into storage.objects (bucket_id, name, owner_id)
+     values ('homework', 'c0000000-0000-0000-0000-000000000008/test.pdf', auth.uid()::text) $$,
+  'teacher can upload a homework file into a class they teach'
+);
+select throws_ok(
+  $$ insert into storage.objects (bucket_id, name, owner_id)
+     values ('homework', 'c0000000-0000-0000-0000-000000000003/test.pdf', auth.uid()::text) $$,
+  '42501', null, 'teacher cannot upload into a class they do not teach'
 );
 
 -- Leave: the class teacher decides; a child on approved leave cannot be saved Present

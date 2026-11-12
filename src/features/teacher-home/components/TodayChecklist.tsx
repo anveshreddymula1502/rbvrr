@@ -24,7 +24,7 @@ type Item = {
 
 // "TODAY 1 of 2 done": attendance for each class the teacher is class teacher of and
 // leave requests to review tick off as they are done. Homework posted today is shown
-// as information (posting comes in step 3.3), not as a task.
+// as information (not every day has homework), opening the Homework tab.
 export function TodayChecklist({ ownClasses }: { ownClasses: TeachingClass[] }) {
   const { colors } = useTheme();
   const day = today();
@@ -67,6 +67,7 @@ export function TodayChecklist({ ownClasses }: { ownClasses: TeachingClass[] }) 
     title: posted
       ? `Homework posted · ${posted} ${posted === 1 ? 'item' : 'items'}`
       : 'No homework posted today',
+    onPress: () => router.navigate('/teacher/homework'),
   };
 
   return (

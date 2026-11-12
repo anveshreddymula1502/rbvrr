@@ -16,10 +16,10 @@ export type Notice = {
   author: string | null;
 };
 
-const SELECT =
+export const SELECT =
   'id, title, body, created_at, attachment_url, audience, class:classes(name, section), author:staff_names(full_name)';
 
-type Row = {
+export type Row = {
   id: string;
   title: string;
   body: string;
@@ -30,7 +30,7 @@ type Row = {
   author: { full_name: string | null } | null;
 };
 
-function toNotice(row: Row): Notice {
+export function toNotice(row: Row): Notice {
   return {
     id: row.id,
     title: row.title,

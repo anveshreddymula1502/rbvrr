@@ -1,6 +1,5 @@
-import { Placeholder } from '@/components/Placeholder';
+import { TeacherHomeworkList } from '@/features/homework/components/TeacherHomeworkList';
 
-// Built in plan step 3.3.
 export default function TeacherHomeworkScreen() {
-  return <Placeholder title="Homework" />;
+  return <TeacherHomeworkList />;
 }

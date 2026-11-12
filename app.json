@@ -34,6 +34,13 @@
       "expo-status-bar",
       "expo-secure-store",
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow RBVRR to attach photos to homework and notices.",
+          "cameraPermission": "Allow RBVRR to use the camera to photograph pages for homework and notices."
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",

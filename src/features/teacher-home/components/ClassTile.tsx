@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Icon, IconButton, Text, useTheme } from 'react-native-paper';
 
@@ -16,7 +17,7 @@ type Props = {
 };
 
 // One class on the teacher Home: who teaches it, size, today's attendance, and quick
-// actions. Homework and notice actions are shown disabled until step 3.3.
+// actions: attendance, post homework (when they teach a subject there), add a notice.
 export function ClassTile({ classInfo, onOpen }: Props) {
   const { colors } = useTheme();
   const roster = useRoster(classInfo.id);
@@ -84,18 +85,27 @@ export function ClassTile({ classInfo, onOpen }: Props) {
         <IconButton
           icon="book-open-variant"
           mode="contained-tonal"
+          containerColor={classInfo.subjects.length ? colors.primaryContainer : undefined}
+          iconColor={classInfo.subjects.length ? colors.primary : undefined}
           size={20}
           style={styles.action}
-          disabled
-          accessibilityLabel={`Post homework, ${classInfo.name}, coming soon`}
+          disabled={classInfo.subjects.length === 0}
+          onPress={() =>
+            router.push({ pathname: '/teacher/homework-form', params: { classId: classInfo.id } })
+          }
+          accessibilityLabel={`Post homework, ${classInfo.name}`}
         />
         <IconButton
           icon="bell-outline"
           mode="contained-tonal"
+          containerColor={colors.primaryContainer}
+          iconColor={colors.primary}
           size={20}
           style={styles.action}
-          disabled
-          accessibilityLabel={`Add notice, ${classInfo.name}, coming soon`}
+          onPress={() =>
+            router.push({ pathname: '/teacher/notice-form', params: { classId: classInfo.id } })
+          }
+          accessibilityLabel={`Add notice, ${classInfo.name}`}
         />
       </View>
     </Panel>
