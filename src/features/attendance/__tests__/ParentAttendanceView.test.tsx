@@ -27,6 +27,18 @@ jest.mock('@/lib/dates', () => ({
 }));
 jest.mock('@/features/calendar/api', () => ({ fetchEventsBetween: jest.fn() }));
 jest.mock('../api', () => ({ fetchStudentAttendance: jest.fn() }));
+jest.mock('@/features/leave/api', () => ({
+  fetchStudentLeaves: jest.fn().mockResolvedValue([
+    {
+      id: 'l1',
+      studentId: 's1',
+      status: 'approved',
+      fromDate: '2026-11-11',
+      toDate: '2026-11-11',
+      cancelledDates: [],
+    },
+  ]),
+}));
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -89,6 +101,8 @@ test('lists the days absent in the month and describes each day', async () => {
   expect(screen.getByLabelText('11 November 2026, Absent')).toBeTruthy();
   expect(screen.getByLabelText('10 November 2026, Present')).toBeTruthy();
   expect(screen.getByText('Thu, 12 Nov · Not marked')).toBeTruthy();
+  await fireEvent.press(screen.getByLabelText('11 November 2026, Absent'));
+  expect(await screen.findByText('Wed, 11 Nov · Absent (approved leave)')).toBeTruthy();
 });
 
 test('an earlier month shows its holidays, leave and absences; next month is the limit', async () => {

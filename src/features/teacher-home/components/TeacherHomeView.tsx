@@ -12,6 +12,7 @@ import { classDetails } from '../classText';
 import { useHomeworkPostedToday, useTeachingClasses } from '../hooks';
 import { AttendanceTask } from './AttendanceTask';
 import { ClassSheet } from './ClassSheet';
+import { LeaveTask } from './LeaveTask';
 import { TaskCard } from './TaskCard';
 
 // The teacher's Home: today's tasks first (attendance for their own class, homework
@@ -49,6 +50,7 @@ export function TeacherHomeView() {
       {ownClasses.map((c) => (
         <AttendanceTask key={c.id} classInfo={c} />
       ))}
+      <LeaveTask classIds={ownClasses.map((c) => c.id)} />
       <TaskCard
         icon="book-open-variant"
         title="Homework posted today"

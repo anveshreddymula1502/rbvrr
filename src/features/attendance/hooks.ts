@@ -61,14 +61,16 @@ export function useSaveAttendance(classId: string) {
 }
 
 // The teacher's unsaved edits for one class and day, on top of what is saved.
-// Students with nothing saved count as Present. Only real differences are kept, so
-// changing someone back to their saved status leaves nothing to save.
+// Students with nothing saved start as `defaults` (Absent for approved leave), else
+// Present. Only real differences are kept, so changing someone back to their starting
+// status leaves nothing to save. All present leaves the `defaults` students alone.
 export function useAttendanceDraft(
   roster: RosterStudent[],
   saved: Record<string, AttendanceStatus>,
+  defaults: Record<string, AttendanceStatus> = {},
 ) {
   const [changes, setChanges] = useState<Record<string, AttendanceStatus>>({});
-  const savedStatus = (id: string) => saved[id] ?? 'present';
+  const savedStatus = (id: string) => saved[id] ?? defaults[id] ?? 'present';
   const statusOf = (id: string) => changes[id] ?? savedStatus(id);
 
   // Applies `update` to each student's current status.
@@ -89,7 +91,7 @@ export function useAttendanceDraft(
     mark: (id: string, status: AttendanceStatus) => change([id], () => status),
     markAllPresent: () =>
       change(
-        roster.map((s) => s.id),
+        roster.map((s) => s.id).filter((id) => !defaults[id]),
         () => 'present',
       ),
     clear: () => setChanges({}),

@@ -31,6 +31,10 @@ Updated at the end of every step. Day-by-day detail is in [CHANGELOG.md](CHANGEL
 - Parent Attendance (3.2, ☰ menu or tap Home's attendance card): this month's and this school
   year's % (from 1 June), month calendar green/red/yellow/grey (holidays from events), day
   details on tap, list of absences in the month; child switcher in the header.
+- Leave (6.3, early): parent ☰ Leave (apply on a calendar, reason, withdraw while pending);
+  class teacher reviews (Home task "N leave requests to review", ☰ Leave requests, class sheet);
+  approved days start A in the register with P locked; only the class teacher can "Cancel leave
+  for this day" (a saved Absent becomes Present).
 - Alumni: **planned only** in [alumni-plan.md](alumni-plan.md).
 
 **Next, in this order:**
@@ -66,7 +70,7 @@ icon and white splash only show in an EAS build, not in Expo Go.
 | 3. Teacher tools | 🔄 3.1, 3.2 done |
 | 4. Admin panel + push | ⬜ Not started |
 | 5. Pilot and release | ⬜ Not started |
-| 6. Phase 2 features | 🔄 Fees (parent side) done early, at the developer's request |
+| 6. Phase 2 features | 🔄 Fees (parent side) and Leave requests done early, at the developer's request |
 
 ## Steps
 
@@ -121,7 +125,7 @@ icon and white splash only show in an EAS build, not in Expo Go.
 | --- | --- | --- | --- |
 | 6.1 Fees | 🔄 | `57dccef` | Parent side done: dues by term, status, payments, in-app receipts. Admin entry (set fees, record payments, defaulters, CSV) and PDF receipts wait for the admin panel (4.1) |
 | 6.2 Gallery | ⬜ | | |
-| 6.3 Leave requests | ⬜ | | |
+| 6.3 Leave requests | ✅ | see CHANGELOG | Done early at the developer's request. Push notification on decision waits for 4.3 |
 | 6.4 Parent–teacher messages | ⬜ | | |
 | 6.5 Alumni corner | ⬜ | | Planned in [alumni-plan.md](alumni-plan.md): alumni as a membership (not a login type), request-access + year-end enrolment, directory with privacy, parents keep read-only history of passed-out children. Not started |
 | 6.6 Transport info | ⬜ | | |
@@ -162,6 +166,10 @@ icon and white splash only show in an EAS build, not in Expo Go.
 | Attendance % = present ÷ (present + absent); leave, holidays and unmarked days are left out | Leave and missing records should not lower a child's % | 2026-11-12 |
 | The school year starts on 1 June (fixed in `src/features/attendance/history.ts`); the year comes from `school.academic_year` | Developer's choice; the school admin will be able to edit the start date later (admin panel) | 2026-11-12 |
 | Present is green on the parent calendar (blue on the teacher's P button) | Developer's choice; parents expect green | 2026-11-12 |
+| Leave: parents apply for today and future days only (up to 60 ahead); a day already missed is just Absent | Approving past days would have to change saved, locked attendance | 2026-11-12 |
+| Approved leave is Absent (counts against the %), not the old Leave status | Developer's choice | 2026-11-12 |
+| Only the class teacher (or admin) decides leave and cancels a leave day, one day at a time; cancelling turns a saved Absent into Present (the one change to a saved day allowed from the app) | Developer's choice: disputes like "came to school despite leave" | 2026-11-12 |
+| Leave decisions have no push notification yet; parents see the result in the app | Push notifications come in step 4.3 | 2026-11-12 |
 | Unsaved attendance is kept while switching tabs and after a failed save, but not if the app is closed | Keeps it simple; the register is quick to redo | 2026-11-12 |
 | 15 more demo students each in Class 5-A and 10-A (no parent logins) | A 3-student class was too small to judge the register; developer's choice | 2026-11-12 |
 

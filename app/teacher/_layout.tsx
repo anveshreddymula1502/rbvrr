@@ -10,6 +10,7 @@ export default function TeacherLayout() {
     <RoleGate home="/teacher">
       <Stack screenOptions={headerOptions(colors)}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="leave" options={{ title: 'Leave requests' }} />
         <Stack.Screen name="profile" options={{ title: 'My profile' }} />
       </Stack>
     </RoleGate>

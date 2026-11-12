@@ -196,6 +196,16 @@ where s.class_id in ('c0000000-0000-0000-0000-000000000008', 'c0000000-0000-0000
   and not (d::date between current_date - 40 and current_date - 36)  -- Dussehra holidays
   and not (d::date between current_date - 14 and current_date - 12); -- Diwali holidays
 
+-- Leave requests: Arjun approved for today and tomorrow (shows in the 5-A register),
+-- Kiran waiting for K. Lakshmi, Divya waiting for P. Ramesh.
+insert into public.leave_requests (student_id, from_date, to_date, reason, status, requested_by, decided_by, decided_at, decision_note) values
+  ('5d000000-0000-0000-0000-000000000001', current_date, current_date + 1, 'Cousin''s wedding in Hyderabad', 'approved',
+   '00000000-0000-0000-0000-000000000021', '00000000-0000-0000-0000-000000000011', now() - interval '1 day', 'Approved. Enjoy the wedding.'),
+  ('5d000000-0000-0000-0000-000000000003', current_date + 3, current_date + 4, 'Family function in our village', 'pending',
+   '00000000-0000-0000-0000-000000000022', null, null, null),
+  ('5d000000-0000-0000-0000-000000000002', current_date + 5, current_date + 5, 'Doctor appointment', 'pending',
+   '00000000-0000-0000-0000-000000000021', null, null, null);
+
 insert into public.events (title, description, start_date, end_date, type) values
   ('Parent-teacher meeting', 'Meet class teachers between 10 am and 1 pm.', current_date + 7, current_date + 7, 'ptm'),
   ('Children''s Day celebrations', 'Cultural programme in the school ground.', current_date + 3, current_date + 3, 'event'),

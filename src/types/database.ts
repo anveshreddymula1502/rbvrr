@@ -261,6 +261,82 @@ isOneToOne: false
       referencedColumns: ["id","class_id"]
     }
                   ]
+                },"leave_cancellations": {
+                  Row: {
+                    "cancelled_by": string | null,"created_at": string,"date": string,"note": string,"request_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cancelled_by"?: string | null,"created_at"?: string,"date": string,"note"?: string,"request_id": string
+                  }
+                  Update: {
+                    "cancelled_by"?: string | null,"created_at"?: string,"date"?: string,"note"?: string,"request_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "leave_cancellations_cancelled_by_fkey"
+      columns: ["cancelled_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "leave_cancellations_cancelled_by_fkey"
+      columns: ["cancelled_by"]
+isOneToOne: false
+      referencedRelation: "staff_names"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "leave_cancellations_request_id_fkey"
+      columns: ["request_id"]
+isOneToOne: false
+      referencedRelation: "leave_requests"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"leave_requests": {
+                  Row: {
+                    "created_at": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"from_date": string,"id": string,"reason": string,"requested_by": string | null,"status": Database["public"]['Enums']["leave_status"],"student_id": string,"to_date": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"from_date": string,"id"?: string,"reason": string,"requested_by"?: string | null,"status"?: Database["public"]['Enums']["leave_status"],"student_id": string,"to_date": string
+                  }
+                  Update: {
+                    "created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"from_date"?: string,"id"?: string,"reason"?: string,"requested_by"?: string | null,"status"?: Database["public"]['Enums']["leave_status"],"student_id"?: string,"to_date"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "leave_requests_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "leave_requests_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "staff_names"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "leave_requests_requested_by_fkey"
+      columns: ["requested_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "leave_requests_requested_by_fkey"
+      columns: ["requested_by"]
+isOneToOne: false
+      referencedRelation: "staff_names"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "leave_requests_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "students"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"marks": {
                   Row: {
                     "created_at": string,"entered_by": string | null,"exam_id": string,"grade": string | null,"id": string,"marks_obtained": number | null,"max_marks": number,"remarks": string | null,"student_id": string,"subject_id": string
@@ -553,8 +629,14 @@ isOneToOne: false
 "can_review_fee_claims":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"cancel_leave_day":
+{ Args: { "p_date": string,"p_note": string,"p_request_id": string }; Returns: undefined
+                           },
 "confirm_fee_claim":
 { Args: { "p_claim_id": string }; Returns: undefined
+                           },
+"decide_leave":
+{ Args: { "p_approve": boolean,"p_note": string,"p_request_id": string }; Returns: undefined
                            },
 "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
@@ -586,6 +668,9 @@ isOneToOne: false
 "is_teacher_of_student":
 { Args: { "p_student_id": string }; Returns: boolean
                            },
+"on_approved_leave":
+{ Args: { "p_date": string,"p_student_id": string }; Returns: boolean
+                           },
 "reject_fee_claim":
 { Args: { "p_claim_id": string,"p_note": string }; Returns: undefined
                            },
@@ -594,10 +679,13 @@ isOneToOne: false
                            },
 "today_ist":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"withdraw_leave":
+{ Args: { "p_request_id": string }; Returns: undefined
                            }
           }
           Enums: {
-            "attendance_status": "present"|"absent"|"leave","claim_status": "pending"|"confirmed"|"rejected","event_type": "holiday"|"exam"|"event"|"ptm","fee_type": "tuition"|"transport"|"books"|"exam"|"other","notice_audience": "all"|"class","payment_mode": "cash"|"upi"|"card"|"cheque"|"bank_transfer","user_role": "admin"|"teacher"|"parent"|"alumni"
+            "attendance_status": "present"|"absent"|"leave","claim_status": "pending"|"confirmed"|"rejected","event_type": "holiday"|"exam"|"event"|"ptm","fee_type": "tuition"|"transport"|"books"|"exam"|"other","leave_status": "pending"|"approved"|"rejected"|"withdrawn","notice_audience": "all"|"class","payment_mode": "cash"|"upi"|"card"|"cheque"|"bank_transfer","user_role": "admin"|"teacher"|"parent"|"alumni"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -717,7 +805,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "attendance_status": ["present", "absent", "leave"],"claim_status": ["pending", "confirmed", "rejected"],"event_type": ["holiday", "exam", "event", "ptm"],"fee_type": ["tuition", "transport", "books", "exam", "other"],"notice_audience": ["all", "class"],"payment_mode": ["cash", "upi", "card", "cheque", "bank_transfer"],"user_role": ["admin", "teacher", "parent", "alumni"]
+            "attendance_status": ["present", "absent", "leave"],"claim_status": ["pending", "confirmed", "rejected"],"event_type": ["holiday", "exam", "event", "ptm"],"fee_type": ["tuition", "transport", "books", "exam", "other"],"leave_status": ["pending", "approved", "rejected", "withdrawn"],"notice_audience": ["all", "class"],"payment_mode": ["cash", "upi", "card", "cheque", "bank_transfer"],"user_role": ["admin", "teacher", "parent", "alumni"]
           }
         }
 } as const

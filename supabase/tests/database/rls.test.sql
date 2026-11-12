@@ -2,7 +2,7 @@
 -- Uses the demo data from supabase/seed.sql and pretends to be each user in turn.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(42);
+select plan(56);
 
 -- Attendance tests use the most recent Sunday: in the past, and never marked in the demo
 -- data, so they do not clash with attendance saved while trying the app.
@@ -13,6 +13,17 @@ $$;
 create function pg_temp.login_as(p_user uuid) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', p_user, 'role', 'authenticated')::text, true);
 $$;
+
+-- Leave requests used below, created directly (as the database owner):
+--   L1 Kiran (5-A) pending, L2 Divya (10-A) pending,
+--   L3 Rahul (5-A) approved for the week up to last Sunday.
+insert into public.leave_requests (id, student_id, from_date, to_date, reason, status, requested_by) values
+  ('1e000000-0000-0000-0000-000000000001', '5d000000-0000-0000-0000-000000000003',
+   public.today_ist() + 5, public.today_ist() + 6, 'Family function', 'pending', '00000000-0000-0000-0000-000000000022'),
+  ('1e000000-0000-0000-0000-000000000002', '5d000000-0000-0000-0000-000000000002',
+   public.today_ist() + 5, public.today_ist() + 5, 'Doctor visit', 'pending', '00000000-0000-0000-0000-000000000021'),
+  ('1e000000-0000-0000-0000-000000000003', '5d000000-0000-0000-0000-000000000005',
+   pg_temp.last_sunday() - 7, pg_temp.last_sunday(), 'Out of town', 'approved', '00000000-0000-0000-0000-000000000023');
 
 -- ---------------------------------------------------------------------------
 -- Parent Venkat Rao: children Arjun (5-A) and Divya (10-A)
@@ -93,6 +104,46 @@ select throws_ok(
   '42501', null, 'parent cannot confirm a payment claim'
 );
 
+-- Leave: apply for own children, today or later, no overlaps; withdraw; never decide.
+select lives_ok(
+  $$ insert into public.leave_requests (student_id, from_date, to_date, reason, requested_by)
+     values ('5d000000-0000-0000-0000-000000000001', public.today_ist() + 10, public.today_ist() + 11,
+             'Wedding', auth.uid()) $$,
+  'parent can apply for leave for their child'
+);
+select throws_ok(
+  $$ insert into public.leave_requests (student_id, from_date, to_date, reason, requested_by)
+     values ('5d000000-0000-0000-0000-000000000003', public.today_ist() + 10, public.today_ist() + 10,
+             'Wedding', auth.uid()) $$,
+  '42501', null, 'parent cannot apply for leave for someone else''s child'
+);
+select throws_ok(
+  $$ insert into public.leave_requests (student_id, from_date, to_date, reason, requested_by)
+     values ('5d000000-0000-0000-0000-000000000001', public.today_ist() - 1, public.today_ist() - 1,
+             'Fever', auth.uid()) $$,
+  '42501', null, 'parent cannot apply for leave for a past day'
+);
+select throws_ok(
+  $$ insert into public.leave_requests (student_id, from_date, to_date, reason, requested_by)
+     values ('5d000000-0000-0000-0000-000000000001', public.today_ist() + 11, public.today_ist() + 12,
+             'Trip', auth.uid()) $$,
+  '23P01', null, 'leave requests for the same days cannot overlap'
+);
+select lives_ok(
+  $$ select public.withdraw_leave((select id from public.leave_requests
+       where student_id = '5d000000-0000-0000-0000-000000000001' and from_date = public.today_ist() + 10)) $$,
+  'parent can withdraw a pending request'
+);
+select throws_ok(
+  $$ select public.decide_leave('1e000000-0000-0000-0000-000000000002', true, '') $$,
+  '42501', null, 'parent cannot approve leave'
+);
+select is(
+  (select count(*)::int from public.leave_requests
+   where student_id not in ('5d000000-0000-0000-0000-000000000001', '5d000000-0000-0000-0000-000000000002')),
+  0, 'parent sees only their own children''s leave requests'
+);
+
 -- ---------------------------------------------------------------------------
 -- Parent Sujatha: children in 5-A and UKG (no class notice for UKG)
 -- ---------------------------------------------------------------------------
@@ -166,6 +217,45 @@ select throws_ok(
      values ('e0000000-0000-0000-0000-000000000003', '5d000000-0000-0000-0000-000000000002',
              '5b000000-0000-0000-0000-000000001001', 20, 25, auth.uid()) $$,
   '42501', null, 'teacher cannot enter marks for a subject they do not teach'
+);
+
+-- Leave: the class teacher decides; a child on approved leave cannot be saved Present
+-- until the class teacher cancels that day, which turns a saved Absent into Present.
+select lives_ok(
+  $$ select public.decide_leave('1e000000-0000-0000-0000-000000000001', true, 'Approved') $$,
+  'class teacher can approve leave for their class'
+);
+select throws_ok(
+  $$ select public.decide_leave('1e000000-0000-0000-0000-000000000002', false, '') $$,
+  '42501', null, 'subject teacher cannot decide leave for another class'
+);
+select throws_ok(
+  $$ insert into public.attendance (student_id, date, status, marked_by)
+     values ('5d000000-0000-0000-0000-000000000005', pg_temp.last_sunday(), 'present', auth.uid()) $$,
+  '42501', null, 'a child on approved leave cannot be saved Present'
+);
+select lives_ok(
+  $$ insert into public.attendance (student_id, date, status, marked_by)
+     values ('5d000000-0000-0000-0000-000000000005', pg_temp.last_sunday(), 'absent', auth.uid()) $$,
+  'a child on approved leave is saved Absent'
+);
+select lives_ok(
+  $$ select public.cancel_leave_day('1e000000-0000-0000-0000-000000000003', pg_temp.last_sunday(), 'Came to school') $$,
+  'class teacher can cancel one day of a leave'
+);
+select is(
+  (select status::text from public.attendance
+   where student_id = '5d000000-0000-0000-0000-000000000005' and date = pg_temp.last_sunday()),
+  'present', 'cancelling a leave day turns the saved Absent into Present'
+);
+
+-- ---------------------------------------------------------------------------
+-- Teacher P. Ramesh: teaches English in 5-A, class teacher of 10-A
+-- ---------------------------------------------------------------------------
+select pg_temp.login_as('00000000-0000-0000-0000-000000000012');
+select throws_ok(
+  $$ select public.cancel_leave_day('1e000000-0000-0000-0000-000000000003', pg_temp.last_sunday() - 7, '') $$,
+  '42501', null, 'subject teacher cannot cancel leave'
 );
 
 -- ---------------------------------------------------------------------------

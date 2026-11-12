@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { PaperProvider } from 'react-native-paper';
 
+import { cancelLeaveDay, fetchClassLeaves } from '@/features/leave/api';
 import { fetchTeachingClasses } from '@/features/teacher-home/api';
 import { lightTheme } from '@/theme';
 
@@ -27,6 +28,10 @@ jest.mock('@/lib/dates', () => ({
   today: () => '2026-11-12',
 }));
 jest.mock('@/features/teacher-home/api', () => ({ fetchTeachingClasses: jest.fn() }));
+jest.mock('@/features/leave/api', () => ({
+  fetchClassLeaves: jest.fn(),
+  cancelLeaveDay: jest.fn(),
+}));
 jest.mock('../api', () => ({
   ...jest.requireActual('../api'),
   fetchRoster: jest.fn(),
@@ -59,7 +64,26 @@ beforeEach(() => {
     classId === 'c5' ? saved : [],
   );
   (saveAttendance as jest.Mock).mockResolvedValue(undefined);
+  (fetchClassLeaves as jest.Mock).mockResolvedValue([]);
+  (cancelLeaveDay as jest.Mock).mockResolvedValue(undefined);
 });
+
+// Kiran (5-A) on approved leave today.
+const kiranLeave = {
+  id: 'l1',
+  studentId: 's2',
+  studentName: 'Kiran',
+  rollNo: 2,
+  classId: 'c5',
+  className: 'Class 5-A',
+  fromDate: '2026-11-12',
+  toDate: '2026-11-13',
+  reason: 'Family function',
+  status: 'approved',
+  createdAt: '2026-11-10T09:00:00Z',
+  decisionNote: null,
+  cancelledDates: [],
+};
 
 // gcTime Infinity: no clean-up timers left running after a test.
 async function renderView(waitForStudents = true) {
@@ -208,4 +232,41 @@ test('a teacher with no classes is told the office assigns them', async () => {
   (fetchTeachingClasses as jest.Mock).mockResolvedValue([]);
   await renderView(false);
   expect(await screen.findByText(/No classes are assigned to you yet/)).toBeTruthy();
+});
+
+test('a child on approved leave starts Absent and cannot be marked Present', async () => {
+  (fetchClassLeaves as jest.Mock).mockResolvedValue([kiranLeave]);
+  await renderView();
+  expect(isChosen('Absent', 'Kiran')).toBe(true);
+  expect(screen.getByText('On approved leave')).toBeTruthy();
+  expect(button('Present', 'Kiran').props.accessibilityState.disabled).toBe(true);
+  expect(screen.getByText('2 present, 1 absent')).toBeTruthy();
+
+  // All present leaves the child on leave alone.
+  await fireEvent.press(button('Absent', 'Rahul'));
+  await fireEvent.press(screen.getByText('All present'));
+  expect(isChosen('Absent', 'Kiran')).toBe(true);
+});
+
+test('the class teacher can cancel a leave day; the child can then be marked', async () => {
+  (fetchClassLeaves as jest.Mock).mockResolvedValue([kiranLeave]);
+  await renderView();
+  await fireEvent.press(screen.getByLabelText('Cancel leave for this day, Kiran'));
+  expect(screen.getByText('Cancel leave for this day?')).toBeTruthy();
+
+  (fetchClassLeaves as jest.Mock).mockResolvedValue([
+    { ...kiranLeave, cancelledDates: ['2026-11-12'] },
+  ]);
+  await fireEvent.press(screen.getAllByText('Cancel leave').at(-1)!);
+  await waitFor(() => expect(cancelLeaveDay).toHaveBeenCalledWith('l1', '2026-11-12', ''));
+  await waitFor(() => expect(isChosen('Present', 'Kiran')).toBe(true));
+  expect(screen.queryByText('On approved leave')).toBeNull();
+});
+
+test('a subject teacher sees the leave but cannot cancel it', async () => {
+  (fetchTeachingClasses as jest.Mock).mockResolvedValue([{ ...class5, isClassTeacher: false }]);
+  (fetchClassLeaves as jest.Mock).mockResolvedValue([kiranLeave]);
+  await renderView();
+  expect(screen.getByText('On approved leave')).toBeTruthy();
+  expect(screen.queryByLabelText('Cancel leave for this day, Kiran')).toBeNull();
 });

@@ -26,6 +26,10 @@ export default function ParentLayout() {
             name="timetable"
             options={{ title: 'Timetable', headerTitle: () => <ChildSwitcher /> }}
           />
+          <Stack.Screen
+            name="leave"
+            options={{ title: 'Leave', headerTitle: () => <ChildSwitcher /> }}
+          />
           <Stack.Screen name="results" options={{ title: 'Results' }} />
           <Stack.Screen name="profile" options={{ title: 'My profile' }} />
         </Stack>

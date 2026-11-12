@@ -27,6 +27,8 @@ type Props = {
   describeDay?: (date: string) => string | undefined;
   // A filled background for some days, e.g. attendance status.
   dayColors?: Record<string, { fill: string; text: string }>;
+  // Days that cannot be picked (shown faded), e.g. past days when applying for leave.
+  isDisabled?: (date: string) => boolean;
   // Months before or after these cannot be reached with the arrows.
   minMonth?: Date;
   maxMonth?: Date;
@@ -42,6 +44,7 @@ export function MonthCalendar({
   dots = {},
   describeDay,
   dayColors = {},
+  isDisabled,
   minMonth,
   maxMonth,
 }: Props) {
@@ -93,13 +96,15 @@ export function MonthCalendar({
             const dayDots = dots[date] ?? [];
             const extra = describeDay?.(date);
             const colored = dayColors[date];
+            const disabled = isDisabled?.(date) ?? false;
             return (
               <Pressable
                 key={date}
                 onPress={() => onSelectDate(date)}
+                disabled={disabled}
                 style={styles.cell}
                 accessibilityRole="button"
-                accessibilityState={{ selected }}
+                accessibilityState={{ selected, disabled }}
                 accessibilityLabel={[format(d, 'd MMMM yyyy'), extra].filter(Boolean).join(', ')}
               >
                 <View
@@ -118,7 +123,9 @@ export function MonthCalendar({
                         ? colored.text
                         : selected
                           ? colors.onPrimary
-                          : colors.onSurface,
+                          : disabled
+                            ? colors.outline
+                            : colors.onSurface,
                       fontWeight: colored ? '600' : '400',
                     }}
                   >

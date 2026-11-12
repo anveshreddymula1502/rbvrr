@@ -8,11 +8,15 @@ type Props = {
   status: AttendanceStatus;
   disabled: boolean;
   onMark: (id: string, status: AttendanceStatus) => void;
+  // On approved leave: P is locked. The class teacher can cancel the day (onCancelLeave).
+  onLeave?: boolean;
+  onCancelLeave?: () => void;
 };
 
 // One student in the register: roll number, name, and P / A buttons (the chosen one is
 // filled). A day saved earlier with Leave shows "On leave" until P or A is chosen.
-export function RosterRow({ student, status, disabled, onMark }: Props) {
+// A child on approved leave stays A unless the class teacher cancels that day.
+export function RosterRow({ student, status, disabled, onMark, onLeave, onCancelLeave }: Props) {
   const { colors } = useTheme();
   const options = [
     { value: 'present', letter: 'P', word: 'Present', color: colors.primary, on: colors.onPrimary },
@@ -28,23 +32,35 @@ export function RosterRow({ student, status, disabled, onMark }: Props) {
         <Text variant="bodyLarge" numberOfLines={1}>
           {student.fullName}
         </Text>
-        {status === 'leave' ? (
+        {status === 'leave' || onLeave ? (
           <Text variant="labelSmall" style={{ color: colors.onSurfaceVariant }}>
-            On leave
+            {onLeave ? 'On approved leave' : 'On leave'}
+          </Text>
+        ) : null}
+        {onCancelLeave ? (
+          <Text
+            variant="labelMedium"
+            style={[styles.link, { color: colors.primary }]}
+            onPress={onCancelLeave}
+            accessibilityRole="button"
+            accessibilityLabel={`Cancel leave for this day, ${student.fullName}`}
+          >
+            Cancel leave for this day
           </Text>
         ) : null}
       </View>
       {options.map((option) => {
         const chosen = status === option.value;
+        const off = disabled || (onLeave && option.value === 'present');
         // When locked, the choice that was not made fades out.
-        const idle = disabled && !chosen ? colors.outlineVariant : null;
+        const idle = off && !chosen ? colors.outlineVariant : null;
         return (
           <Pressable
             key={option.value}
             onPress={() => onMark(student.id, option.value)}
-            disabled={disabled}
+            disabled={off}
             accessibilityRole="radio"
-            accessibilityState={{ checked: chosen, disabled }}
+            accessibilityState={{ checked: chosen, disabled: off }}
             accessibilityLabel={`${option.word}, ${student.fullName}`}
             hitSlop={4}
             style={[
@@ -89,4 +105,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   letter: { fontWeight: '700' },
+  link: { marginTop: 2, alignSelf: 'flex-start' },
 });

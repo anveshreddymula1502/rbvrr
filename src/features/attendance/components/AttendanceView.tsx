@@ -89,6 +89,7 @@ export function AttendanceView() {
       <DayRegister
         key={`${current.id}:${activeDate}`}
         classInfo={current}
+        isClassTeacher={current.isClassTeacher}
         date={activeDate}
         onChangesChange={setHasChanges}
       />

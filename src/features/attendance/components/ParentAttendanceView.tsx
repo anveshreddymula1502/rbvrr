@@ -13,6 +13,8 @@ import { SectionHeader } from '@/components/SectionHeader';
 import { eventsByDay } from '@/features/calendar/eventDays';
 import { useMonthEvents } from '@/features/calendar/hooks';
 import { useSelectedChild } from '@/features/children/components/ChildProvider';
+import { approvedLeaveOn } from '@/features/leave/days';
+import { useStudentLeaves } from '@/features/leave/hooks';
 import { useSchool } from '@/features/school/hooks';
 import { parseDate, today as getToday } from '@/lib/dates';
 import { attendanceColors } from '@/theme';
@@ -45,6 +47,7 @@ export function ParentAttendanceView() {
   const today = getToday();
   const yearStart = schoolYearStart(school.data?.academic_year, today);
   const attendance = useStudentAttendance(child.id, yearStart, today);
+  const leaves = useStudentLeaves(child.id);
   const [month, setMonth] = useState(() => startOfMonth(parseDate(today)));
   const [selectedDate, setSelectedDate] = useState(today);
   const events = useMonthEvents(month);
@@ -78,13 +81,16 @@ export function ParentAttendanceView() {
   );
   const absences = monthRecords.filter((r) => r.status === 'absent');
   const selectedKind = kinds[selectedDate];
+  const onLeave = !!approvedLeaveOn(leaves.data ?? [], child.id, selectedDate);
   const selectedText = selectedKind
     ? selectedKind === 'holiday'
       ? `Holiday · ${holidays[selectedDate]}`
-      : KIND_LABELS[selectedKind]
-    : selectedDate > today
-      ? 'Not yet'
-      : 'Not marked';
+      : `${KIND_LABELS[selectedKind]}${onLeave ? ' (approved leave)' : ''}`
+    : onLeave
+      ? 'Approved leave'
+      : selectedDate > today
+        ? 'Not yet'
+        : 'Not marked';
 
   return (
     <Screen refreshing={attendance.isRefetching} onRefresh={() => attendance.refetch()}>

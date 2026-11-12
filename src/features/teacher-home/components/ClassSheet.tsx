@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { Button, Text, useTheme } from 'react-native-paper';
 
@@ -8,6 +9,7 @@ import { useRoster } from '@/features/attendance/hooks';
 import type { TeachingClass } from '../api';
 import { classTeacherText } from '../classText';
 import { AttendanceTask } from './AttendanceTask';
+import { TaskCard } from './TaskCard';
 
 type Props = {
   classInfo: TeachingClass | null; // null: closed
@@ -50,6 +52,17 @@ function ClassActions({
 
       <SectionHeader title="Attendance today" />
       <AttendanceTask classInfo={classInfo} onOpen={onDismiss} />
+      {classInfo.isClassTeacher ? (
+        <TaskCard
+          icon="calendar-account"
+          title="Leave requests"
+          detail="Approve or reject leave for this class"
+          onPress={() => {
+            onDismiss();
+            router.navigate('/teacher/leave');
+          }}
+        />
+      ) : null}
 
       {/* Posting homework and notices comes in plan step 3.3; the buttons then open the
           form with this class (and subject) already chosen. */}

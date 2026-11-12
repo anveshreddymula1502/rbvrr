@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { PaperProvider } from 'react-native-paper';
 
 import { fetchClassAttendance, fetchRoster } from '@/features/attendance/api';
+import { fetchClassLeaves } from '@/features/leave/api';
 import { lightTheme } from '@/theme';
 
 import { countHomeworkPostedSince, fetchTeachingClasses } from '../api';
@@ -25,6 +26,7 @@ jest.mock('../api', () => ({
   fetchTeachingClasses: jest.fn(),
   countHomeworkPostedSince: jest.fn(),
 }));
+jest.mock('@/features/leave/api', () => ({ fetchClassLeaves: jest.fn() }));
 jest.mock('@/features/attendance/api', () => ({
   fetchClassAttendance: jest.fn(),
   fetchRoster: jest.fn(),
@@ -54,6 +56,7 @@ beforeEach(() => {
   ]);
   (countHomeworkPostedSince as jest.Mock).mockResolvedValue(2);
   (fetchClassAttendance as jest.Mock).mockResolvedValue([]);
+  (fetchClassLeaves as jest.Mock).mockResolvedValue([]);
 });
 
 async function renderHome() {
@@ -147,4 +150,23 @@ test('a class with attendance saved today says so in its sheet', async () => {
   );
   expect(await screen.findByText('Class 10-A attendance marked')).toBeTruthy();
   expect(screen.getByText('1 present, 1 absent')).toBeTruthy();
+});
+
+test('pending leave requests for the class teacher show as a task', async () => {
+  (fetchClassLeaves as jest.Mock).mockResolvedValue([
+    { id: 'l1', status: 'pending' },
+    { id: 'l2', status: 'pending' },
+    { id: 'l3', status: 'approved' },
+  ]);
+  await renderHome();
+  await fireEvent.press(await screen.findByText('2 leave requests to review'));
+  expect(router.navigate).toHaveBeenCalledWith('/teacher/leave');
+  // Asked only for the classes this teacher is class teacher of.
+  expect(fetchClassLeaves).toHaveBeenCalledWith(['c5'], '2026-11-12');
+});
+
+test('no task when nothing is waiting', async () => {
+  await renderHome();
+  await screen.findByText('Mark attendance for Class 5-A');
+  expect(screen.queryByText(/leave request/)).toBeNull();
 });
