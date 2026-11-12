@@ -1,7 +1,7 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback } from 'react';
 
 import { useSession } from '@/features/auth/components/AuthProvider';
+import { useReadState } from '@/lib/readState';
 import { removeFile, saveWithAttachment, type AttachmentState } from '@/lib/upload';
 
 import {
@@ -11,15 +11,6 @@ import {
   type Notice,
   type NoticeFilter,
 } from './api';
-import {
-  addReadId,
-  EMPTY_READ_STATE,
-  isNoticeRead,
-  loadReadState,
-  markAllReadAt,
-  saveReadState,
-  type ReadState,
-} from './readState';
 import {
   createNotice,
   deleteNotice,
@@ -49,37 +40,9 @@ export function useNotice(id: string, initial?: Notice) {
   });
 }
 
-const READ_KEY = ['read-notices'];
-
+// Which notices this phone has opened (see src/lib/readState.ts).
 export function useReadNotices() {
-  const queryClient = useQueryClient();
-  const { data: state = EMPTY_READ_STATE, isPending } = useQuery({
-    queryKey: READ_KEY,
-    queryFn: loadReadState,
-    staleTime: Infinity,
-  });
-
-  const update = useCallback(
-    (change: (current: ReadState) => ReadState) => {
-      const current = queryClient.getQueryData<ReadState>(READ_KEY) ?? EMPTY_READ_STATE;
-      const next = change(current);
-      if (next === current) return;
-      queryClient.setQueryData(READ_KEY, next);
-      saveReadState(next);
-    },
-    [queryClient],
-  );
-
-  const markRead = useCallback((id: string) => update((s) => addReadId(s, id)), [update]);
-  const markAllRead = useCallback(() => update((s) => markAllReadAt(s, new Date())), [update]);
-
-  return {
-    // Until the saved state loads we cannot tell read from unread.
-    loaded: !isPending,
-    isRead: (notice: { id: string; createdAt: string }) => isNoticeRead(state, notice),
-    markRead,
-    markAllRead,
-  };
+  return useReadState('notices');
 }
 
 // --- Teacher side ------------------------------------------------------------

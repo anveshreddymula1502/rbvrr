@@ -22,11 +22,11 @@ jest.mock('@/features/school/hooks', () => ({
 
 const onDismiss = jest.fn();
 
-async function renderMenu(visible = true) {
+async function renderMenu(visible = true, items = PARENT_MENU) {
   await render(
     <PaperProvider theme={lightTheme}>
       <SideMenu
-        items={PARENT_MENU}
+        items={items}
         profileHref="/parent/profile"
         visible={visible}
         onDismiss={onDismiss}
@@ -92,4 +92,14 @@ test('sign out is a full menu row', async () => {
   await renderMenu();
   await fireEvent.press(screen.getByLabelText('Sign out'));
   expect(mockSignOut).toHaveBeenCalled();
+});
+
+test('items with something unread have a dot', async () => {
+  await renderMenu(
+    true,
+    PARENT_MENU.map((item) => ({ ...item, dot: item.title === 'Notices' })),
+  );
+  expect(screen.getByLabelText('Notices, new')).toBeTruthy();
+  expect(screen.getByLabelText('Homework')).toBeTruthy();
+  expect(screen.getAllByTestId('unread-dot')).toHaveLength(1);
 });

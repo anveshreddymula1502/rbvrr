@@ -1,12 +1,17 @@
-import { StyleSheet, type ColorValue } from 'react-native';
+import { StyleSheet, View, type ColorValue } from 'react-native';
 import { Icon, type MD3Theme } from 'react-native-paper';
 
-// Outline icon normally, filled icon for the open tab.
-export function tabIcon(outline: string, filled: string) {
+import { UnreadDot } from '@/components/UnreadDot';
+
+// Outline icon normally, filled icon for the open tab. `dot` marks something unread.
+export function tabIcon(outline: string, filled: string, dot = false) {
   return function TabIcon(props: { color: ColorValue; size: number; focused: boolean }) {
     // The tab bar always passes a plain colour string here.
     return (
-      <Icon source={props.focused ? filled : outline} color={props.color as string} size={24} />
+      <View>
+        <Icon source={props.focused ? filled : outline} color={props.color as string} size={24} />
+        {dot ? <UnreadDot style={styles.dot} /> : null}
+      </View>
     );
   };
 }
@@ -29,3 +34,7 @@ export function tabBarOptions(colors: MD3Theme['colors'], bottom: number) {
     tabBarLabelStyle: { fontSize: 11, lineHeight: 14, fontWeight: '500' as const },
   };
 }
+
+const styles = StyleSheet.create({
+  dot: { position: 'absolute', top: -2, right: -4 },
+});

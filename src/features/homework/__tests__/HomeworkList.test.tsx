@@ -23,8 +23,15 @@ jest.mock('@/lib/dates', () => ({
   ...jest.requireActual('@/lib/dates'),
   today: () => '2026-11-11',
 }));
+const mockMarkRead = jest.fn();
 jest.mock('../hooks', () => ({
   useHomework: jest.fn(),
+  // h2 was opened before.
+  useReadHomework: () => ({
+    loaded: true,
+    isRead: (h: { id: string }) => h.id === 'h2',
+    markRead: mockMarkRead,
+  }),
   // The sheet shows the homework it was given.
   useHomeworkItem: (_id: string, initial: unknown) => ({
     isPending: false,
@@ -103,4 +110,15 @@ test('tapping homework opens it in a sheet, without leaving the tab', async () =
   expect(await screen.findByLabelText('Drag down to close')).toBeTruthy();
   expect(screen.getByText('HOMEWORK · MATHEMATICS')).toBeTruthy();
   expect(router.push).not.toHaveBeenCalled();
+});
+
+test('homework not opened yet has an unread dot; opening it marks it read', async () => {
+  await renderList();
+  expect(screen.getByLabelText('Unread')).toBeTruthy(); // Mathematics, given today
+  await fireEvent.press(screen.getByText('Mathematics homework'));
+  expect(mockMarkRead).toHaveBeenCalledWith('h1');
+
+  await fireEvent.press(screen.getByLabelText(/^Tuesday, 10 November/));
+  expect(screen.getByText('Telugu homework')).toBeTruthy();
+  expect(screen.queryByLabelText('Unread')).toBeNull();
 });

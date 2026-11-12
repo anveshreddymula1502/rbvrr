@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { startOfDay, subDays } from 'date-fns';
 
 import { useSession } from '@/features/auth/components/AuthProvider';
+import { useReadState } from '@/lib/readState';
 import { removeFile, saveWithAttachment, type AttachmentState } from '@/lib/upload';
 
 import { parseDate, today } from '@/lib/dates';
@@ -34,6 +35,11 @@ export function useHomeworkItem(id: string, initial?: Homework) {
     queryFn: () => fetchHomeworkItem(id),
     initialData: initial,
   });
+}
+
+// Which homework this phone has opened (see src/lib/readState.ts).
+export function useReadHomework() {
+  return useReadState('homework');
 }
 
 // --- Teacher side ------------------------------------------------------------

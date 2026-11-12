@@ -1,4 +1,5 @@
 import { format } from 'date-fns';
+import { useEffect } from 'react';
 import { StyleSheet } from 'react-native';
 import { Text } from 'react-native-paper';
 
@@ -11,7 +12,7 @@ import { today } from '@/lib/dates';
 
 import { getHomeworkAttachmentUrl, type Homework } from '../api';
 import { dueLabel } from '../grouping';
-import { useHomeworkItem } from '../hooks';
+import { useHomeworkItem, useReadHomework } from '../hooks';
 
 type Props = {
   id: string;
@@ -19,9 +20,16 @@ type Props = {
 };
 
 // One piece of homework: subject, title, due date, who gave it, details, attachment.
+// Marks it read.
 // Used by the homework sheet and the full homework screen.
 export function HomeworkContent({ id, initial }: Props) {
   const homework = useHomeworkItem(id, initial);
+  const { markRead } = useReadHomework();
+  const found = !!homework.data;
+
+  useEffect(() => {
+    if (found) markRead(id);
+  }, [found, id, markRead]);
 
   if (homework.isPending) return <LoadingView />;
   if (homework.isError) {

@@ -1,6 +1,11 @@
 // What the ☰ side menu lists for each role.
 
-export type MenuItem = { title: string; icon: string; href: string };
+export type MenuItem = {
+  title: string;
+  icon: string;
+  href: string;
+  dot?: boolean; // something unread on that screen
+};
 
 // Every parent feature, in the same order as the tab bar, then the extra screens.
 export const PARENT_MENU: MenuItem[] = [

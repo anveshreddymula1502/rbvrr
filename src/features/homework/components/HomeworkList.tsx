@@ -13,7 +13,7 @@ import { useSelectedChild } from '@/features/children/components/ChildProvider';
 import { parseDate, today as getToday } from '@/lib/dates';
 
 import { givenOn, recentDays } from '../grouping';
-import { useHomework } from '../hooks';
+import { useHomework, useReadHomework } from '../hooks';
 import { HomeworkCard } from './HomeworkCard';
 import { HomeworkSheet, type OpenHomework } from './HomeworkSheet';
 
@@ -22,6 +22,7 @@ export function HomeworkList() {
   const { colors } = useTheme();
   const { selected } = useSelectedChild();
   const homework = useHomework(selected.classId);
+  const { loaded, isRead } = useReadHomework();
   const today = getToday();
   const days = recentDays(today);
   const [day, setDay] = useState(today);
@@ -69,6 +70,7 @@ export function HomeworkList() {
             <HomeworkCard
               homework={item}
               today={today}
+              unread={loaded && !isRead(item)}
               onPress={() => setOpen({ id: item.id, initial: item })}
             />
           )}

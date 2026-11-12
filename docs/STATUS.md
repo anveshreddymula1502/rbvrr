@@ -20,6 +20,8 @@ steps **3.1–3.3 are done** (3.3 homework and notices: commit `6f6ba00`, not pu
 - Fees (step 6.1, parent side): per-term statement, receipts, UPI "Pay now" (choose amount →
   review → UPI app → UTR → office confirms; see [fees.md](fees.md)).
 - Homework as a week-strip diary; Notices with Unread (default) / All / General / Class.
+- Unread dots: red dot on the Homework and Notices tabs, the ☰ button and those menu items
+  while the selected child has homework or notices not opened on this phone.
 - Teacher (3.1): tabs Home · Attendance · Homework · Notices · Marks (Marks "coming soon"),
   ☰ menu. Home: "Mark attendance for Class 5-A" until saved, then the totals; homework posted
   today; classes taught. Attendance register: "Marking attendance for Class 5-A" with Change

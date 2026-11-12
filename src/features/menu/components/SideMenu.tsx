@@ -23,6 +23,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { InitialsAvatar } from '@/components/InitialsAvatar';
+import { UnreadDot } from '@/components/UnreadDot';
 import { authErrorMessage } from '@/features/auth/errors';
 import { useMyProfile, useSignOut } from '@/features/auth/hooks';
 import { useSchool } from '@/features/school/hooks';
@@ -135,7 +136,8 @@ export function SideMenu({ items, profileHref, visible, onDismiss }: Props) {
                 icon={item.icon}
                 active={pathname === item.href}
                 onPress={() => go(item.href)}
-                accessibilityLabel={item.title}
+                right={item.dot ? () => <UnreadDot /> : undefined}
+                accessibilityLabel={item.dot ? `${item.title}, new` : item.title}
                 style={styles.item}
               />
             ))}
