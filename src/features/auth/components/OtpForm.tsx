@@ -6,7 +6,7 @@ import { Button, HelperText, Text, useTheme } from 'react-native-paper';
 
 import { authErrorMessage } from '../errors';
 import { useCountdown, useSendOtp, useVerifyOtp } from '../hooks';
-import { otpFormSchema, type OtpForm as OtpFormValues } from '../phone';
+import { otpFormSchema, spacedMobile, type OtpForm as OtpFormValues } from '../phone';
 import { AuthScreen } from './AuthScreen';
 import { OtpBoxes } from './OtpBoxes';
 
@@ -17,7 +17,7 @@ type Props = {
 };
 
 // 9000000021 -> "+91 90000 00021"
-const formatMobile = (mobile: string) => `+91 ${mobile.slice(0, 5)} ${mobile.slice(5)}`;
+const formatMobile = (mobile: string) => `+91 ${spacedMobile(mobile)}`;
 
 export function OtpForm({ mobile }: Props) {
   const { colors } = useTheme();

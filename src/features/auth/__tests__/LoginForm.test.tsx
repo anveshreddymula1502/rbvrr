@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { PaperProvider } from 'react-native-paper';
 
 import { sendOtp } from '../api';
@@ -51,9 +51,29 @@ test('keeps only the first 10 digits that are typed or pasted', async () => {
   await renderLoginForm();
   const input = screen.getByLabelText('Mobile number');
   await fireEvent.changeText(input, '+91 98765-43210');
-  expect(input.props.value).toBe('9198765432');
+  expect(input.props.value).toBe('91987 65432');
   await fireEvent.changeText(input, '98765 43210');
-  expect(input.props.value).toBe('9876543210');
+  expect(input.props.value).toBe('98765 43210');
+});
+
+test('shows a space after the first 5 digits, and deleting goes past it', async () => {
+  await renderLoginForm();
+  const input = screen.getByLabelText('Mobile number');
+  await fireEvent.changeText(input, '98765');
+  expect(input.props.value).toBe('98765');
+  await fireEvent.changeText(input, '987654');
+  expect(input.props.value).toBe('98765 4');
+  // Backspace from "98765 4" leaves "98765 ": the space goes too.
+  await fireEvent.changeText(input, '98765 ');
+  expect(input.props.value).toBe('98765');
+});
+
+test('sends the number without the space', async () => {
+  (sendOtp as jest.Mock).mockResolvedValue(undefined);
+  await renderLoginForm();
+  await fireEvent.changeText(screen.getByLabelText('Mobile number'), '9876543210');
+  await fireEvent.press(screen.getByText('Send OTP'));
+  await waitFor(() => expect(sendOtp).toHaveBeenCalledWith('9876543210'));
 });
 
 test('tells an unregistered parent to contact the office, with a call button', async () => {

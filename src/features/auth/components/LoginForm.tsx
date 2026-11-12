@@ -8,7 +8,7 @@ import { ContactOffice } from '@/features/school/components/ContactOffice';
 
 import { authErrorMessage, NotRegisteredError } from '../errors';
 import { useSendOtp } from '../hooks';
-import { digitsOnly, phoneFormSchema, type PhoneForm } from '../phone';
+import { digitsOnly, phoneFormSchema, spacedMobile, type PhoneForm } from '../phone';
 import { AuthScreen } from './AuthScreen';
 
 export function LoginForm() {
@@ -48,8 +48,8 @@ export function LoginForm() {
             keyboardType="number-pad"
             autoComplete="tel-national"
             textContentType="telephoneNumber"
-            maxLength={10}
-            value={value}
+            maxLength={11} // 10 digits and the space
+            value={spacedMobile(value)}
             onChangeText={(text) => {
               sendOtp.reset();
               onChange(digitsOnly(text).slice(0, 10));
