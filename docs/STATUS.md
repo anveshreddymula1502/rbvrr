@@ -10,6 +10,8 @@ Updated at the end of every step. Day-by-day detail is in [CHANGELOG.md](CHANGEL
 **Where we stopped (2026-11-12):** the **parent app is complete and polished**, and teacher
 steps **3.1–3.3 are done** (3.3 homework and notices: commit `6f6ba00`, not pushed yet).
 
+- Animated intro on start (logo, gold rings, school name, gold line, address; fades to the
+  app; Reduce Motion fades only).
 - Login + OTP (blue school band, 6 code boxes, auto-verify), always-light white theme, logo with
   white centre, white splash.
 - Header child switcher (initials, name, class · roll; dropdown with roll and admission numbers).
