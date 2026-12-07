@@ -5,6 +5,7 @@ import { PaperProvider } from 'react-native-paper';
 
 import { fetchClassAttendance, fetchRoster } from '@/features/attendance/api';
 import { fetchClassLeaves } from '@/features/leave/api';
+import { fetchMarksApprovals } from '@/features/marks/api';
 import { lightTheme } from '@/theme';
 
 import { countHomeworkPostedSince, fetchTeachingClasses } from '../api';
@@ -27,6 +28,7 @@ jest.mock('../api', () => ({
   countHomeworkPostedSince: jest.fn(),
 }));
 jest.mock('@/features/leave/api', () => ({ fetchClassLeaves: jest.fn() }));
+jest.mock('@/features/marks/api', () => ({ fetchMarksApprovals: jest.fn() }));
 jest.mock('@/features/attendance/api', () => ({
   fetchClassAttendance: jest.fn(),
   fetchRoster: jest.fn(),
@@ -57,6 +59,7 @@ beforeEach(() => {
   (countHomeworkPostedSince as jest.Mock).mockResolvedValue(2);
   (fetchClassAttendance as jest.Mock).mockResolvedValue([]);
   (fetchClassLeaves as jest.Mock).mockResolvedValue([]);
+  (fetchMarksApprovals as jest.Mock).mockResolvedValue([]);
 });
 
 async function renderHome() {
@@ -112,6 +115,17 @@ test('marked attendance and no waiting leave tick off: all done', async () => {
   ).toBeTruthy();
   expect(await screen.findByLabelText('Done: No leave requests waiting')).toBeTruthy();
   expect(await screen.findByText('All done')).toBeTruthy();
+});
+
+test('marks waiting for approval are a task that opens the Marks tab', async () => {
+  (fetchMarksApprovals as jest.Mock).mockResolvedValue([
+    { examId: 'e1', subjectId: 'm1' },
+    { examId: 'e1', subjectId: 'm2' },
+  ]);
+  await renderHome();
+  await fireEvent.press(await screen.findByLabelText('To do: Marks to approve · 2 subjects'));
+  expect(router.navigate).toHaveBeenCalledWith('/teacher/marks');
+  expect(screen.getByText('1 of 3 done')).toBeTruthy(); // no leave waiting
 });
 
 test('class tiles show role, size and today’s attendance', async () => {

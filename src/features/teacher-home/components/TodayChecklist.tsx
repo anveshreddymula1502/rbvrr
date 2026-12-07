@@ -7,6 +7,7 @@ import { Panel } from '@/components/Panel';
 import { useTodayAttendance } from '@/features/attendance/hooks';
 import { countStatuses, countsText } from '@/features/attendance/marking';
 import { useClassLeaves } from '@/features/leave/hooks';
+import { useMarksApprovals } from '@/features/marks/hooks';
 import { today } from '@/lib/dates';
 import { attendanceColors } from '@/theme';
 
@@ -23,8 +24,9 @@ type Item = {
 };
 
 // "TODAY 1 of 2 done": attendance for each class the teacher is class teacher of and
-// leave requests to review tick off as they are done. Homework posted today is shown
-// as information (not every day has homework), opening the Homework tab.
+// leave requests to review tick off as they are done; marks waiting for approval show
+// while there are any. Homework posted today is shown as information (not every day
+// has homework), opening the Homework tab.
 export function TodayChecklist({ ownClasses }: { ownClasses: TeachingClass[] }) {
   const { colors } = useTheme();
   const day = today();
@@ -32,6 +34,7 @@ export function TodayChecklist({ ownClasses }: { ownClasses: TeachingClass[] }) 
   const attendance = useTodayAttendance(ownIds);
   const leaves = useClassLeaves(ownIds, day);
   const homework = useHomeworkPostedToday();
+  const approvals = useMarksApprovals();
 
   const tasks: Item[] = ownClasses.map((c) => {
     const marked = attendance[c.id];
@@ -57,6 +60,16 @@ export function TodayChecklist({ ownClasses }: { ownClasses: TeachingClass[] }) 
         ? `${pending} leave ${pending === 1 ? 'request' : 'requests'} to review`
         : 'No leave requests waiting',
       onPress: () => router.navigate('/teacher/leave'),
+    });
+  }
+  // Shown only while subject teachers' marks wait for this class teacher.
+  const waiting = approvals.data?.length ?? 0;
+  if (waiting > 0) {
+    tasks.push({
+      key: 'marks',
+      done: false,
+      title: `Marks to approve · ${waiting} ${waiting === 1 ? 'subject' : 'subjects'}`,
+      onPress: () => router.navigate('/teacher/marks'),
     });
   }
   const done = tasks.filter((t) => t.done).length;

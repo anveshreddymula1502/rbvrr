@@ -227,7 +227,8 @@ insert into public.exams (id, name, class_id, exam_date, published_at) values
   ('e0000000-0000-0000-0000-000000000001', 'Unit Test 1', 'c0000000-0000-0000-0000-000000000008', current_date - 30, now() - interval '20 days'),
   ('e0000000-0000-0000-0000-000000000002', 'Unit Test 1', 'c0000000-0000-0000-0000-000000000013', current_date - 30, now() - interval '20 days'),
   ('e0000000-0000-0000-0000-000000000003', 'Half-yearly', 'c0000000-0000-0000-0000-000000000013', current_date - 2, null),
-  ('e0000000-0000-0000-0000-000000000004', 'Term 1', 'c0000000-0000-0000-0000-000000000003', current_date - 30, now() - interval '20 days');
+  ('e0000000-0000-0000-0000-000000000004', 'Term 1', 'c0000000-0000-0000-0000-000000000003', current_date - 30, now() - interval '20 days'),
+  ('e0000000-0000-0000-0000-000000000005', 'Half-yearly', 'c0000000-0000-0000-0000-000000000008', current_date - 2, null);
 
 insert into public.marks (exam_id, student_id, subject_id, marks_obtained, max_marks, grade, entered_by)
 select e.exam_id, s.id, sub.id, m.marks, 25, null, sub.teacher_id
@@ -243,6 +244,21 @@ cross join lateral (select 12 + (abs(hashtext(s.id::text || sub.id::text || e.ex
 insert into public.marks (exam_id, student_id, subject_id, max_marks, remarks) values
   ('e0000000-0000-0000-0000-000000000004', '5d000000-0000-0000-0000-000000000004', '5b000000-0000-0000-0000-000000000001', 100,
    'Meghana recognises all letters and numbers up to 50. Enjoys rhymes and drawing.');
+
+-- Marks approval. Published exams: every subject approved. 10-A Half-yearly: Mathematics
+-- (teacher 9000000011) is waiting for the class teacher (9000000012); English and Science are
+-- drafts the class teacher can send (their own subjects, approved at once). 5-A Half-yearly
+-- has no marks yet, for trying marks entry.
+insert into public.mark_submissions (exam_id, subject_id, status, submitted_by, submitted_at, decided_by, decided_at)
+select e.id, sub.id, 'approved', sub.teacher_id, e.published_at - interval '1 day', c.class_teacher_id, e.published_at
+from public.exams e
+join public.classes c on c.id = e.class_id
+join public.subjects sub on sub.class_id = e.class_id
+where e.published_at is not null;
+
+insert into public.mark_submissions (exam_id, subject_id, status, submitted_by, submitted_at) values
+  ('e0000000-0000-0000-0000-000000000003', '5b000000-0000-0000-0000-000000001002', 'submitted',
+   '00000000-0000-0000-0000-000000000011', now() - interval '3 hours');
 
 -- Fees for 2026-27 (matches school.academic_year). Class 5-A and 10-A only.
 -- Arjun also pays bus transport (items for him alone); his Term 2 tuition is part-paid,

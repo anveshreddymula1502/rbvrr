@@ -337,6 +337,56 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"mark_submissions": {
+                  Row: {
+                    "decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"exam_id": string,"status": Database["public"]['Enums']["marks_status"],"subject_id": string,"submitted_at": string,"submitted_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"exam_id": string,"status": Database["public"]['Enums']["marks_status"],"subject_id": string,"submitted_at"?: string,"submitted_by"?: string | null
+                  }
+                  Update: {
+                    "decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"exam_id"?: string,"status"?: Database["public"]['Enums']["marks_status"],"subject_id"?: string,"submitted_at"?: string,"submitted_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "mark_submissions_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mark_submissions_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "staff_names"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mark_submissions_exam_id_fkey"
+      columns: ["exam_id"]
+isOneToOne: false
+      referencedRelation: "exams"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mark_submissions_subject_id_fkey"
+      columns: ["subject_id"]
+isOneToOne: false
+      referencedRelation: "subjects"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mark_submissions_submitted_by_fkey"
+      columns: ["submitted_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mark_submissions_submitted_by_fkey"
+      columns: ["submitted_by"]
+isOneToOne: false
+      referencedRelation: "staff_names"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"marks": {
                   Row: {
                     "created_at": string,"entered_by": string | null,"exam_id": string,"grade": string | null,"id": string,"marks_obtained": number | null,"max_marks": number,"remarks": string | null,"student_id": string,"subject_id": string
@@ -638,6 +688,9 @@ isOneToOne: false
 "decide_leave":
 { Args: { "p_approve": boolean,"p_note": string,"p_request_id": string }; Returns: undefined
                            },
+"decide_marks":
+{ Args: { "p_approve": boolean,"p_exam_id": string,"p_note": string,"p_subject_id": string }; Returns: undefined
+                           },
 "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -671,11 +724,17 @@ isOneToOne: false
 "on_approved_leave":
 { Args: { "p_date": string,"p_student_id": string }; Returns: boolean
                            },
+"publish_exam_if_complete":
+{ Args: { "p_exam_id": string }; Returns: undefined
+                           },
 "reject_fee_claim":
 { Args: { "p_claim_id": string,"p_note": string }; Returns: undefined
                            },
 "storage_path_class_id":
 { Args: { "p_name": string }; Returns: string
+                           },
+"submit_marks":
+{ Args: { "p_exam_id": string,"p_subject_id": string }; Returns: Database["public"]['Enums']["marks_status"]
                            },
 "today_ist":
 { Args: Record<PropertyKey, never>; Returns: string
@@ -685,7 +744,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "attendance_status": "present"|"absent"|"leave","claim_status": "pending"|"confirmed"|"rejected","event_type": "holiday"|"exam"|"event"|"ptm","fee_type": "tuition"|"transport"|"books"|"exam"|"other","leave_status": "pending"|"approved"|"rejected"|"withdrawn","notice_audience": "all"|"class","payment_mode": "cash"|"upi"|"card"|"cheque"|"bank_transfer","user_role": "admin"|"teacher"|"parent"|"alumni"
+            "attendance_status": "present"|"absent"|"leave","claim_status": "pending"|"confirmed"|"rejected","event_type": "holiday"|"exam"|"event"|"ptm","fee_type": "tuition"|"transport"|"books"|"exam"|"other","leave_status": "pending"|"approved"|"rejected"|"withdrawn","marks_status": "submitted"|"approved"|"returned","notice_audience": "all"|"class","payment_mode": "cash"|"upi"|"card"|"cheque"|"bank_transfer","user_role": "admin"|"teacher"|"parent"|"alumni"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -805,7 +864,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "attendance_status": ["present", "absent", "leave"],"claim_status": ["pending", "confirmed", "rejected"],"event_type": ["holiday", "exam", "event", "ptm"],"fee_type": ["tuition", "transport", "books", "exam", "other"],"leave_status": ["pending", "approved", "rejected", "withdrawn"],"notice_audience": ["all", "class"],"payment_mode": ["cash", "upi", "card", "cheque", "bank_transfer"],"user_role": ["admin", "teacher", "parent", "alumni"]
+            "attendance_status": ["present", "absent", "leave"],"claim_status": ["pending", "confirmed", "rejected"],"event_type": ["holiday", "exam", "event", "ptm"],"fee_type": ["tuition", "transport", "books", "exam", "other"],"leave_status": ["pending", "approved", "rejected", "withdrawn"],"marks_status": ["submitted", "approved", "returned"],"notice_audience": ["all", "class"],"payment_mode": ["cash", "upi", "card", "cheque", "bank_transfer"],"user_role": ["admin", "teacher", "parent", "alumni"]
           }
         }
 } as const
