@@ -3,12 +3,13 @@
 Where the build stands against [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 Updated at the end of every step. Day-by-day detail is in [CHANGELOG.md](CHANGELOG.md).
 
-**Last updated:** 2026-11-12 · **Current phase:** 3 – Teacher tools · **Next step:** 3.4
+**Last updated:** 2026-12-07 · **Current phase:** 3 – Teacher tools · **Next step:** 3.4b
 
 ## Pick up here
 
-**Where we stopped (2026-11-12):** the **parent app is complete and polished**, and teacher
-steps **3.1–3.3 are done** (3.3 homework and notices: commit `6f6ba00`, not pushed yet).
+**Where we stopped (2026-12-07):** the **parent app is complete and polished**, teacher
+steps **3.1–3.3 are done**, and **3.4a marks entry and approval is done** (commit `ba7ff9c`,
+pushed). Next is 3.4b: grading and the parent Results screen.
 
 - Animated intro on start (logo, gold rings, school name, gold line, address; fades to the
   app; Reduce Motion fades only).
@@ -38,6 +39,12 @@ steps **3.1–3.3 are done** (3.3 homework and notices: commit `6f6ba00`, not pu
   due date, one attachment (file/camera/photo, 5 MB), edit and delete; Notices tab
   (All / Posted by me), notices to a class the teacher teaches; tiles and the class sheet open
   the forms with the class already chosen.
+- Teacher marks (3.4a): Marks tab lists every exam and subject taught with progress and status
+  (Draft, Waiting for approval, Sent back, Approved and locked); class teachers see marks
+  waiting for their approval first. Marks sheet: "Out of", marks (whole or halves), AB for
+  absent, remarks for Nursery to UKG; Save draft / Send for approval. The class teacher approves
+  or sends back with a note; when every subject is approved the exam is published to parents.
+  Teacher Home task "Marks to approve".
 - Parent Attendance (3.2, ☰ menu or tap Home's attendance card): this month's and this school
   year's % (from 1 June), month calendar green/red/yellow/grey (holidays from events), day
   details on tap, list of absences in the month; child switcher in the header.
@@ -48,7 +55,8 @@ steps **3.1–3.3 are done** (3.3 homework and notices: commit `6f6ba00`, not pu
 - Alumni: **planned only** in [alumni-plan.md](alumni-plan.md).
 
 **Next, in this order:**
-1. **3.4** Marks entry and results (the Marks tab is still a placeholder).
+1. **3.4b** Grading (`src/features/results/grading.ts`, A1–E scale) and the parent Results
+   screen (exams list, marks per subject, total, %, grade, report card PDF if any).
 2. **4.1** Admin panel — also unlocks fee entry, UPI claim review, alumni approvals.
 3. Alumni (Phases A–D of [alumni-plan.md](alumni-plan.md)) whenever the developer asks.
 
@@ -75,7 +83,7 @@ icon and white splash only show in an EAS build, not in Expo Go.
 | 0. Groundwork (school approval, logo, data) | Partly done: logo received; written approval and real class/student data not yet |
 | 1. Foundation | ✅ Done |
 | 2. Parent features | ✅ Done |
-| 3. Teacher tools | 🔄 3.1, 3.2 done |
+| 3. Teacher tools | 🔄 3.1–3.3 and 3.4a done; 3.4b next |
 | 4. Admin panel + push | ⬜ Not started |
 | 5. Pilot and release | ⬜ Not started |
 | 6. Phase 2 features | 🔄 Fees (parent side) and Leave requests done early, at the developer's request |
@@ -109,7 +117,8 @@ icon and white splash only show in an EAS build, not in Expo Go.
 | 3.1 Teacher home and attendance marking | ✅ | `71ef538` | Teacher tabs + ☰ menu; Home tasks; register for the last 7 days with a class switcher (all classes taught), P / A buttons, confirm, saved days locked. Migrations `20261112000004` (any teacher of a class marks it) and `20261112000005` (teachers cannot change a saved day). Homework/Notices/Marks tabs are placeholders |
 | 3.2 Parent attendance view | ✅ | `d7c773b` | Month and school-year %, coloured month calendar, absences list; demo data has a school year of attendance |
 | 3.3 Post homework and notices | ✅ | `6f6ba00` | Homework and Notices tabs with post / edit / delete; one attachment (file, camera or photo, 5 MB); notices only to classes the teacher teaches (school-wide stays with the office); forms open from class tiles and the class sheet; checked on a phone |
-| 3.4 Marks entry and results | ⬜ | | |
+| 3.4a Marks entry and approval | ✅ | `ba7ff9c` | Marks tab with status per exam and subject; marks sheet (out of, halves, AB, remarks for Nursery–UKG, draft / send for approval); class teacher approves or sends back with a note; exam published to parents when every subject is approved. Migration `20261112000007` (mark_submissions, submit_marks, decide_marks, marks locked while waiting or approved), 20 database tests |
+| 3.4b Grading and parent results | ⬜ | | grading.ts with the A1–E scale; parent Results screen |
 
 ### Phase 4 – Admin panel and push notifications
 
@@ -181,6 +190,10 @@ icon and white splash only show in an EAS build, not in Expo Go.
 | Teacher Home = greeting, "today" checklist that ticks off, class tiles with quick actions | Developer chose this of three directions (checklist / class-first cards / stats) | 2026-11-12 |
 | Unsaved attendance is kept while switching tabs and after a failed save, but not if the app is closed | Keeps it simple; the register is quick to redo | 2026-11-12 |
 | 15 more demo students each in Class 5-A and 10-A (no parent logins) | A 3-student class was too small to judge the register; developer's choice | 2026-11-12 |
+| Step 3.4 split: 3.4a teacher marks entry and approval, 3.4b grading and parent results | Keeps each step reviewable | 2026-11-12 |
+| Marks need the class teacher's approval: subject teachers send for approval, the class teacher approves or sends back with a note; a class teacher's own subjects are approved when sent. Approved marks are locked | Plan only had "save all at once"; an approval step catches entry mistakes before parents see them | 2026-11-12 |
+| An exam is published to parents automatically once every subject is approved (sets `exams.published_at`) | No admin panel yet to publish by hand | 2026-11-12 |
+| Marks may be whole or half numbers; AB marks a student absent; sending needs marks or AB for every student | Matches how the school records marks | 2026-11-12 |
 
 ## Libraries added beyond the plan
 
